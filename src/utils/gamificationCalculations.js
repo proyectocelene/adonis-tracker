@@ -157,17 +157,20 @@ export function normalizeBodyComposition(raw = {}) {
 export function calculateTruePhysiqueProjection(compData = {}, goalSettings = {}, weeklyWorkouts = 4, overloadCount = 0) {
   const current = normalizeBodyComposition(compData);
 
-  // Peso ideal recomendado según estatura si el usuario no ha especificado uno
-  // Para hombres atléticos al 12% de grasa: (Estatura en cm - 102) ej. 174cm -> 72.0 kg
-  const defaultIdealWeight = Math.max(60, Math.round((current.heightCm - 102) * 10) / 10);
-  
+  // Peso ideal recomendado: derivado de masa libre de grasa real (FFM / (1 - targetFat%))
+  // con fallback antropométrico clásico para recomposición atlética al 12%
+  const targetFatPct = (!isNaN(parseFloat(goalSettings.targetFatPct))) ? parseFloat(goalSettings.targetFatPct) : 12.0;
+  const clampedFatFraction = Math.min(0.45, Math.max(0.05, targetFatPct / 100));
+  const defaultIdealWeight = current.fatFreeMassKg > 0
+    ? Math.max(60, Math.round((current.fatFreeMassKg / (1 - clampedFatFraction)) * 10) / 10)
+    : Math.max(60, Math.round((current.heightCm - 107.5) * 10) / 10);
+
   let targetWeightKg = defaultIdealWeight;
   const rawTargetWeight = parseFloat(goalSettings.targetWeightKg || goalSettings.idealWeightKg);
   if (!isNaN(rawTargetWeight) && rawTargetWeight > 0) {
     targetWeightKg = rawTargetWeight;
   }
 
-  const targetFatPct = (!isNaN(parseFloat(goalSettings.targetFatPct))) ? parseFloat(goalSettings.targetFatPct) : 12.0;
   const goalType = goalSettings.goalType || 'recomposition';
 
   // Grasa meta en kg según el peso deseado
@@ -261,6 +264,35 @@ export function calculatePhysiqueProjection(arg1, arg2, arg3, arg4) {
     );
   }
   return calculateTruePhysiqueProjection(arg1, arg2, arg3, arg4);
+}
+
+/**
+ * Calcula la prescripción nutricional para recomposición corporal clínica:
+ * - TDEE = BMR * 1.45
+ * - Déficit clínico moderado (-500 kcal) respetando el piso metabólico (BMR)
+ * - Proteína blindada (~2.25 g/kg peso corporal total)
+ * - Grasas 25% VCT y carbohidratos peri-entreno por diferencia
+ */
+export function calculateNutritionPrescription(comp = {}) {
+  const bmrFloor = Math.round(parseFloat(comp.bmr) || 1665);
+  const weightKg = parseFloat(comp.weightKg) || 75.55;
+  const estimatedTdee = Math.round(bmrFloor * 1.45);
+  const targetCalories = Math.max(bmrFloor, estimatedTdee - 500);
+  const targetProteinG = Math.round(weightKg * 2.25);
+  const targetFatG = Math.round((targetCalories * 0.25) / 9);
+  const targetCarbsG = Math.max(
+    50,
+    Math.round((targetCalories - (targetProteinG * 4 + targetFatG * 9)) / 4)
+  );
+
+  return {
+    bmrFloor,
+    estimatedTdee,
+    targetCalories,
+    targetProteinG,
+    targetFatG,
+    targetCarbsG
+  };
 }
 
 

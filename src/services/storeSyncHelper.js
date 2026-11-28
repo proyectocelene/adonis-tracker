@@ -2,6 +2,39 @@ import { db, sanitizeForFirestore } from './firebase.js';
 import { doc, setDoc } from 'firebase/firestore';
 
 /**
+ * Determina si un valor es un objeto plano editable (no null, array ni Date).
+ */
+function isPlainObject(val) {
+  return Boolean(val) && typeof val === 'object' && !Array.isArray(val) && !(val instanceof Date);
+}
+
+/**
+ * Construye el campo `value` para `setDoc(..., { merge: true })` en Firestore.
+ * Inyecta `createDeleteSentinel()` (i.e. `deleteField()`) en claves eliminadas de mapas
+ * anidados para que `{ merge: true }` no resucite entradas borradas (ej. `skippedExercises`).
+ */
+export function buildFirestoreMergeValue(prevVal, nextVal, createDeleteSentinel) {
+  if (!isPlainObject(prevVal) || !isPlainObject(nextVal) || typeof createDeleteSentinel !== 'function') {
+    return nextVal;
+  }
+
+  const result = {};
+  for (const [k, v] of Object.entries(nextVal)) {
+    result[k] = isPlainObject(prevVal[k]) && isPlainObject(v)
+      ? buildFirestoreMergeValue(prevVal[k], v, createDeleteSentinel)
+      : v;
+  }
+
+  for (const k of Object.keys(prevVal)) {
+    if (!Object.prototype.hasOwnProperty.call(nextVal, k)) {
+      result[k] = createDeleteSentinel();
+    }
+  }
+
+  return result;
+}
+
+/**
  * Limpia cualquier metadato interno (__cleared, clearedAt, _updatedAt, etc.)
  * para que NUNCA contamine el estado de React ni altere Object.keys()
  */

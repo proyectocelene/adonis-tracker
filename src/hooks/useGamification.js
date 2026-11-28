@@ -26,7 +26,7 @@ export {
 export function useGamification(workoutHistory = [], bodyMetrics = []) {
   // 1. Configuración de objetivos fisiológicos
   const [physiqueGoal, setPhysiqueGoal] = useSyncedStore('coachv2_physique_goal', {
-    targetWeightKg: 72.0,
+    targetWeightKg: 66.5,
     targetFatPct: 12.0,
     muscleGainTargetKg: 2.0,
     goalType: 'recomposition' // 'recomposition' | 'cut' | 'bulk'
@@ -34,21 +34,21 @@ export function useGamification(workoutHistory = [], bodyMetrics = []) {
 
   // 2. Datos detallados de báscula de bioimpedancia y medidas corporales
   const [bodyComposition, setBodyComposition] = useSyncedStore('coachv2_body_composition_data', {
-    weightKg: 78.55,
+    weightKg: 75.55,
     heightCm: 174,
-    bodyFatPct: 24.5,
-    fatMassKg: 19.3,
-    skeletalMusclePct: 38.3,
-    skeletalMuscleKg: 30.1,
-    fatFreeMassKg: 56.2,
-    waterPct: 53.1,
-    waterKg: 41.7,
-    visceralFat: 11.5,
-    boneMassKg: 2.99,
-    bmr: 1705,
-    proteinPct: 18.5,
-    obesityDegreePct: 18.0,
-    metabolicAge: 36,
+    bodyFatPct: 23.0,
+    fatMassKg: 17.38,
+    skeletalMusclePct: 39.1,
+    skeletalMuscleKg: 29.5,
+    fatFreeMassKg: 58.17,
+    waterPct: 53.7,
+    waterKg: 40.6,
+    visceralFat: 10,
+    boneMassKg: 3.0,
+    bmr: 1665,
+    proteinPct: 18.7,
+    obesityDegreePct: 15.5,
+    metabolicAge: 34,
     realAge: 26,
     // Medidas con cinta (nulas si no se han medido)
     waistCm: null,

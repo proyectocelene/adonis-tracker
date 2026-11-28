@@ -3,7 +3,7 @@ import { Scale, Target, Activity, Flame, Ruler, Sparkles, Dumbbell, Heart, Chevr
 import { 
   ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine 
 } from 'recharts';
-import { normalizeBodyComposition, calculateTruePhysiqueProjection } from '../../utils/gamificationCalculations';
+import { normalizeBodyComposition, calculateTruePhysiqueProjection, calculateNutritionPrescription } from '../../utils/gamificationCalculations';
 
 export default function BodyCompositionCard({
   bodyComposition,
@@ -100,12 +100,15 @@ export default function BodyCompositionCard({
   const hito1Weeks = Math.max(4, Math.round(remainingWeeks * 0.36));
   const hito2Weeks = Math.max(hito1Weeks + 3, Math.round(remainingWeeks * 0.72));
 
-  // Prescripción nutricional basada en bioimpedancia real (Katch-McArdle)
-  const estimatedTdee = Math.round((comp.bmr || 1650) * 1.45);
-  const targetCalories = Math.max(1650, estimatedTdee - 450);
-  const targetProteinG = Math.round((comp.fatFreeMassKg || 60) * 2.2);
-  const targetFatG = Math.round((targetCalories * 0.25) / 9);
-  const targetCarbsG = Math.round((targetCalories - (targetProteinG * 4 + targetFatG * 9)) / 4);
+  // Prescripción nutricional basada en bioimpedancia real y déficit clínico sobre BMR
+  const {
+    bmrFloor,
+    estimatedTdee,
+    targetCalories,
+    targetProteinG,
+    targetFatG,
+    targetCarbsG
+  } = calculateNutritionPrescription(comp);
 
   // Construir puntos de la curva de proyección hacia el cuerpo ideal
   const projectionChartData = useMemo(() => {
@@ -679,7 +682,7 @@ export default function BodyCompositionCard({
                 </span>
               </div>
               <div style={{ fontSize: '12px', fontWeight: '800', color: 'var(--accent-amber)', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                <Award size={14} color="var(--accent-amber)" /> Definición Adonis 13-14%
+                <Award size={14} color="var(--accent-amber)" /> Definición Adonis {projection.targetFatPct}%
               </div>
               <p style={{ margin: 0, fontSize: '11px', color: 'var(--text-secondary)', lineHeight: '1.4' }}>
                 Grasa visceral de nivel atleta (&le; 4). V-Taper estético consolidado, cintura comprimida y definición muscular nítida con fuerza preservada.
@@ -702,7 +705,7 @@ export default function BodyCompositionCard({
               </span>
             </div>
             <p style={{ margin: '0 0 10px 0', fontSize: '11px', color: '#64748b' }}>
-              Ajustada a tu masa magra ({comp.fatFreeMassKg || 60} kg) y TDEE estimado ({estimatedTdee} kcal/día) con un déficit moderado seguro (-450 kcal):
+              Ajustada a tu composición actual ({comp.weightKg} kg total · {comp.fatFreeMassKg} kg magra) y TDEE estimado ({estimatedTdee} kcal/día) con déficit clínico (-500 kcal, piso BMR {bmrFloor} kcal):
             </p>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: '8px' }}>
@@ -715,7 +718,7 @@ export default function BodyCompositionCard({
               <div style={{ background: 'var(--bg-card)', padding: '8px 10px', borderRadius: '10px', border: '1px solid var(--border-subtle)' }}>
                 <div style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: '800' }}>PROTEÍNA MAGRA</div>
                 <div style={{ fontSize: '15px', fontWeight: '900', color: '#10b981' }}>~{targetProteinG} <span style={{ fontSize: '10px' }}>g</span></div>
-                <div style={{ fontSize: '9.5px', color: 'var(--text-muted)' }}>2.2g / kg masa magra</div>
+                <div style={{ fontSize: '9.5px', color: 'var(--text-muted)' }}>2.25g / kg peso total</div>
               </div>
 
               <div style={{ background: 'var(--bg-card)', padding: '8px 10px', borderRadius: '10px', border: '1px solid var(--border-subtle)' }}>

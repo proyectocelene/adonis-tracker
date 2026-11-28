@@ -5,6 +5,7 @@ import { isSplitOverrideActive, distributePendingExercisesAcrossDays } from '../
 import { detectUnfinishedExercisesFromPreviousSession } from '../../utils/pendingExercisesDetector';
 import { executeCleanSlate } from '../../services/cleanSlateService';
 import { purgeLegacyMachineStore } from '../../utils/machineManager';
+import { filterActiveSkippedExercisesForDay, pruneExpiredSkipsForDay } from '../../utils/skippedExercisesHelper';
 
 export function useRoutineConfig({
   workoutHistory,
@@ -224,21 +225,28 @@ export function useRoutineConfig({
 
   const handleSkipExercise = (exerciseId, reason = '') => {
     setSkippedExercisesMap(prev => {
-      const daySkips = { ...(prev[baseDay.id] || {}) };
+      const currentDaySkips = pruneExpiredSkipsForDay(prev?.[baseDay.id] || {}, selectedDateKey);
+      const daySkips = { ...currentDaySkips };
       if (reason === null || reason === false) {
         delete daySkips[exerciseId];
       } else {
         daySkips[exerciseId] = {
+          date: selectedDateKey,
           skippedAt: new Date().toISOString(),
           reason: reason || 'Omitido voluntariamente'
         };
       }
       return {
-        ...prev,
+        ...(prev || {}),
         [baseDay.id]: daySkips
       };
     });
   };
+
+  const activeSkippedExercisesMap = useMemo(() => ({
+    ...(skippedExercisesMap || {}),
+    [baseDay.id]: filterActiveSkippedExercisesForDay(skippedExercisesMap?.[baseDay.id], selectedDateKey)
+  }), [skippedExercisesMap, baseDay.id, selectedDateKey]);
 
   const handleMoveExerciseBetweenDays = (sourceDayId, targetDayId, exerciseId) => {
     const srcDay = activeDays.find(d => d.id === sourceDayId);
@@ -455,7 +463,7 @@ export function useRoutineConfig({
     setCustomExercisesMap,
     swappedExercisesMap,
     setSwappedExercisesMap,
-    skippedExercisesMap,
+    skippedExercisesMap: activeSkippedExercisesMap,
     setSkippedExercisesMap,
     exerciseOrderMap,
     setExerciseOrderMap,
