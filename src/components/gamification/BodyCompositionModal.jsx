@@ -37,7 +37,7 @@ export default function BodyCompositionModal({
 
   // Estado de Metas
   const [goalData, setGoalData] = useState({
-    targetWeightKg: initialGoals.targetWeightKg || '72.0',
+    targetWeightKg: initialGoals.targetWeightKg || '66.5',
     targetFatPct: initialGoals.targetFatPct || '12.0',
     muscleGainTargetKg: initialGoals.muscleGainTargetKg || '2.0',
     goalType: initialGoals.goalType || 'recomposition'
@@ -82,7 +82,7 @@ export default function BodyCompositionModal({
         armsCm: initialData.armsCm || ''
       });
       setGoalData({
-        targetWeightKg: initialGoals.targetWeightKg || '72.0',
+        targetWeightKg: initialGoals.targetWeightKg || '66.5',
         targetFatPct: initialGoals.targetFatPct || '12.0',
         muscleGainTargetKg: initialGoals.muscleGainTargetKg || '2.0',
         goalType: initialGoals.goalType || 'recomposition'
@@ -518,7 +518,7 @@ export default function BodyCompositionModal({
                   <button
                     type="button"
                     onClick={() => {
-                      handleGoalChange('targetWeightKg', '72.0');
+                      handleGoalChange('targetWeightKg', '66.5');
                       handleGoalChange('targetFatPct', '12.0');
                       handleGoalChange('goalType', 'recomposition');
                     }}
@@ -526,47 +526,47 @@ export default function BodyCompositionModal({
                       textAlign: 'left',
                       padding: '8px 12px',
                       borderRadius: '12px',
-                      border: goalData.targetWeightKg === '72.0' ? '1px solid var(--accent-blue)' : '1px solid var(--border-subtle)',
-                      background: goalData.targetWeightKg === '72.0' ? 'var(--accent-blue-light)' : 'var(--bg-surface-secondary)',
+                      border: goalData.targetWeightKg === '66.5' ? '1px solid var(--accent-blue)' : '1px solid var(--border-subtle)',
+                      background: goalData.targetWeightKg === '66.5' ? 'var(--accent-blue-light)' : 'var(--bg-surface-secondary)',
                       cursor: 'pointer'
                     }}
                   >
                     <div style={{ fontSize: '12px', fontWeight: '900', color: 'var(--accent-blue)' }}>
-                      ⭐ 72.0 kg al 12% Grasa (Recomendado Adonis)
+                      ⭐ 66.5 kg al 12% Grasa (Diana Adonis Recomendada)
                     </div>
                     <div style={{ fontSize: '10.5px', color: 'var(--text-muted)' }}>
-                      Equilibrio perfecto de V-Taper, hombros anchos, cintura estrecha y salud visceral óptima.
+                      Basado en tu masa magra actual (~58.2 kg LBM): máxima definición estética, cintura comprimida y V-Taper 1.618.
                     </div>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => {
-                      handleGoalChange('targetWeightKg', '70.0');
-                      handleGoalChange('targetFatPct', '10.5');
+                      handleGoalChange('targetWeightKg', '71.0');
+                      handleGoalChange('targetFatPct', '15.0');
                       handleGoalChange('goalType', 'cut');
                     }}
                     style={{
                       textAlign: 'left',
                       padding: '8px 12px',
                       borderRadius: '12px',
-                      border: goalData.targetWeightKg === '70.0' ? '1px solid var(--accent-amber)' : '1px solid var(--border-subtle)',
-                      background: goalData.targetWeightKg === '70.0' ? 'var(--accent-amber-subtle)' : 'var(--bg-surface-secondary)',
+                      border: goalData.targetWeightKg === '71.0' ? '1px solid var(--accent-amber)' : '1px solid var(--border-subtle)',
+                      background: goalData.targetWeightKg === '71.0' ? 'var(--accent-amber-subtle)' : 'var(--bg-surface-secondary)',
                       cursor: 'pointer'
                     }}
                   >
                     <div style={{ fontSize: '12px', fontWeight: '900', color: 'var(--accent-amber)' }}>
-                      ⚡ 70.0 kg al 10.5% Grasa (Definición Máxima / Six-Pack)
+                      ⚡ 71.0 kg al 15% Grasa (Meta Intermedia Fase 1)
                     </div>
                     <div style={{ fontSize: '10.5px', color: 'var(--text-muted)' }}>
-                      Máxima vascularidad y separación muscular profunda, grasa visceral mínima.
+                      Hito intermedio para normalizar grasa visceral (&lt; 7) y consolidar tono muscular antes de afinar al 12%.
                     </div>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => {
-                      handleGoalChange('targetWeightKg', '74.5');
+                      handleGoalChange('targetWeightKg', '72.0');
                       handleGoalChange('targetFatPct', '13.5');
                       handleGoalChange('goalType', 'recomposition');
                     }}
@@ -574,16 +574,16 @@ export default function BodyCompositionModal({
                       textAlign: 'left',
                       padding: '8px 12px',
                       borderRadius: '12px',
-                      border: goalData.targetWeightKg === '74.5' ? '1px solid var(--accent-emerald)' : '1px solid var(--border-subtle)',
-                      background: goalData.targetWeightKg === '74.5' ? 'var(--accent-emerald-subtle)' : 'var(--bg-surface-secondary)',
+                      border: goalData.targetWeightKg === '72.0' ? '1px solid var(--accent-emerald)' : '1px solid var(--border-subtle)',
+                      background: goalData.targetWeightKg === '72.0' ? 'var(--accent-emerald-subtle)' : 'var(--bg-surface-secondary)',
                       cursor: 'pointer'
                     }}
                   >
                     <div style={{ fontSize: '12px', fontWeight: '900', color: 'var(--accent-emerald)' }}>
-                      💪 74.5 kg al 13.5% Grasa (Volumen Atlético Denso)
+                      💪 72.0 kg al 13.5% Grasa (Atlético Denso)
                     </div>
                     <div style={{ fontSize: '10.5px', color: 'var(--text-muted)' }}>
-                      Mayor porte y fuerza bruta manteniendo un abdomen firme y controlado.
+                      Mayor porte y fuerza manteniendo abdomen firme y control calórico sostenible.
                     </div>
                   </button>
                 </div>
@@ -598,13 +598,13 @@ export default function BodyCompositionModal({
                   <input
                     type="number"
                     step="0.5"
-                    placeholder="Ej. 72.0"
+                    placeholder="Ej. 66.5"
                     value={goalData.targetWeightKg || ''}
                     onChange={(e) => handleGoalChange('targetWeightKg', e.target.value)}
                     style={inputStyle}
                     required
                   />
-                  <span style={{ fontSize: '9.5px', color: '#64748b' }}>Rango sugerido: 70 - 75 kg</span>
+                  <span style={{ fontSize: '9.5px', color: '#64748b' }}>Rango sugerido: 66.5 - 72.0 kg</span>
                 </div>
 
                 <div>

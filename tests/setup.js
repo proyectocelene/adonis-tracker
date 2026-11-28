@@ -47,6 +47,7 @@ vi.mock('firebase/firestore', () => ({
   setDoc: vi.fn(async () => {}),
   updateDoc: vi.fn(async () => {}),
   deleteDoc: vi.fn(async () => {}),
+  deleteField: vi.fn(() => ({ __type: 'deleteField' })),
   writeBatch: vi.fn(() => ({
     set: vi.fn(),
     update: vi.fn(),

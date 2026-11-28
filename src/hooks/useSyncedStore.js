@@ -1,9 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { db, sanitizeForFirestore } from '../services/firebase';
-import { doc, onSnapshot, setDoc } from 'firebase/firestore';
+import { doc, onSnapshot, setDoc, deleteField } from 'firebase/firestore';
 import { get, set } from 'idb-keyval';
 import { useAuth } from '../contexts/AuthContext';
-import { stripInternalMetadata, extractMetadataFromDoc } from '../services/storeSyncHelper';
+import { stripInternalMetadata, extractMetadataFromDoc, buildFirestoreMergeValue } from '../services/storeSyncHelper';
 import { validateDatasetChange } from '../services/dataGuardian';
 
 /**
@@ -25,6 +25,7 @@ export function useSyncedStore(key, initialValue) {
   const isLoadedRef = useRef(false);
   const pendingQueueRef = useRef([]);
   const pendingCloudWriteRef = useRef(null);
+  const cloudBaselineRef = useRef(undefined);
   const debounceTimerRef = useRef(null);
 
   const isSensitiveKey = key.includes('deepseek') || key.includes('api_key') || key.includes('apikey');
@@ -33,7 +34,7 @@ export function useSyncedStore(key, initialValue) {
     ? `coachv2_${currentUser?.uid || 'anon'}_${cleanKeySuffix}`
     : key;
 
-  // Vaciar escrituras pendientes hacia Firestore
+  // Vaciar escrituras pendientes hacia Firestore preservando borrados de subclaves
   const flushCloudSync = useCallback(() => {
     if (debounceTimerRef.current) {
       clearTimeout(debounceTimerRef.current);
@@ -43,8 +44,30 @@ export function useSyncedStore(key, initialValue) {
     if (isSensitiveKey || !currentUser || !currentUser.uid) return;
 
     if (pendingCloudWriteRef.current !== null) {
-      const payload = pendingCloudWriteRef.current;
+      const pending = pendingCloudWriteRef.current;
       pendingCloudWriteRef.current = null;
+
+      const sanitizedClean = sanitizeForFirestore(pending.cleanVal);
+      const firestoreValue = buildFirestoreMergeValue(
+        cloudBaselineRef.current,
+        sanitizedClean,
+        deleteField
+      );
+      cloudBaselineRef.current = sanitizedClean;
+
+      const payload = pending.__cleared
+        ? {
+            value: firestoreValue,
+            updatedAt: pending.updatedAt,
+            __cleared: true,
+            clearedAt: pending.clearedAt,
+            cleanSlateAt: pending.cleanSlateAt || null
+          }
+        : {
+            value: firestoreValue,
+            updatedAt: pending.updatedAt,
+            __cleared: false
+          };
 
       const docRef = doc(db, 'users', currentUser.uid, 'store', key);
       setDoc(docRef, payload, { merge: true }).catch(err => {
@@ -131,6 +154,8 @@ export function useSyncedStore(key, initialValue) {
           const meta = extractMetadataFromDoc(rawDoc);
           const rawVal = rawDoc.value !== undefined ? rawDoc.value : rawDoc;
 
+          cloudBaselineRef.current = rawVal !== undefined ? stripInternalMetadata(rawVal) : undefined;
+
           if (meta.isCleared) {
             resolvedVal = Array.isArray(initialValueRef.current) 
               ? [] 
@@ -139,6 +164,7 @@ export function useSyncedStore(key, initialValue) {
             resolvedVal = rawVal !== undefined ? stripInternalMetadata(rawVal) : initialValueRef.current;
           }
         } else {
+          cloudBaselineRef.current = undefined;
           resolvedVal = initialValueRef.current;
         }
 
@@ -154,12 +180,11 @@ export function useSyncedStore(key, initialValue) {
           if (check.allowed) {
             resolvedVal = stripInternalMetadata(finalVal);
             // Programar escritura a Firestore
-            const writePayload = {
-              value: sanitizeForFirestore(resolvedVal),
+            pendingCloudWriteRef.current = {
+              cleanVal: resolvedVal,
               updatedAt: new Date().toISOString(),
               __cleared: false
             };
-            pendingCloudWriteRef.current = writePayload;
             if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
             debounceTimerRef.current = setTimeout(flushCloudSync, 400);
           }
@@ -238,23 +263,21 @@ export function useSyncedStore(key, initialValue) {
         // Clave sensible: solo guardar en idb-keyval con namespace
         set(localNamespacedKey, cleanVal).catch(err => console.error(`Error guardando local (${key}):`, err));
       } else if (currentUser && currentUser.uid) {
-        // Clave sincronizada: preparar payload para Firestore
+        // Clave sincronizada: preparar descriptor de escritura para Firestore
         const nowIso = new Date().toISOString();
-        const writePayload = isExplicitClear
+        pendingCloudWriteRef.current = isExplicitClear
           ? {
-              value: sanitizeForFirestore(cleanVal),
+              cleanVal,
               updatedAt: nowIso,
               __cleared: true,
               clearedAt: clearedAt,
               cleanSlateAt: valueToStoreRaw.cleanSlateAt || null
             }
           : {
-              value: sanitizeForFirestore(cleanVal),
+              cleanVal,
               updatedAt: nowIso,
               __cleared: false
             };
-
-        pendingCloudWriteRef.current = writePayload;
 
         if (debounceTimerRef.current) {
           clearTimeout(debounceTimerRef.current);
