@@ -3,6 +3,7 @@ import {
   Database, X, Cloud, Download, FileText, Dumbbell, Calendar, 
   Scale, Upload, Loader2, Sparkles, Layers, AlertOctagon 
 } from 'lucide-react';
+import DiagnosticToolsSection from './DiagnosticToolsSection';
 
 export default function DataBackupModal({
   isOpen,
@@ -188,6 +189,9 @@ export default function DataBackupModal({
             🩺 Sanitizar Historial (Corregir anomalías y pruebas)
           </button>
         </div>
+
+        {/* Diagnóstico, limpieza de caché PWA y log de errores */}
+        <DiagnosticToolsSection currentUser={currentUser} />
 
         {/* Zona de Peligro */}
         <div style={{ background: 'var(--accent-danger-light)', border: '1px solid rgba(220, 38, 38, 0.3)', borderRadius: '14px', padding: '10px', textAlign: 'center' }}>

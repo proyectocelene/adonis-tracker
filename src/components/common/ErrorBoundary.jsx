@@ -1,5 +1,6 @@
 import React from 'react';
 import { AlertTriangle, RefreshCw, Database } from 'lucide-react';
+import { recordDiagnosticLog, forceClearAppCacheAndReload } from '../../services/diagnosticLogService';
 
 export class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -13,6 +14,12 @@ export class ErrorBoundary extends React.Component {
 
   componentDidCatch(error, errorInfo) {
     console.error("⚡️ ErrorBoundary atrapó una excepción:", error, errorInfo);
+    recordDiagnosticLog({
+      level: 'error',
+      source: 'ErrorBoundary',
+      message: error?.message || String(error || 'Error de renderizado'),
+      details: errorInfo?.componentStack || error?.stack || null
+    });
 
     const isChunkError = error && (
       (error.message && (
@@ -38,20 +45,7 @@ export class ErrorBoundary extends React.Component {
   };
 
   handleForceUpdate = async () => {
-    try {
-      if ('caches' in window) {
-        const names = await caches.keys();
-        await Promise.all(names.map(name => caches.delete(name)));
-      }
-      if ('serviceWorker' in navigator) {
-        const regs = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(regs.map(r => r.unregister()));
-      }
-    } catch (e) {
-      console.warn("Error al limpiar cachés:", e);
-    }
-    const cleanUrl = window.location.origin + window.location.pathname + '?v=' + Date.now();
-    window.location.href = cleanUrl;
+    await forceClearAppCacheAndReload();
   };
 
   handleRetry = () => {
