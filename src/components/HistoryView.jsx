@@ -604,7 +604,7 @@ export default function HistoryView() {
           setCustomRoutine(newRoutine);
         }}
         onResetToBaseProtocol={async () => {
-          setCustomRoutine(null);
+          setCustomRoutine({ __cleared: true, clearedAt: new Date().toISOString(), __approvedDrop: true });
         }}
       />
     </div>

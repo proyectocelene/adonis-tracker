@@ -50,16 +50,16 @@ export default function MorningCardioBanner({ currentDay, todayWorkoutData, onOp
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' }}>
             <h4 style={{ margin: 0, fontSize: '12.5px', fontWeight: '800', color: isCardioDone ? 'var(--accent-emerald)' : 'var(--text-main)' }}>
-              {isRower ? 'Protocolo Matutino: Remo' : 'Cardio Aeróbico en Zona 2'}
+              {isRower ? 'Protocolo Matutino: Remo' : 'Caminadora Inclinada Zona 2'}
             </h4>
-            <span style={{ fontSize: '9px', background: isCardioDone ? 'var(--accent-emerald-subtle)' : 'var(--accent-amber-subtle)', color: isCardioDone ? 'var(--accent-emerald)' : 'var(--accent-amber)', padding: '1px 5px', borderRadius: '4px', fontWeight: '800' }}>
-              ≥ 6h antes
+            <span style={{ fontSize: '9px', background: isCardioDone ? 'var(--accent-emerald-subtle)' : 'var(--accent-blue-light)', color: isCardioDone ? 'var(--accent-emerald)' : 'var(--accent-blue)', padding: '1px 5px', borderRadius: '4px', fontWeight: '800' }}>
+              {isRower ? '≥ 6h antes' : 'Post-Pesas'}
             </span>
           </div>
           <span style={{ fontSize: '10.5px', color: isCardioDone ? 'var(--accent-emerald)' : 'var(--text-muted)', fontWeight: '600' }}>
             {isCardioDone
               ? `✓ Completado • ${morningCardioData?.cardioKcal || 0} kcal registradas`
-              : 'Realizar por la mañana para anular interferencia AMPK/mTOR'}
+              : (isRower ? 'Realizar por la mañana para anular interferencia AMPK/mTOR' : '35–45 min · 8–12% incl. · 120–135 lpm')}
           </span>
         </div>
       </div>

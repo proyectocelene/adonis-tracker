@@ -79,7 +79,44 @@ describe('Progression Stats Helper & Next Session Card (v4.5)', () => {
   });
 
   it('b) buildNextSessionCardData resuelve Clásica (<8%), Dinámica (>=8%), Reactivación (>21d) y Calibración Inicial', () => {
-    // 1. Salto pequeño (<8%): Chest Press 155x10x3 -> Clásica 160x8
+    // 1. Salto pequeño (<8%): Pec Deck 140x12x3 -> Clásica 150x10 (10/140 = 7.14% < 8%)
+    const pecDeckEx = {
+      id: 'd1_e3',
+      unifiedCode: '[PECH-PEC_DECK-STACK_01]',
+      name: 'Cristos en Máquina (Pec Deck)',
+      sets: 3,
+      reps: '10-12'
+    };
+    const pecDeckHistory = [
+      {
+        id: 'h0',
+        date: '2026-11-23',
+        exercises: {
+          d1_e3: {
+            unifiedCode: '[PECH-PEC_DECK-STACK_01]',
+            name: 'Cristos en Máquina (Pec Deck)',
+            '1': { weight: 140, reps: 12, completed: true },
+            '2': { weight: 140, reps: 12, completed: true },
+            '3': { weight: 140, reps: 12, completed: true }
+          }
+        }
+      }
+    ];
+    const pecCard = buildNextSessionCardData({
+      exercise: pecDeckEx,
+      workoutHistory: pecDeckHistory,
+      referenceDate: '2026-11-24'
+    });
+    expect(pecCard.hasData).toBe(true);
+    expect(pecCard.perSetTargets).toEqual([
+      { setNum: 1, weight: 150, reps: 10 },
+      { setNum: 2, weight: 150, reps: 10 },
+      { setNum: 3, weight: 150, reps: 10 }
+    ]);
+    expect(pecCard.formulaLabel).toContain('Doble Progresión Clásica');
+    expect(pecCard.lastWorkingSetsSummary).toBe('140×12, 12, 12');
+
+    // 1b. Salto grande (>=8%) en Chest Press (+15 lb): 155x10x3 -> Dinámica 170x8
     const chestEx = {
       id: 'd4_e1',
       unifiedCode: '[PECH-CHEST_PRESS-CONV_01]',
@@ -109,11 +146,11 @@ describe('Progression Stats Helper & Next Session Card (v4.5)', () => {
     });
     expect(chestCard.hasData).toBe(true);
     expect(chestCard.perSetTargets).toEqual([
-      { setNum: 1, weight: 160, reps: 8 },
-      { setNum: 2, weight: 160, reps: 8 },
-      { setNum: 3, weight: 160, reps: 8 }
+      { setNum: 1, weight: 170, reps: 8 },
+      { setNum: 2, weight: 170, reps: 8 },
+      { setNum: 3, weight: 170, reps: 8 }
     ]);
-    expect(chestCard.formulaLabel).toContain('Doble Progresión Clásica');
+    expect(chestCard.formulaLabel).toContain('Doble Progresión Dinámica');
     expect(chestCard.lastWorkingSetsSummary).toBe('155×10, 10, 10');
 
     // 2. Salto grande (>=8%): Elevaciones Laterales en Máquina 90x12 / 75x14 / 75x14 -> Dinámica 90x13 / 75x15 / 75x15

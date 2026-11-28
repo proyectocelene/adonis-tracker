@@ -15,11 +15,11 @@ import { normalizeExerciseName, parseUnifiedCode } from './exerciseMatcher.js';
  * Se usan exclusivamente como fallback cuando el usuario no tiene un perfil personalizado guardado.
  */
 export const DEFAULT_ULTRAGYM_MACHINES = Object.freeze({
-  '[PECH-CHEST_PRESS-CONV_01]': { type: 'stack', firstPlate: 20, plateStep: 5, unit: 'lbs' },
+  '[PECH-CHEST_PRESS-CONV_01]': { type: 'stack', firstPlate: 20, plateStep: 15, unit: 'lbs' },
   '[PECH-INC_PRESS-NITRO_01]': { type: 'stack', firstPlate: 20, plateStep: 15, unit: 'lbs' },
   '[PECH-INC_PRESS-MANC_30]': { type: 'dumbbells', dumbbellStep: 10, unit: 'lbs' },
   '[PECH-PEC_DECK-STACK_01]': { type: 'stack', firstPlate: 20, plateStep: 10, unit: 'lbs' },
-  '[HOMB-LAT_RAISE-MAQ_01]': { type: 'stack', firstPlate: 15, plateStep: 15, microWeight: 5, unit: 'lbs' },
+  '[HOMB-LAT_RAISE-MAQ_01]': { type: 'stack', firstPlate: 10, plateStep: 20, microWeight: 5, unit: 'lbs' },
   '[HOMB-LAT_RAISE-BEHIND_CABLE_01]': { type: 'stack', firstPlate: 5, plateStep: 5, unit: 'lbs' },
   '[HOMB-LAT_RAISE-CABLE_01]': { type: 'stack', firstPlate: 5, plateStep: 5, unit: 'lbs' },
   '[TRIC-OVERHEAD_EXT-CABLE_01]': { type: 'stack', firstPlate: 10, plateStep: 5, unit: 'lbs' },
@@ -157,7 +157,7 @@ export function sanitizeMachineProfile(raw, defaultName = 'Máquina', index = 1)
   };
 }
 
-function getEffectiveMachineStep(cfg) {
+export function getEffectiveMachineStep(cfg) {
   if (!cfg) return null;
   if (cfg.type === 'plates') {
     const plates = Array.isArray(cfg.availablePlates) && cfg.availablePlates.length > 0 ? cfg.availablePlates : [cfg.smallestPlate || 2.5];
@@ -167,6 +167,75 @@ function getEffectiveMachineStep(cfg) {
     return parseFloat(cfg.dumbbellStep) || parseFloat(cfg.minIncrement) || 5;
   }
   return parseFloat(cfg.plateStep) || parseFloat(cfg.step) || parseFloat(cfg.minIncrement) || 10;
+}
+
+const LEGACY_POSITIONAL_KEY_REGEX = /^(coachv2_machine_|adonis_machine_|coachv2_profiles_adonis_machine_)?d\d+_(e\d+|cardio)$/i;
+
+/**
+ * Purga de forma segura perfiles y configuraciones de máquina heredados (sin `v44Verified: true`
+ * o indexados por claves posicionales `d\d+_e\d+`) y reconstruye los perfiles base ULTRAGYM
+ * indexados por `unifiedCode` con `__approvedDrop: true` para DataGuardian.
+ */
+export function purgeLegacyMachineStore(rawConfigs = {}, rawProfiles = {}) {
+  const cleanConfigs = {};
+  const cleanProfiles = {};
+  let removedConfigKeysCount = 0;
+  let removedProfileKeysCount = 0;
+
+  if (rawConfigs && typeof rawConfigs === 'object') {
+    for (const [key, val] of Object.entries(rawConfigs)) {
+      if (key.startsWith('__') || key === 'clearedAt' || key === '_updatedAt') continue;
+      if (LEGACY_POSITIONAL_KEY_REGEX.test(key) || !val || typeof val !== 'object' || val.v44Verified !== true) {
+        removedConfigKeysCount++;
+        continue;
+      }
+      cleanConfigs[key] = val;
+    }
+  }
+
+  if (rawProfiles && typeof rawProfiles === 'object') {
+    for (const [key, list] of Object.entries(rawProfiles)) {
+      if (key.startsWith('__') || key === 'clearedAt' || key === '_updatedAt') continue;
+      if (LEGACY_POSITIONAL_KEY_REGEX.test(key) || !Array.isArray(list)) {
+        removedProfileKeysCount++;
+        continue;
+      }
+      const verifiedList = list.filter(p => p && typeof p === 'object' && p.v44Verified === true);
+      if (verifiedList.length === 0) {
+        removedProfileKeysCount++;
+        continue;
+      }
+      cleanProfiles[key] = verifiedList;
+    }
+  }
+
+  const nowIso = new Date().toISOString();
+  for (const [uCode, preset] of Object.entries(DEFAULT_ULTRAGYM_MACHINES)) {
+    const canonicalEntry = {
+      ...preset,
+      id: `ultragym_${getMachineStorageKey(uCode)}`,
+      name: `ULTRAGYM (${uCode})`,
+      floor: 'Planta Baja',
+      station: 'ULTRAGYM Oficial',
+      isDefault: true,
+      v44Verified: true,
+      source: 'ultragym_v451',
+      updatedAt: nowIso
+    };
+    if (!cleanConfigs[uCode]) {
+      cleanConfigs[uCode] = canonicalEntry;
+    }
+    if (!cleanProfiles[uCode] || cleanProfiles[uCode].length === 0) {
+      cleanProfiles[uCode] = [canonicalEntry];
+    }
+  }
+
+  return {
+    cleanConfigs: { ...cleanConfigs, __approvedDrop: true },
+    cleanProfiles: { ...cleanProfiles, __approvedDrop: true },
+    removedConfigKeysCount,
+    removedProfileKeysCount
+  };
 }
 
 /**

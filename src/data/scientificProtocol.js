@@ -1,7 +1,7 @@
-// PROTOCOLO ADONIS v4.5 - RUTINA DEFINITIVA Y UNIFICADA (96 SERIES DE FUERZA + CARDIO ZONA 2)
+// PROTOCOLO ADONIS v4.5.1 - RUTINA DEFINITIVA Y UNIFICADA (96 SERIES DE FUERZA + CARDIO ZONA 2)
 // Actualizada con Familias de Carga, Equivalencias Directas, Motor de Matching, Biomecánica con IAP y Caminadora Inclinada Zona 2 Post-Pesas
 
-export const PROTOCOL_VERSION = '4.5';
+export const PROTOCOL_VERSION = '4.5.1';
 
 export const LOAD_FAMILIES = {
   "INCLINE_PRESS": "Familia Press Superior Inclinado",
@@ -296,7 +296,7 @@ export const scientificProtocol = [
     dayNumber: 3,
     name: "Miércoles: Tirón 1 (Amplitud Dorsal, Densidad Alta, Posterior & Bíceps)",
     type: "workout",
-    focus: "Protocolo Adonis v4.4 (16 series fuerza + Zona 2): Jalón Ancho #1, Remo Apoyo al Pecho #2, Pull-Over Polea #3, Face Pulls #4, Bayesian Curl #5 y Martillo Cruzado #6.",
+    focus: "Protocolo Adonis v4.5.1 (16 series fuerza + Zona 2): Jalón Ancho #1, Remo Apoyo al Pecho #2, Pull-Over Polea #3, Face Pulls #4, Bayesian Curl #5 y Martillo Cruzado #6.",
     exercises: [
       {
         id: "d3_e1",
@@ -416,9 +416,9 @@ export const scientificProtocol = [
   {
     id: "d4",
     dayNumber: 4,
-    name: "Jueves: Empuje 2 (Pecho Esternal, Polea Lateral, Nitro, Pushdown & Core)",
+    name: "Jueves: Empuje 2 (Pecho Esternal, Laterales Máquina, Nitro, Pushdown & Core)",
     type: "workout",
-    focus: "Protocolo Adonis v4.4 (16 series fuerza + Zona 2): Chest Press Convergente #1, Laterales Polea Tras Espalda #2, Nitro Incline #3, Pec Deck #4, Pushdown #5 y Cable Crunch #6.",
+    focus: "Protocolo Adonis v4.5.1 (16 series fuerza + Zona 2): Chest Press Convergente #1, Elevaciones Laterales en Máquina #2, Nitro Incline #3, Pec Deck #4, Pushdown #5 y Crunch Declinado con Disco #6.",
     exercises: [
       {
         id: "d4_e1",
@@ -437,27 +437,27 @@ export const scientificProtocol = [
       },
       {
         id: "d4_e2",
-        unifiedCode: "[HOMB-LAT_RAISE-BEHIND_CABLE_01]",
-        name: "Elevaciones Laterales en Polea Baja (Tras Espalda)",
+        unifiedCode: "[HOMB-LAT_RAISE-MAQ_01]",
+        name: "Elevaciones Laterales en Máquina",
         muscleGroup: "Hombros (Deltoides Lateral)",
         loadFamily: LOAD_FAMILIES.LATERAL_RAISE,
         sets: 3,
         reps: "12-15",
         restTime: "90-120 s",
         defaultUnit: "lbs",
-        biomechanics: "Polea a la altura de la muñeca pasando el cable por detrás de los glúteos para máxima tensión desde el inicio del rango. Eleva en el plano escapular (30° adelante).",
+        biomechanics: "Asiento ajustado para alinear el eje de la máquina con la articulación del hombro. Empuja desde los codos hacia los lados hasta la horizontal sin encoger trapecios; controla el descenso en 2-3 segundos.",
         warmup: "🔥 No ocupa",
-        searchQuery: "behind the back cable lateral raise form",
+        searchQuery: "lateral raise machine shoulder form",
         equivalents: [
           {
             id: "d4_e2_eq1",
             unifiedCode: "[HOMB-LAT_RAISE-CABLE_01]",
             name: "Elevaciones Laterales en Polea Baja a una Mano",
-            desc: "Alternativa pasando el cable por delante si prefieres alineación frontal.",
+            desc: "Alternativa unilateral con tensión constante en estiramiento.",
             ratio: 1,
-            biomechanics: "Elevación continua sin encoger el trapecio superior.",
+            biomechanics: "Polea a la altura de la muñeca, torso firme y elevación en el plano escapular.",
             warmup: "🔥 No ocupa",
-            searchQuery: "cable lateral raise form"
+            searchQuery: "single arm cable lateral raise form"
           }
         ]
       },
@@ -529,7 +529,7 @@ export const scientificProtocol = [
     dayNumber: 5,
     name: "Viernes: Pierna 2 (Cadena Posterior, Glúteo, Abductores & Pantorrilla)",
     type: "workout",
-    focus: "Protocolo Adonis v4.4 (16 series fuerza + Zona 2): Curl Femoral Sentado #1, RDL Mancuernas #2, Prensa Pies Altos #3, Butt Blaster #4, Abductores #5 y Pantorrillas #6.",
+    focus: "Protocolo Adonis v4.5.1 (16 series fuerza + Zona 2): Curl Femoral Sentado #1, RDL Mancuernas #2, Prensa Pies Altos #3, Butt Blaster #4, Abductores #5 y Pantorrillas #6.",
     exercises: [
       {
         id: "d5_e1",
@@ -640,7 +640,7 @@ export const scientificProtocol = [
     dayNumber: 6,
     name: "Sábado: Tirón 2 & Hombros/Brazos (Dorsal Bajo, Espesor, Lateral & Bíceps)",
     type: "workout",
-    focus: "Protocolo Adonis v4.4 (16 series fuerza + Zona 2): Jalón V-Grip #1, Remo Apoyo al Pecho #2, Elevaciones Laterales Máquina #3, Face Pulls #4, Curl Predicador #5 y Curl Polea Recta #6.",
+    focus: "Protocolo Adonis v4.5.1 (16 series fuerza + Zona 2): Jalón V-Grip #1, Remo Apoyo al Pecho #2, Elevaciones Laterales Máquina #3, Face Pulls #4, Curl Predicador #5 y Curl Polea Recta #6.",
     exercises: [
       {
         id: "d6_e1",

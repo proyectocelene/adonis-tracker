@@ -11,6 +11,7 @@ import {
   isEpleyReliable,
   calculate1RMWithMeta
 } from '../useWorkoutCalculations.js';
+import { purgeLegacyMachineStore } from '../../utils/machineManager.js';
 import { calculateSessionVolumeAndSets } from '../../utils/sessionDataHelper.js';
 
 describe('Progression Engine v4.4 + Perfiles ULTRAGYM', () => {
@@ -26,7 +27,7 @@ describe('Progression Engine v4.4 + Perfiles ULTRAGYM', () => {
       expect(preserved.plateStep).toBe(10);
     });
 
-    it('calcula incrementos exactos de gimnasio ULTRAGYM (Nitro, Abductores, Chest Press, Butt Blaster)', () => {
+    it('calcula incrementos exactos de gimnasio ULTRAGYM (Nitro, Abductores, Chest Press +15, Laterales Maq +20, Butt Blaster)', () => {
       const nitroCfg = getActiveMachineConfig([], {}, {}, { unifiedCode: '[PECH-INC_PRESS-NITRO_01]' });
       expect(getNextAttainableWeight(125, nitroCfg, 'up')).toBe(140);
 
@@ -34,7 +35,12 @@ describe('Progression Engine v4.4 + Perfiles ULTRAGYM', () => {
       expect(getNextAttainableWeight(185, abdCfg, 'up')).toBe(200);
 
       const chestCfg = getActiveMachineConfig([], {}, {}, { unifiedCode: '[PECH-CHEST_PRESS-CONV_01]' });
-      expect(getNextAttainableWeight(155, chestCfg, 'up')).toBe(160);
+      expect(chestCfg).toMatchObject({ type: 'stack', firstPlate: 20, plateStep: 15 });
+      expect(getNextAttainableWeight(155, chestCfg, 'up')).toBe(170);
+
+      const latCfg = getActiveMachineConfig([], {}, {}, { unifiedCode: '[HOMB-LAT_RAISE-MAQ_01]' });
+      expect(latCfg).toMatchObject({ type: 'stack', firstPlate: 10, plateStep: 20, microWeight: 5 });
+      expect(getNextAttainableWeight(90, latCfg, 'up')).toBe(110);
 
       const buttCfg = getActiveMachineConfig([], {}, {}, { unifiedCode: '[GLUT-BUTT_BLASTER-MAQ_01]' });
       expect(getNextAttainableWeight(150, buttCfg, 'up')).toBe(162.5);
@@ -105,32 +111,32 @@ describe('Progression Engine v4.4 + Perfiles ULTRAGYM', () => {
       expect(s2.suggestedReps).toBe(10);
     });
 
-    it('usa Doble Progresión Clásica cuando jumpPct < 8% (ej. Chest Press 155 -> 160 = 3.2%) y bloquea si rpe >= 9.5', () => {
-      const chestCfg = getActiveMachineConfig([], {}, {}, { unifiedCode: '[PECH-CHEST_PRESS-CONV_01]' });
+    it('usa Doble Progresión Clásica cuando jumpPct < 8% (ej. Pec Deck 140 -> 150 = 7.1%) y bloquea si rpe >= 9.5', () => {
+      const pecDeckCfg = getActiveMachineConfig([], {}, {}, { unifiedCode: '[PECH-PEC_DECK-STACK_01]' });
       const prevReady = {
-        '1': { weight: 155, reps: 10, completed: true, rpe: '8' },
-        '2': { weight: 155, reps: 10, completed: true, rpe: '8' },
-        '3': { weight: 155, reps: 9, completed: true, rpe: '8' }
+        '1': { weight: 140, reps: 12, completed: true, rpe: '8' },
+        '2': { weight: 140, reps: 12, completed: true, rpe: '8' },
+        '3': { weight: 140, reps: 11, completed: true, rpe: '8' }
       };
 
-      const targetReady = getUnifiedExerciseTarget(prevReady, '8-10', chestCfg);
+      const targetReady = getUnifiedExerciseTarget(prevReady, '10-12', pecDeckCfg);
       expect(targetReady.progressionMode).toBe('classic');
       expect(targetReady.canProgressWeight).toBe(true);
-      expect(targetReady.targetWeight).toBe(160);
+      expect(targetReady.targetWeight).toBe(150);
       expect(targetReady.perSetTargets).toEqual([
-        { setNum: 1, weight: 160, reps: 8 },
-        { setNum: 2, weight: 160, reps: 8 },
-        { setNum: 3, weight: 160, reps: 8 }
+        { setNum: 1, weight: 150, reps: 10 },
+        { setNum: 2, weight: 150, reps: 10 },
+        { setNum: 3, weight: 150, reps: 10 }
       ]);
 
       const prevExhausted = {
-        '1': { weight: 155, reps: 10, completed: true, rpe: '9.5' },
-        '2': { weight: 155, reps: 10, completed: true, rpe: '10' },
-        '3': { weight: 155, reps: 10, completed: true, rpe: '9.5' }
+        '1': { weight: 140, reps: 12, completed: true, rpe: '9.5' },
+        '2': { weight: 140, reps: 12, completed: true, rpe: '10' },
+        '3': { weight: 140, reps: 12, completed: true, rpe: '9.5' }
       };
-      const targetBlocked = getUnifiedExerciseTarget(prevExhausted, '8-10', chestCfg);
+      const targetBlocked = getUnifiedExerciseTarget(prevExhausted, '10-12', pecDeckCfg);
       expect(targetBlocked.canProgressWeight).toBe(false);
-      expect(targetBlocked.targetWeight).toBe(155);
+      expect(targetBlocked.targetWeight).toBe(140);
     });
   });
 
@@ -242,18 +248,46 @@ describe('Progression Engine v4.4 + Perfiles ULTRAGYM', () => {
         notes: 'Asiento en muesca 4',
         type: 'stack',
         firstPlate: 20,
-        plateStep: 15, // contradice ULTRAGYM Chest Press (plateStep: 5)
+        plateStep: 5, // contradice ULTRAGYM Chest Press (plateStep: 15)
         v44Verified: false
       };
       const chestEx = { unifiedCode: '[PECH-CHEST_PRESS-CONV_01]' };
       const sanitized = resolveEffectiveMachineConfig(legacyProfile, chestEx, 155);
-      expect(sanitized.plateStep).toBe(5);
+      expect(sanitized.plateStep).toBe(15);
       expect(sanitized.seat).toBe('4');
       expect(sanitized.notes).toBe('Asiento en muesca 4');
 
       // Si tiene v44Verified: true, siempre manda el perfil del usuario
       const verified = resolveEffectiveMachineConfig({ ...legacyProfile, v44Verified: true }, chestEx, 155);
-      expect(verified.plateStep).toBe(15);
+      expect(verified.plateStep).toBe(5);
+    });
+
+    it('purgeLegacyMachineStore purga claves posicionales y perfiles sin v44Verified, reconstruyendo ULTRAGYM con __approvedDrop', () => {
+      const rawConfigs = {
+        coachv2_machine_d6_e3: { type: 'stack', firstPlate: 5, plateStep: 10 },
+        d4_e2: { type: 'stack', firstPlate: 10, plateStep: 5 },
+        '[PECH-CHEST_PRESS-CONV_01]': { type: 'stack', firstPlate: 20, plateStep: 5 },
+        '[PECH-PEC_DECK-STACK_01]': { type: 'stack', firstPlate: 20, plateStep: 10, v44Verified: true, seat: '3' }
+      };
+      const rawProfiles = {
+        coachv2_machine_d6_e3: [{ id: 'old_1', plateStep: 10 }],
+        '[PECH-PEC_DECK-STACK_01]': [
+          { id: 'unverified', plateStep: 5 },
+          { id: 'verified_user', plateStep: 10, v44Verified: true, seat: '3' }
+        ]
+      };
+
+      const { cleanConfigs, cleanProfiles } = purgeLegacyMachineStore(rawConfigs, rawProfiles);
+      expect(cleanConfigs.__approvedDrop).toBe(true);
+      expect(cleanProfiles.__approvedDrop).toBe(true);
+      expect(cleanConfigs.coachv2_machine_d6_e3).toBeUndefined();
+      expect(cleanConfigs.d4_e2).toBeUndefined();
+      expect(cleanProfiles.coachv2_machine_d6_e3).toBeUndefined();
+      expect(cleanConfigs['[PECH-CHEST_PRESS-CONV_01]'].plateStep).toBe(15);
+      expect(cleanConfigs['[HOMB-LAT_RAISE-MAQ_01]']).toMatchObject({ firstPlate: 10, plateStep: 20, microWeight: 5 });
+      expect(cleanConfigs['[PECH-PEC_DECK-STACK_01]'].seat).toBe('3');
+      expect(cleanProfiles['[PECH-PEC_DECK-STACK_01]']).toHaveLength(1);
+      expect(cleanProfiles['[PECH-PEC_DECK-STACK_01]'][0].id).toBe('verified_user');
     });
 
     it('analyzeExercisePerformance alinea setRecommendations 1:1 con perSetTargets (Hack Squat 270x8,7,8,8 -> 270x9)', () => {

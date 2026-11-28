@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useSyncedStore } from '../useSyncedStore';
 import { useWorkoutHistory } from '../useWorkoutHistory';
 import { resolveHistorySession } from '../../utils/sessionDataHelper';
 import { useRoutineConfig } from './useRoutineConfig';
@@ -14,15 +15,17 @@ export function useWorkoutDayState({
   currentDayIndex,
   isViewingHistory
 }) {
-  // 1. Único listener de historial en Firestore
+  // 1. Único listener de historial y configuraciones de máquinas en Firestore
   const [workoutHistory, setWorkoutHistory, isHistoryLoading, saveSession, deleteSession] = useWorkoutHistory();
+  const [globalMachineConfigs, setGlobalMachineConfigs, isMachineConfigsLoading] = useSyncedStore('coachv2_machine_configs', {});
+  const [globalMachineProfiles, setGlobalMachineProfiles, isMachineProfilesLoading] = useSyncedStore('coachv2_machine_profiles', {});
 
   // 2. Sesión archivada para la fecha seleccionada
   const historySession = useMemo(() => {
     return resolveHistorySession(workoutHistory, selectedDateKey);
   }, [workoutHistory, selectedDateKey]);
 
-  // 3. Configuración y estructura de la rutina
+  // 3. Configuración y estructura de la rutina (incluye migración segura v4.5.1)
   const routineConfig = useRoutineConfig({
     workoutHistory,
     isHistoryLoading,
@@ -31,7 +34,13 @@ export function useWorkoutDayState({
     historySession,
     currentDayIndex,
     currentUser,
-    modal
+    modal,
+    globalMachineConfigs,
+    setGlobalMachineConfigs,
+    isMachineConfigsLoading,
+    globalMachineProfiles,
+    setGlobalMachineProfiles,
+    isMachineProfilesLoading
   });
 
   // 4. Gestión clínica de descarga y fatiga
@@ -55,6 +64,8 @@ export function useWorkoutDayState({
     isDeloadMode: deloadManager.isDeloadMode,
     workoutHistory,
     isHistoryLoading,
+    globalMachineConfigs,
+    globalMachineProfiles,
     saveSession,
     deleteSession,
     historySession,

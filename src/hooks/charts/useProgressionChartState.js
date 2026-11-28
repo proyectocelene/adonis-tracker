@@ -30,7 +30,7 @@ export function useProgressionChartState(defaultScope = 'family') {
   const [showReps, setShowReps] = useState(true);
   const [show1RM, setShow1RM] = useState(true);
   const [showRPE, setShowRPE] = useState(false);
-  const [showProjections, setShowProjections] = useState(true);
+  const [showProjections, setShowProjections] = useState(false);
 
   // Modalidad de repeticiones: 'both', 'topSet', 'avg'
   const [repsMode, setRepsMode] = useState('both');

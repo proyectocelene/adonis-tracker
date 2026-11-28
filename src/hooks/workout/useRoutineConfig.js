@@ -1,9 +1,10 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useSyncedStore } from '../useSyncedStore';
 import { scientificProtocol, PROTOCOL_VERSION } from '../../data/scientificProtocol';
 import { isSplitOverrideActive, distributePendingExercisesAcrossDays } from '../../utils/adaptiveRoutineEngine';
 import { detectUnfinishedExercisesFromPreviousSession } from '../../utils/pendingExercisesDetector';
 import { executeCleanSlate } from '../../services/cleanSlateService';
+import { purgeLegacyMachineStore } from '../../utils/machineManager';
 
 export function useRoutineConfig({
   workoutHistory,
@@ -13,29 +14,97 @@ export function useRoutineConfig({
   historySession,
   currentDayIndex,
   currentUser,
-  modal
+  modal,
+  globalMachineConfigs = {},
+  setGlobalMachineConfigs = null,
+  isMachineConfigsLoading = false,
+  globalMachineProfiles = {},
+  setGlobalMachineProfiles = null,
+  isMachineProfilesLoading = false
 }) {
   // 1. Stores sincronizados en Firestore
   const [customRoutine, setCustomRoutine, isCustomRoutineLoading] = useSyncedStore('coachv2_custom_routine', null);
   const [protocolVersion, setProtocolVersion, isProtocolVerLoading] = useSyncedStore('coachv2_protocol_version', null);
   const [mesocycleStartDate, setMesocycleStartDate] = useSyncedStore('coachv2_mesocycle_start', null);
-  const [customExercisesMap, setCustomExercisesMap] = useSyncedStore('coachv2_custom_day_exercises', {});
-  const [swappedExercisesMap, setSwappedExercisesMap] = useSyncedStore('coachv2_swapped_exercises', {});
+  const [customExercisesMap, setCustomExercisesMap, isCustomExLoading] = useSyncedStore('coachv2_custom_day_exercises', {});
+  const [swappedExercisesMap, setSwappedExercisesMap, isSwappedLoading] = useSyncedStore('coachv2_swapped_exercises', {});
   const [skippedExercisesMap, setSkippedExercisesMap] = useSyncedStore('coachv2_skipped_exercises', {});
-  const [exerciseOrderMap, setExerciseOrderMap] = useSyncedStore('coachv2_exercise_orders', {});
-  const [weekSplitOverride, setWeekSplitOverride] = useSyncedStore('coachv2_week_split_override', null);
+  const [exerciseOrderMap, setExerciseOrderMap, isOrderLoading] = useSyncedStore('coachv2_exercise_orders', {});
+  const [weekSplitOverride, setWeekSplitOverride, isOverrideLoading] = useSyncedStore('coachv2_week_split_override', null);
   const [dismissedPendingAlerts, setDismissedPendingAlerts] = useSyncedStore('coachv2_dismissed_pending_alerts', {});
+  const hasMigratedProtocolRef = useRef(false);
 
-  // Migración segura de versión del protocolo (sin tocar history ni coachv2_machine_configs)
+  // Migración segura de versión del protocolo v4.5.1 (JAMÁS toca users/{uid}/history)
   useEffect(() => {
-    if (isCustomRoutineLoading || isProtocolVerLoading) return;
+    if (
+      hasMigratedProtocolRef.current ||
+      isCustomRoutineLoading ||
+      isProtocolVerLoading ||
+      isCustomExLoading ||
+      isSwappedLoading ||
+      isOrderLoading ||
+      isOverrideLoading ||
+      isMachineConfigsLoading ||
+      isMachineProfilesLoading
+    ) {
+      return;
+    }
+
     if (protocolVersion !== PROTOCOL_VERSION) {
+      hasMigratedProtocolRef.current = true;
+      const nowIso = new Date().toISOString();
+      const clearPayload = { __cleared: true, clearedAt: nowIso, __approvedDrop: true };
+
       if (customRoutine && Array.isArray(customRoutine) && customRoutine.length > 0) {
-        setCustomRoutine({ __cleared: true, clearedAt: new Date().toISOString(), __approvedDrop: true });
+        setCustomRoutine(clearPayload);
       }
+      if (customExercisesMap && Object.keys(customExercisesMap).length > 0) {
+        setCustomExercisesMap(clearPayload);
+      }
+      if (swappedExercisesMap && Object.keys(swappedExercisesMap).length > 0) {
+        setSwappedExercisesMap(clearPayload);
+      }
+      if (exerciseOrderMap && Object.keys(exerciseOrderMap).length > 0) {
+        setExerciseOrderMap(clearPayload);
+      }
+      if (weekSplitOverride) {
+        setWeekSplitOverride(clearPayload);
+      }
+
+      if (setGlobalMachineConfigs && setGlobalMachineProfiles) {
+        const { cleanConfigs, cleanProfiles } = purgeLegacyMachineStore(globalMachineConfigs, globalMachineProfiles);
+        setGlobalMachineConfigs(cleanConfigs);
+        setGlobalMachineProfiles(cleanProfiles);
+      }
+
       setProtocolVersion(PROTOCOL_VERSION);
     }
-  }, [isCustomRoutineLoading, isProtocolVerLoading, protocolVersion, customRoutine, setCustomRoutine, setProtocolVersion]);
+  }, [
+    isCustomRoutineLoading,
+    isProtocolVerLoading,
+    isCustomExLoading,
+    isSwappedLoading,
+    isOrderLoading,
+    isOverrideLoading,
+    isMachineConfigsLoading,
+    isMachineProfilesLoading,
+    protocolVersion,
+    customRoutine,
+    customExercisesMap,
+    swappedExercisesMap,
+    exerciseOrderMap,
+    weekSplitOverride,
+    globalMachineConfigs,
+    globalMachineProfiles,
+    setCustomRoutine,
+    setCustomExercisesMap,
+    setSwappedExercisesMap,
+    setExerciseOrderMap,
+    setWeekSplitOverride,
+    setGlobalMachineConfigs,
+    setGlobalMachineProfiles,
+    setProtocolVersion
+  ]);
 
   // 2. Estado local de diferimiento temporal en la sesión
   const [deferredExIds, setDeferredExIds] = useState([]);

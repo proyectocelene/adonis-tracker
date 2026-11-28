@@ -4,9 +4,9 @@ import { UNIFIED_EXERCISE_LIBRARY } from '../unifiedExerciseLibrary.js';
 import { DEFAULT_ULTRAGYM_MACHINES, getActiveMachineConfig } from '../../utils/machineManager.js';
 import { getPreviousDataForExercise } from '../../utils/exerciseMatcher.js';
 
-describe('Protocolo Adonis v4.5 + Aislamiento entre máquinas', () => {
+describe('Protocolo Adonis v4.5.1 + Aislamiento entre máquinas', () => {
   it('a) suma exactamente 96 series de fuerza (16 exactas por día D1-D6) y cardio Zona 2 en D1-D6', () => {
-    expect(PROTOCOL_VERSION).toBe('4.5');
+    expect(PROTOCOL_VERSION).toBe('4.5.1');
     expect(scientificProtocol).toHaveLength(6);
 
     const expectedStrengthByDay = {
@@ -41,6 +41,10 @@ describe('Protocolo Adonis v4.5 + Aislamiento entre máquinas', () => {
     const d5Butt = scientificProtocol[4].exercises.find(ex => ex.unifiedCode === '[GLUT-BUTT_BLASTER-MAQ_01]');
     expect(d2Butt?.sets).toBe(3);
     expect(d5Butt?.sets).toBe(3);
+
+    const d4Lat = scientificProtocol[3].exercises.find(ex => ex.id === 'd4_e2');
+    expect(d4Lat?.unifiedCode).toBe('[HOMB-LAT_RAISE-MAQ_01]');
+    expect(d4Lat?.sets).toBe(3);
   });
 
   it('b) todo ejercicio de fuerza tiene su unifiedCode en UNIFIED_EXERCISE_LIBRARY y resuelve machineConfig desde DEFAULT_ULTRAGYM_MACHINES', () => {

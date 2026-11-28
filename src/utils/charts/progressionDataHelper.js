@@ -115,6 +115,7 @@ export function processHistoricalOccurrences(rawOccurrences, dateCounts) {
 
     return {
       date: uniqueKey,
+      dateRaw: occ.dateRaw,
       displayDate: baseLabel,
       sessionIndex: idx + 1,
       dateFull: occ.dateFull || occ.dateStr || `Sesión ${idx + 1}`,
@@ -272,8 +273,14 @@ export function extractTodayWorkoutPoint(todayWorkoutData, exercise, rawOccurren
     }
   }
 
+  const reliableToday = workingTodaySets.filter(s => isEpleyReliable(s.reps) && s.weight > 0);
+  const todayEst1RM = reliableToday.length > 0
+    ? Math.max(...reliableToday.map(s => calculate1RM(s.weight, s.reps)))
+    : null;
+
   return {
     date: todayKey,
+    dateRaw: todayIsoDate,
     displayDate: 'Hoy',
     sessionIndex: currentPointsCount + 1,
     dateFull: 'Sesión de Hoy (En curso)',
@@ -301,10 +308,8 @@ export function extractTodayWorkoutPoint(todayWorkoutData, exercise, rawOccurren
     warmupCount: allTodaySets.length - workingTodaySets.length,
     detailedSets: allTodaySets,
     workingSets: workingTodaySets,
-    est1RM: (() => {
-      const reliableToday = workingTodaySets.filter(s => isEpleyReliable(s.reps) && s.weight > 0);
-      return reliableToday.length > 0 ? Math.max(...reliableToday.map(s => calculate1RM(s.weight, s.reps))) : null;
-    })(),
+    est1RM: todayEst1RM,
+    isEpleyReliable: todayEst1RM !== null,
     volume: Math.round(todayTonnage),
     isDeloadSession: Boolean(isDeloadMode),
     isProjected: false,

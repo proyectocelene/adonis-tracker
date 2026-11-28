@@ -1,6 +1,7 @@
 import React from 'react';
 import { Check, Calculator } from 'lucide-react';
 import { safeVibrate } from '../../../utils/setLoggerHelpers';
+import { getEffectiveMachineStep } from '../../../utils/machineManager';
 
 export default function SetRowInputs({
   setNum,
@@ -41,7 +42,7 @@ export default function SetRowInputs({
             type="button"
             onClick={() => {
               safeVibrate(10);
-              const step = machineConfig?.increment ? Number(machineConfig.increment) : 5;
+              const step = getEffectiveMachineStep(machineConfig) || 5;
               const current = parseFloat(setVal.weight) || parseFloat(prevVal.weight) || 0;
               const next = Math.max(0, current - step);
               handleSanitizedChange(setNum, 'weight', next > 0 ? String(next) : '');
@@ -101,7 +102,7 @@ export default function SetRowInputs({
             type="button"
             onClick={() => {
               safeVibrate(10);
-              const step = machineConfig?.increment ? Number(machineConfig.increment) : 5;
+              const step = getEffectiveMachineStep(machineConfig) || 5;
               const current = parseFloat(setVal.weight) || parseFloat(prevVal.weight) || 0;
               const next = current + step;
               handleSanitizedChange(setNum, 'weight', String(next));

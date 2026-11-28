@@ -3,6 +3,8 @@ import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import './index.css'
 
+import { PROTOCOL_VERSION } from './data/scientificProtocol.js'
+
 // En desarrollo, desregistrar Service Workers anteriores para evitar bucles de caché
 if (import.meta.env.DEV && 'serviceWorker' in navigator) {
   navigator.serviceWorker.getRegistrations().then(registrations => {
@@ -10,7 +12,7 @@ if (import.meta.env.DEV && 'serviceWorker' in navigator) {
   });
 }
 
-// Escuchar cambios de controlador en producción para refrescar automáticamente ante nuevas versiones
+// Escuchar cambios de controlador y forzar actualización de Service Worker en producción al subir versión
 if ('serviceWorker' in navigator) {
   let refreshing = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
@@ -19,6 +21,20 @@ if ('serviceWorker' in navigator) {
       window.location.reload();
     }
   });
+
+  if (import.meta.env.PROD) {
+    try {
+      const prevVer = localStorage.getItem('adonis_sw_build_ver');
+      if (prevVer !== PROTOCOL_VERSION) {
+        localStorage.setItem('adonis_sw_build_ver', PROTOCOL_VERSION);
+      }
+    } catch {}
+    navigator.serviceWorker.getRegistrations().then(registrations => {
+      for (let reg of registrations) {
+        reg.update().catch(() => {});
+      }
+    }).catch(() => {});
+  }
 }
 
 // Manejador global para recargas limpias automáticas ante nuevos despliegues de chunks

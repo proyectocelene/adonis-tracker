@@ -23,6 +23,8 @@ export function useWorkoutSession({
   isDeloadMode,
   workoutHistory,
   isHistoryLoading,
+  globalMachineConfigs = {},
+  globalMachineProfiles = {},
   saveSession,
   deleteSession,
   historySession,
@@ -32,8 +34,6 @@ export function useWorkoutSession({
   const [currentSessions, setCurrentSessions, isSessionsLoading] = useSyncedStore('coachv2_active_workouts', {});
   const [bodyMetrics, , isMetricsLoading] = useSyncedStore('coachv2_body_metrics_history', []);
   const [bodyComposition] = useSyncedStore('coachv2_body_composition_data', {});
-  const [globalMachineConfigs] = useSyncedStore('coachv2_machine_configs', {});
-  const [globalMachineProfiles] = useSyncedStore('coachv2_machine_profiles', {});
   const [globalWarmupDone, setGlobalWarmupDone] = useSyncedStore('coachv2_global_warmup', {});
   const [smartwatchKcalMap, setSmartwatchKcalMap] = useSyncedStore('coachv2_smartwatch_kcal', {});
 
