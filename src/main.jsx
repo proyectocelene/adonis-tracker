@@ -4,6 +4,9 @@ import App from './App.jsx'
 import './index.css'
 
 import { PROTOCOL_VERSION } from './data/scientificProtocol.js'
+import { installGlobalDiagnosticHandlers } from './services/diagnosticLogService.js'
+
+installGlobalDiagnosticHandlers();
 
 // En desarrollo, desregistrar Service Workers anteriores para evitar bucles de caché
 if (import.meta.env.DEV && 'serviceWorker' in navigator) {
