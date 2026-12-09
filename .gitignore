@@ -31,3 +31,5 @@ scratch/
 *service-account*.json
 *firebase-adminsdk*.json
 *.key.json
+functions/.env
+functions/.env.*
