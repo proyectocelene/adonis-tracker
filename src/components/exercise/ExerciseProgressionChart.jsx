@@ -30,7 +30,8 @@ export default function ExerciseProgressionChart({
   machineConfig = null,
   isDeloadMode = false
 }) {
-  const state = useProgressionChartState(defaultScope);
+  const exerciseChartKey = `${exercise?.unifiedCode || ''}::${exercise?.name || ''}`;
+  const state = useProgressionChartState(defaultScope, exerciseChartKey);
 
   const previousData = useMemo(() => {
     if (!exercise) return EMPTY_OBJECT;

@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 /**
  * Hook que gestiona los filtros visuales, modos métricos y persistencia local de la gráfica de progresión.
  * @param {'family' | 'station'} defaultScope
+ * @param {string} exerciseKey - Clave reactiva del ejercicio actual para limpiar selecciones al cambiar/sustituir
  */
-export function useProgressionChartState(defaultScope = 'family') {
+export function useProgressionChartState(defaultScope = 'family', exerciseKey = '') {
   // Modo de Alcance: 'family' (Toda la familia biomecánica) o 'station' (Solo esta máquina exacta)
   const [scopeMode, setScopeMode] = useState(defaultScope);
 
@@ -57,6 +58,12 @@ export function useProgressionChartState(defaultScope = 'family') {
   // Estado para la Caja de Inspección Inferior
   const [hoveredPoint, setHoveredPoint] = useState(null);
   const [pinnedPoint, setPinnedPoint] = useState(null);
+
+  // Limpiar punto fijado/hover al cambiar o sustituir el ejercicio mostrado
+  useEffect(() => {
+    setHoveredPoint(null);
+    setPinnedPoint(null);
+  }, [exerciseKey]);
 
   return {
     scopeMode,

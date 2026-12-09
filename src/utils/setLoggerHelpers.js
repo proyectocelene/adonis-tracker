@@ -1,4 +1,4 @@
-import { roundToAttainableWeight } from '../hooks/useWorkoutCalculations';
+import { roundToAttainableWeight, getNextAttainableWeight, resolveEffectiveMachineConfig } from '../hooks/useWorkoutCalculations';
 
 export const EMPTY_OBJECT = Object.freeze({});
 export const EMPTY_ARRAY = Object.freeze([]);
@@ -96,6 +96,8 @@ export function getWarmupPlan(exercise, previousData, exerciseData, machineConfi
     return { requiresWarmup: false, series: [] };
   }
 
+  const effectiveMachineConfig = resolveEffectiveMachineConfig(machineConfig, exercise, workingWeight) || machineConfig;
+
   const hasSerie2 = warmupStr.includes('serie 2');
   if (hasSerie2) {
     const p1 = warmupStr.includes('40%') ? 0.40 : 0.50;
@@ -103,8 +105,33 @@ export function getWarmupPlan(exercise, previousData, exerciseData, machineConfi
     const r1 = 10;
     const r2 = warmupStr.includes('3 reps') ? 3 : 4;
 
-    const w1 = workingWeight > 0 ? roundToAttainableWeight(workingWeight * p1, machineConfig) : 0;
-    const w2 = workingWeight > 0 ? roundToAttainableWeight(workingWeight * p2, machineConfig) : 0;
+    let w1 = workingWeight > 0 ? roundToAttainableWeight(workingWeight * p1, effectiveMachineConfig) : 0;
+    let w2 = workingWeight > 0 ? roundToAttainableWeight(workingWeight * p2, effectiveMachineConfig) : 0;
+
+    // Garantizar progresión estricta con placas reales: C1 < C2 < workingWeight
+    if (w2 >= workingWeight && workingWeight > 0) {
+      const steppedDown = getNextAttainableWeight(workingWeight, effectiveMachineConfig, 'down');
+      if (steppedDown > 0 && steppedDown < workingWeight) {
+        w2 = steppedDown;
+      }
+    }
+    if (w1 >= w2 && w2 > 0) {
+      const steppedDownC1 = getNextAttainableWeight(w2, effectiveMachineConfig, 'down');
+      if (steppedDownC1 > 0 && steppedDownC1 < w2) {
+        w1 = steppedDownC1;
+      }
+    }
+
+    // Si el peso de trabajo ya está muy cerca de la primera placa y C1 == C2, evitar duplicar calentamiento idéntico
+    if (w1 > 0 && w1 === w2) {
+      return {
+        requiresWarmup: true,
+        workingWeightUsed: workingWeight,
+        series: [
+          { id: 0, label: 'C1', pct: `${Math.round(p1 * 100)}%`, defaultWeight: w1, defaultReps: r1, desc: 'Aproximación calibrada a máquina' }
+        ]
+      };
+    }
 
     return {
       requiresWarmup: true,
@@ -118,7 +145,13 @@ export function getWarmupPlan(exercise, previousData, exerciseData, machineConfi
 
   const p = warmupStr.includes('60%') ? 0.60 : 0.70;
   const r = warmupStr.includes('5 reps') ? 5 : (warmupStr.includes('6 reps') ? 6 : 4);
-  const w = workingWeight > 0 ? roundToAttainableWeight(workingWeight * p, machineConfig) : 0;
+  let w = workingWeight > 0 ? roundToAttainableWeight(workingWeight * p, effectiveMachineConfig) : 0;
+  if (w >= workingWeight && workingWeight > 0) {
+    const steppedDown = getNextAttainableWeight(workingWeight, effectiveMachineConfig, 'down');
+    if (steppedDown > 0 && steppedDown < workingWeight) {
+      w = steppedDown;
+    }
+  }
 
   return {
     requiresWarmup: true,

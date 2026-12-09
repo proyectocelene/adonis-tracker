@@ -1,5 +1,5 @@
 import React from 'react';
-import { Settings2, BarChart2 } from 'lucide-react';
+import { Settings2, BarChart2, StickyNote } from 'lucide-react';
 
 function getMachineStepLabel(machineConfig) {
   if (!machineConfig) return '±5 lbs';
@@ -31,7 +31,10 @@ export default function SetLoggerHeader({
   exercise,
   handleSelectMachineProfile,
   setIsMachineConfigOpen,
-  setIsScienceModalOpen
+  setIsScienceModalOpen,
+  isQuickNoteOpen = false,
+  onToggleQuickNote = null,
+  hasMachineFieldNote = false
 }) {
   const machineLabel = getShortMachineLabel(machineConfig, exercise);
   const stepLabel = getMachineStepLabel(machineConfig);
@@ -126,6 +129,29 @@ export default function SetLoggerHeader({
             title="Cambiar entre registro Bilateral o Por Lado (I/D)"
           >
             {isUnilateral ? 'Por Lado' : 'Bilateral'}
+          </button>
+        )}
+
+        {onToggleQuickNote && (
+          <button
+            type="button"
+            onClick={onToggleQuickNote}
+            style={{
+              padding: '4px 6px',
+              borderRadius: '8px',
+              border: (isQuickNoteOpen || hasMachineFieldNote) ? '1px solid var(--accent-blue)' : '1px solid var(--border-subtle)',
+              background: (isQuickNoteOpen || hasMachineFieldNote) ? 'var(--accent-blue-light)' : 'var(--bg-surface-secondary)',
+              color: (isQuickNoteOpen || hasMachineFieldNote) ? 'var(--accent-blue)' : 'var(--text-muted)',
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '3px',
+              fontSize: '9.5px',
+              fontWeight: '800'
+            }}
+            title="Anotar detalles rápidos de esta máquina para organizar con IA"
+          >
+            <StickyNote size={12} />
           </button>
         )}
 

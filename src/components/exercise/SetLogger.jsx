@@ -14,6 +14,7 @@ import {
 } from '../../utils/setLoggerHelpers';
 import { useSetLoggerMachineConfig } from '../../hooks/exercise/useSetLoggerMachineConfig';
 import SetLoggerHeader from './setlogger/SetLoggerHeader';
+import QuickMachineNoteBar from './setlogger/QuickMachineNoteBar';
 import SetLoggerWarmup from './setlogger/SetLoggerWarmup';
 import SetLoggerTargetBanners from './setlogger/SetLoggerTargetBanners';
 import SetRow from './setlogger/SetRow';
@@ -72,6 +73,7 @@ export default function SetLogger({
   const [isScienceModalOpen, setIsScienceModalOpen] = useState(false);
   const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState(false);
   const [manualWarmupOpen, setManualWarmupOpen] = useState(false);
+  const [isQuickNoteOpen, setIsQuickNoteOpen] = useState(false);
 
   const coachAnalysis = analyzeExercisePerformance(previousData, prescribedReps, machineConfig, { exercise });
   const warmupPlan = getWarmupPlan(exercise, previousData, exerciseData, machineConfig, coachAnalysis);
@@ -128,7 +130,21 @@ export default function SetLogger({
         setIsMachineConfigOpen={setIsMachineConfigOpen}
         coachAnalysis={coachAnalysis}
         setIsScienceModalOpen={setIsScienceModalOpen}
+        isQuickNoteOpen={isQuickNoteOpen}
+        onToggleQuickNote={() => setIsQuickNoteOpen(prev => !prev)}
+        hasMachineFieldNote={Boolean(exerciseData?.machineFieldNote)}
       />
+
+      {/* 1b. NOTA RÁPIDA DE MÁQUINA PARA IA / MCP */}
+      {isQuickNoteOpen && (
+        <QuickMachineNoteBar
+          exercise={exercise}
+          exerciseData={exerciseData}
+          machineConfig={machineConfig}
+          onUpdateExerciseMeta={onUpdateExerciseMeta}
+          onClose={() => setIsQuickNoteOpen(false)}
+        />
+      )}
 
       {/* 2. SERIES DE CALENTAMIENTO ORGANIZADAS */}
       <SetLoggerWarmup
