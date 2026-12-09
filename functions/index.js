@@ -106,8 +106,11 @@ export const adonisMcp = onRequest(
     cors: true
   },
   async (req, res) => {
-    if (req.method === 'GET' && (req.path === '/health' || req.path === '/')) {
-      res.status(200).json({ status: 'ok', service: 'adonis-tracker-coach-mcp', version: '2.1.0', tools: MCP_TOOLS.length });
+    const rpcMethod = req.body && typeof req.body === 'object' ? (req.body.method || 'unknown') : 'none';
+    console.log(`[MCP_REQ] method=${req.method} path=${req.path} rpc=${rpcMethod} accept=${req.headers?.accept || ''}`);
+
+    if (req.method === 'GET' && req.path === '/health') {
+      res.status(200).json({ status: 'ok', service: 'adonis-tracker-coach-mcp', version: '2.1.1', tools: MCP_TOOLS.length });
       return;
     }
 
@@ -117,13 +120,29 @@ export const adonisMcp = onRequest(
       return;
     }
 
+    // Según la especificación MCP Streamable HTTP, servidores stateless sin SSE en GET deben responder 405
+    if (req.method === 'GET') {
+      res.set('Allow', 'POST, DELETE, OPTIONS');
+      res.status(405).json({ error: 'Method Not Allowed: este servidor MCP stateless opera vía POST.' });
+      return;
+    }
+
+    if (req.method === 'DELETE') {
+      res.status(204).end();
+      return;
+    }
+
     if (req.method !== 'POST') {
+      res.set('Allow', 'POST, DELETE, OPTIONS');
       res.status(405).json({ error: 'Method not allowed. Usa POST para MCP Streamable HTTP.' });
       return;
     }
 
     const server = buildMcpServer();
-    const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
+    const transport = new StreamableHTTPServerTransport({
+      sessionIdGenerator: undefined,
+      enableJsonResponse: true
+    });
     res.on('close', () => {
       transport.close().catch(() => {});
       server.close().catch(() => {});
@@ -133,6 +152,7 @@ export const adonisMcp = onRequest(
       await server.connect(transport);
       await transport.handleRequest(req, res, req.body);
     } catch (err) {
+      console.error('[MCP_ERR]', err?.message || err);
       if (!res.headersSent) {
         res.status(500).json({ error: err?.message || 'Error interno en MCP server.' });
       }
