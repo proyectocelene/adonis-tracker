@@ -27,3 +27,7 @@ base de datos pruebas/
 *.backup.json
 *Backup*.json
 scratch/
+.secrets/
+*service-account*.json
+*firebase-adminsdk*.json
+*.key.json
