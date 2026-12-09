@@ -10,7 +10,7 @@ import { calculateSmartWarmup, getLoadRecommendation, isExerciseUnilateral, load
 import { useGlobalTimer, parseRestSecondsFromPrescribed } from '../contexts/GlobalTimerContext';
 import { useSyncedStore } from '../hooks/useSyncedStore';
 import { UNIFIED_EXERCISE_LIBRARY } from '../data/unifiedExerciseLibrary';
-import { normalizeExerciseName } from '../utils/exerciseMatcher';
+import { normalizeExerciseName, getUnifiedCodeForExercise } from '../utils/exerciseMatcher';
 
 export default function ExerciseRow({
   exercise,
@@ -141,10 +141,17 @@ export default function ExerciseRow({
   const effectiveRestSeconds = exerciseData.customRestSeconds ? parseInt(exerciseData.customRestSeconds) : parsedRestSeconds;
 
   const ensureMeta = () => {
-    if (!exerciseData.name || !exerciseData.muscleGroup) {
+    const resolvedUnifiedCode = exercise.unifiedCode || getUnifiedCodeForExercise(exercise)?.canonical || '';
+    if (
+      !exerciseData.name ||
+      !exerciseData.muscleGroup ||
+      exerciseData.name !== exercise.name ||
+      (resolvedUnifiedCode && exerciseData.unifiedCode !== resolvedUnifiedCode)
+    ) {
       if (onUpdateExerciseMeta) {
         onUpdateExerciseMeta({
           name: exercise.name,
+          unifiedCode: resolvedUnifiedCode || undefined,
           muscleGroup: exercise.muscleGroup || 'General',
           customSetsCount: totalSets,
           customRestSeconds: effectiveRestSeconds
@@ -341,11 +348,16 @@ export default function ExerciseRow({
       fullCandidate = { ...matchLib, ...fullCandidate, biomechanics: fullCandidate.biomechanics || matchLib.biomechanics, warmup: fullCandidate.warmup || matchLib.warmup, mindMuscle: fullCandidate.mindMuscle || matchLib.mindMuscle };
     }
 
+    const resolvedUnifiedCode = fullCandidate.unifiedCode || getUnifiedCodeForExercise(fullCandidate)?.canonical || '';
+
     try {
       if (onSwapExercise) {
         onSwapExercise(exercise.id, {
           name: fullCandidate.name,
+          unifiedCode: resolvedUnifiedCode,
           originalName: exercise.originalName || exercise.name,
+          originalUnifiedCode: exercise.originalUnifiedCode || exercise.unifiedCode || '',
+          isSwapped: true,
           biomechanics: fullCandidate.biomechanics || '',
           mindMuscle: fullCandidate.mindMuscle || null,
           warmup: fullCandidate.warmup || '',
@@ -363,7 +375,12 @@ export default function ExerciseRow({
     } catch (err) {
       console.error('Error swapping exercise:', err);
       if (onSwapExercise) {
-        onSwapExercise(exercise.id, { name: fullCandidate.name, originalName: exercise.name });
+        onSwapExercise(exercise.id, {
+          name: fullCandidate.name,
+          unifiedCode: resolvedUnifiedCode,
+          originalName: exercise.originalName || exercise.name,
+          isSwapped: true
+        });
       }
       setActiveSubTab('logger');
     }

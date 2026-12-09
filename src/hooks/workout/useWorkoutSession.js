@@ -9,6 +9,7 @@ import {
 } from '../../utils/sessionDataHelper';
 import { useSessionUpdater } from './useSessionUpdater';
 import { useSessionArchiver } from './useSessionArchiver';
+import { getUnifiedCodeForExercise } from '../../utils/exerciseMatcher';
 
 export function useWorkoutSession({
   selectedDateKey,
@@ -85,7 +86,15 @@ export function useWorkoutSession({
     let ordered = rawExercises.map(ex => {
       const swapped = (swappedExercisesMap?.[baseDay.id] || {})[ex.id];
       if (swapped) {
-        return { ...ex, ...swapped, originalName: ex.name };
+        const swappedCode = swapped.unifiedCode || getUnifiedCodeForExercise({ name: swapped.name })?.canonical || '';
+        return {
+          ...ex,
+          ...swapped,
+          unifiedCode: swappedCode || undefined,
+          originalName: ex.name,
+          originalUnifiedCode: ex.unifiedCode || '',
+          isSwapped: true
+        };
       }
       return ex;
     });

@@ -299,7 +299,10 @@ describe('Progression Engine v4.4 + Perfiles ULTRAGYM', () => {
         '3': { weight: 270, reps: 8, completed: true },
         '4': { weight: 270, reps: 8, completed: true }
       };
-      const analysis = analyzeExercisePerformance(prevHack, '6-10', null, { exercise: hackEx });
+      const analysis = analyzeExercisePerformance(prevHack, '6-10', null, {
+        exercise: hackEx,
+        referenceDate: '2026-11-24'
+      });
       expect(analysis.unifiedTarget.perSetTargets[0]).toEqual({ setNum: 1, weight: 270, reps: 9 });
       expect(analysis.setRecommendations[1].suggestedWeight).toBe(270);
       expect(analysis.setRecommendations[1].suggestedReps).toBe(9);

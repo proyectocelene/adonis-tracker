@@ -521,9 +521,49 @@ export function getUnifiedExerciseTarget(previousData = {}, targetRepsStr = "10-
   }
 
   // 2. Doble Progresión diferenciada por tamaño de salto (jumpPct = deltaW / anchorWeight)
+  const maxMachineW = parseFloat(effectiveMachineConfig?.maxWeight) || 0;
+  const isAtMachineCeiling = maxMachineW > 0 && anchorWeight >= maxMachineW;
   const nextUp = getNextAttainableWeight(anchorWeight, effectiveMachineConfig, 'up');
   const jumpPct = anchorWeight > 0 ? (nextUp - anchorWeight) / anchorWeight : 0;
   const hasMixedWeights = maxW > minW && minW > 0;
+
+  // 2a. Tope físico del equipo alcanzado (ej. mancuernas máximas de 50 lb/lado = 100 lb en ULTRAGYM)
+  if (isAtMachineCeiling) {
+    const anchorSetsAtCap = sets.filter(s => s.weight >= maxMachineW && s.reps > 0);
+    const masteredAtCap = anchorSetsAtCap.filter(s => s.reps >= maxReps && s.rpe < 9.5);
+    const hasMasteredCap = anchorSetsAtCap.length > 0 && masteredAtCap.length >= Math.ceil(anchorSetsAtCap.length * 0.6);
+
+    if (hasMasteredCap) {
+      const capRepLimit = maxReps + 4;
+      const perSetTargets = enforceMonotonicPerSetTargets(sets.map((s, idx) => ({
+        setNum: idx + 1,
+        weight: Math.min(s.weight, maxMachineW),
+        reps: Math.min(capRepLimit, Math.round(s.reps) + 1)
+      })));
+      const perSideText = effectiveMachineConfig?.maxWeightPerSide
+        ? ` (${effectiveMachineConfig.maxWeightPerSide} lb/lado)`
+        : '';
+      return {
+        hasData: true,
+        targetWeight: maxMachineW,
+        targetReps: `${maxReps}-${capRepLimit}`,
+        minReps,
+        maxReps,
+        strategyType: 'ceiling_progression',
+        isAtMachineCeiling: true,
+        headline: `Tope de equipo (${maxMachineW} lbs${perSideText}): progresa en reps o técnica`,
+        badgeText: '🏔️ Tope Equipo',
+        note: `Ya dominas el peso máximo disponible (${maxMachineW} lbs${perSideText}). Progresa buscando +1 rep por serie (hasta ${capRepLimit} reps), añade pausa de 1-2s en estiramiento, o sustituye a una máquina/barra con mayor carga.`,
+        anchorWeight: maxMachineW,
+        canProgressWeight: false,
+        isExcessiveLoad: false,
+        spread,
+        isSpreadHigh: spread >= 15 && (spread / (anchorWeight || 1)) > 0.15,
+        perSetTargets,
+        increment: 0
+      };
+    }
+  }
 
   if (jumpPct >= 0.08) {
     // DOBLE PROGRESIÓN DINÁMICA POR SERIE (saltos grandes >= 8%)
@@ -762,13 +802,18 @@ export function analyzeExercisePerformance(previousData = {}, targetRepsStr = "1
  * Garantiza que las sugerencias del coach respeten al 100% las placas reales de la máquina.
  */
 export function getNextAttainableWeight(currentWeight, machineConfig = null, direction = 'up') {
+  const maxMachineW = parseFloat(machineConfig?.maxWeight) || 0;
+  const clampUp = (val) => (direction === 'up' && maxMachineW > 0 ? Math.min(val, maxMachineW) : val);
   const w = parseFloat(currentWeight) || 0;
   if (w <= 0) {
-    if (machineConfig?.firstPlate) return parseFloat(machineConfig.firstPlate);
+    if (machineConfig?.firstPlate) return clampUp(parseFloat(machineConfig.firstPlate));
     if (machineConfig?.availableWeights && machineConfig.availableWeights.length > 0) {
-      return Math.min(...machineConfig.availableWeights.map(Number));
+      return clampUp(Math.min(...machineConfig.availableWeights.map(Number)));
     }
-    return 10;
+    return clampUp(10);
+  }
+  if (direction === 'up' && maxMachineW > 0 && w >= maxMachineW) {
+    return maxMachineW;
   }
 
   if (machineConfig) {
@@ -824,10 +869,10 @@ export function getNextAttainableWeight(currentWeight, machineConfig = null, dir
     if (machineConfig.type === 'stack') {
       const firstP = parseFloat(machineConfig.firstPlate) || 10;
       const step = parseFloat(machineConfig.plateStep) || parseFloat(machineConfig.minIncrement) || parseFloat(machineConfig.step) || 10;
-      if (direction === 'up') {
-        if (w < firstP) return firstP;
-        return w + step;
-      } else {
+        if (direction === 'up') {
+          if (w < firstP) return clampUp(firstP);
+          return clampUp(w + step);
+        } else {
         const rawTarget = w * 0.85;
         const reduced = Math.max(firstP, firstP + Math.round((rawTarget - firstP) / step) * step);
         return reduced < w ? reduced : Math.max(firstP, w - step);
@@ -854,7 +899,7 @@ export function getNextAttainableWeight(currentWeight, machineConfig = null, dir
     if (machineConfig.type === 'dumbbells') {
       const step = parseFloat(machineConfig.dumbbellStep) || parseFloat(machineConfig.minIncrement) || 5;
       if (direction === 'up') {
-        return w + step;
+        return clampUp(w + step);
       } else {
         const reduced = Math.max(step, Math.round((w * 0.85) / step) * step);
         return reduced < w ? reduced : Math.max(step, w - step);
@@ -880,6 +925,8 @@ export function getNextAttainableWeight(currentWeight, machineConfig = null, dir
 export function roundToAttainableWeight(rawWeight, machineConfig = null) {
   const w = parseFloat(rawWeight) || 0;
   if (w <= 0) return 0;
+  const maxMachineW = parseFloat(machineConfig?.maxWeight) || 0;
+  const clampMax = (val) => (maxMachineW > 0 ? Math.min(val, maxMachineW) : val);
 
   if (machineConfig) {
     // 1. Pesos discretos exactos configurados en la máquina
@@ -890,8 +937,13 @@ export function roundToAttainableWeight(rawWeight, machineConfig = null) {
       if (micro > 0) {
         weights.forEach(pw => allPossible.push(pw + micro));
       }
+      if (maxMachineW > 0) {
+        allPossible = allPossible.filter(pw => pw <= maxMachineW);
+      }
       allPossible = Array.from(new Set(allPossible)).sort((a, b) => a - b);
-      return allPossible.reduce((prev, curr) => Math.abs(curr - w) < Math.abs(prev - w) ? curr : prev);
+      if (allPossible.length > 0) {
+        return allPossible.reduce((prev, curr) => Math.abs(curr - w) < Math.abs(prev - w) ? curr : prev);
+      }
     }
 
     // 2. Preset especial de extensión / máquina con 2 iniciales de 10 lbs y luego de 20 en 20 lbs
@@ -902,21 +954,33 @@ export function roundToAttainableWeight(rawWeight, machineConfig = null) {
       if (micro > 0) {
         weights.forEach(pw => allPossible.push(pw + micro));
       }
+      if (maxMachineW > 0) {
+        allPossible = allPossible.filter(pw => pw <= maxMachineW);
+      }
       allPossible = Array.from(new Set(allPossible)).sort((a, b) => a - b);
       return allPossible.reduce((prev, curr) => Math.abs(curr - w) < Math.abs(prev - w) ? curr : prev);
     }
 
-    // 3. Torre de placas estándar (firstPlate + n * plateStep)
+    // 3. Torre de placas estándar (firstPlate + n * plateStep [+ microWeight])
     if (machineConfig.type === 'stack') {
       const firstP = parseFloat(machineConfig.firstPlate) || 10;
       const step = parseFloat(machineConfig.plateStep) || parseFloat(machineConfig.minIncrement) || parseFloat(machineConfig.step) || 10;
       const micro = parseFloat(machineConfig.microWeight) || 0;
-      if (w <= firstP) return firstP;
-      const roundedBase = firstP + (Math.round((w - firstP) / step) * step);
-      if (micro > 0 && Math.abs((roundedBase + micro) - w) < Math.abs(roundedBase - w)) {
-        return roundedBase + micro;
+      if (w <= firstP) return clampMax(firstP);
+      const n = Math.round((w - firstP) / step);
+      const candidates = [];
+      for (let k = Math.max(0, n - 1); k <= n + 1; k++) {
+        const base = firstP + (k * step);
+        if (maxMachineW <= 0 || base <= maxMachineW) candidates.push(base);
+        if (micro > 0 && (maxMachineW <= 0 || (base + micro) <= maxMachineW)) {
+          candidates.push(base + micro);
+        }
       }
-      return roundedBase;
+      if (candidates.length > 0) {
+        const unique = Array.from(new Set(candidates)).sort((a, b) => a - b);
+        return unique.reduce((prev, curr) => Math.abs(curr - w) < Math.abs(prev - w) ? curr : prev);
+      }
+      return clampMax(firstP + (n * step));
     }
 
     // 4. Máquina con discos o prensa
@@ -927,19 +991,19 @@ export function roundToAttainableWeight(rawWeight, machineConfig = null) {
         : (parseFloat(machineConfig.smallestPlate) || 2.5);
       const step = smallest * 2; // discos de ambos lados
       const net = Math.max(0, w - base);
-      return base + (Math.round(net / step) * step);
+      return clampMax(base + (Math.round(net / step) * step));
     }
 
     // 5. Mancuernas
     if (machineConfig.type === 'dumbbells') {
       const step = parseFloat(machineConfig.dumbbellStep) || parseFloat(machineConfig.minIncrement) || 5;
-      return Math.max(step, Math.round(w / step) * step);
+      return clampMax(Math.max(step, Math.round(w / step) * step));
     }
   }
 
   // Redondeo estándar de gimnasio: 5 lbs si >= 40 lbs, o 2.5 lbs si es más ligero
   const step = w >= 40 ? 5 : 2.5;
-  return Math.max(step, Math.round(w / step) * step);
+  return clampMax(Math.max(step, Math.round(w / step) * step));
 }
 
 /**

@@ -154,6 +154,19 @@ export default function SetLoggerWarmup({
                   type="button"
                   onClick={() => {
                     safeVibrate(20);
+                    if (!isWDone) {
+                      const patch = {};
+                      if ((wVal.weight === undefined || wVal.weight === '') && wSet.defaultWeight > 0) {
+                        patch.weight = String(wSet.defaultWeight);
+                      }
+                      if ((wVal.reps === undefined || wVal.reps === '') && wSet.defaultReps > 0) {
+                        patch.reps = String(wSet.defaultReps);
+                      }
+                      if (Object.keys(patch).length > 0) {
+                        handleSanitizedChange(wSet.id, { ...patch, completed: true, isWarmup: true });
+                        return;
+                      }
+                    }
                     toggleSetComplete(wSet.id);
                   }}
                   style={{

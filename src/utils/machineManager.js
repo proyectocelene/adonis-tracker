@@ -17,7 +17,7 @@ import { normalizeExerciseName, parseUnifiedCode } from './exerciseMatcher.js';
 export const DEFAULT_ULTRAGYM_MACHINES = Object.freeze({
   '[PECH-CHEST_PRESS-CONV_01]': { type: 'stack', firstPlate: 20, plateStep: 15, unit: 'lbs' },
   '[PECH-INC_PRESS-NITRO_01]': { type: 'stack', firstPlate: 20, plateStep: 15, unit: 'lbs' },
-  '[PECH-INC_PRESS-MANC_30]': { type: 'dumbbells', dumbbellStep: 10, unit: 'lbs' },
+  '[PECH-INC_PRESS-MANC_30]': { type: 'dumbbells', dumbbellStep: 10, maxWeight: 100, maxWeightPerSide: 50, unit: 'lbs' },
   '[PECH-PEC_DECK-STACK_01]': { type: 'stack', firstPlate: 20, plateStep: 10, unit: 'lbs' },
   '[HOMB-LAT_RAISE-MAQ_01]': { type: 'stack', firstPlate: 10, plateStep: 20, microWeight: 5, unit: 'lbs' },
   '[HOMB-LAT_RAISE-BEHIND_CABLE_01]': { type: 'stack', firstPlate: 5, plateStep: 5, unit: 'lbs' },
@@ -29,7 +29,7 @@ export const DEFAULT_ULTRAGYM_MACHINES = Object.freeze({
   '[GLUT-LEG_PRESS-HIGH_FEET_45]': { type: 'plates', baseWeight: 0, availablePlates: [10, 25, 45], unit: 'lbs' },
   '[CUAD-LEG_EXT-STACK_01]': { type: 'stack', firstPlate: 20, plateStep: 15, microWeight: 5, unit: 'lbs' },
   '[ISQU-LEG_CURL-SEATED_01]': { type: 'stack', firstPlate: 20, plateStep: 10, unit: 'lbs' },
-  '[ISQU-RDL-MANC_01]': { type: 'dumbbells', dumbbellStep: 10, unit: 'lbs' },
+  '[ISQU-RDL-MANC_01]': { type: 'dumbbells', dumbbellStep: 10, maxWeight: 100, maxWeightPerSide: 50, unit: 'lbs' },
   '[ISQU-RDL-SMITH_01]': { type: 'dumbbells', dumbbellStep: 10, unit: 'lbs' },
   '[GLUT-BUTT_BLASTER-MAQ_01]': { type: 'stack', firstPlate: 25, plateStep: 12.5, unit: 'lbs' },
   '[ABDU-ABDUCTOR-STACK_01]': { type: 'stack', firstPlate: 20, plateStep: 15, unit: 'lbs' },
@@ -45,8 +45,8 @@ export const DEFAULT_ULTRAGYM_MACHINES = Object.freeze({
   '[BICEP-PREACHER_CURL-SCOTT_MAQ_01]': { type: 'stack', firstPlate: 10, plateStep: 5, unit: 'lbs' },
   '[ABDO-CRUNCH-CABLE_01]': { type: 'stack', firstPlate: 10, plateStep: 5, unit: 'lbs' },
   '[ABDO-DECLINE_CRUNCH-DISC_01]': { type: 'stack', firstPlate: 10, plateStep: 5, unit: 'lbs' },
-  '[BICEP-HAMMER_CURL-MANC_01]': { type: 'dumbbells', dumbbellStep: 10, unit: 'lbs' },
-  '[BICEP-INCLINE_CURL-MANC_01]': { type: 'dumbbells', dumbbellStep: 10, unit: 'lbs' }
+  '[BICEP-HAMMER_CURL-MANC_01]': { type: 'dumbbells', dumbbellStep: 10, maxWeight: 100, maxWeightPerSide: 50, unit: 'lbs' },
+  '[BICEP-INCLINE_CURL-MANC_01]': { type: 'dumbbells', dumbbellStep: 10, maxWeight: 100, maxWeightPerSide: 50, unit: 'lbs' }
 });
 
 /**
@@ -109,8 +109,10 @@ export function getExerciseMachineKeys(exercise) {
     if (norm) keys.add(getMachineStorageKey(norm));
   }
 
-  if (originalId && !POSITIONAL_SLOT_REGEX.test(String(originalId))) keys.add(originalId);
-  if (originalName) keys.add(getMachineStorageKey(originalName));
+  if (!exercise.isSwapped) {
+    if (originalId && !POSITIONAL_SLOT_REGEX.test(String(originalId))) keys.add(originalId);
+    if (originalName) keys.add(getMachineStorageKey(originalName));
+  }
 
   return Array.from(keys).filter(Boolean);
 }
@@ -152,6 +154,11 @@ export function sanitizeMachineProfile(raw, defaultName = 'Máquina', index = 1)
     smallestPlate: raw.smallestPlate || 2.5,
     dumbbellStep: parseFloat(raw.dumbbellStep) || 5,
     minIncrement: raw.minIncrement || 5,
+    maxWeight: raw.maxWeight !== undefined && raw.maxWeight !== '' && raw.maxWeight !== null ? (parseFloat(raw.maxWeight) || 0) : 0,
+    maxWeightPerSide: raw.maxWeightPerSide !== undefined && raw.maxWeightPerSide !== '' && raw.maxWeightPerSide !== null ? (parseFloat(raw.maxWeightPerSide) || 0) : 0,
+    machineCount: raw.machineCount || '',
+    supportType: (raw.supportType || '').trim(),
+    rawFieldNotes: Array.isArray(raw.rawFieldNotes) ? raw.rawFieldNotes : [],
     v44Verified: Boolean(raw.v44Verified),
     updatedAt: raw.updatedAt || new Date().toISOString()
   };
