@@ -509,6 +509,77 @@ export async function updateRoutineSafe({ uid = null, customRoutine = null, week
   return { success: true, uid: targetUid, backups };
 }
 
+export async function getMachineProfiles({ uid = null, unifiedCode = '' } = {}) {
+  const { db } = getDbAndAuth();
+  const targetUid = await resolveUid(uid);
+  const [configs, profiles] = await Promise.all([
+    readStoreDoc(db, targetUid, 'coachv2_machine_configs', {}),
+    readStoreDoc(db, targetUid, 'coachv2_machine_profiles', {})
+  ]);
+
+  if (unifiedCode) {
+    return {
+      uid: targetUid,
+      unifiedCode,
+      activeConfig: configs?.[unifiedCode] || null,
+      profiles: profiles?.[unifiedCode] || []
+    };
+  }
+
+  return {
+    uid: targetUid,
+    configsCount: Object.keys(configs || {}).length,
+    profilesCount: Object.keys(profiles || {}).length,
+    configs,
+    profiles
+  };
+}
+
+export async function addExerciseAlternativeSafe({ uid = null, targetKey, alternative }) {
+  if (!targetKey || !alternative?.name) {
+    throw new Error('targetKey y alternative.name son obligatorios.');
+  }
+  const { db } = getDbAndAuth();
+  const targetUid = await resolveUid(uid);
+  const nowIso = new Date().toISOString();
+  const backupId = await backupDocBeforeWrite(db, targetUid, 'store', 'coachv2_exercise_alternatives', 'add_exercise_alternative');
+  const existing = await readStoreDoc(db, targetUid, 'coachv2_exercise_alternatives', {});
+  const list = Array.isArray(existing?.[targetKey]) ? [...existing[targetKey]] : [];
+
+  const cleanAlt = sanitizeForFirestore({
+    id: alternative.id || `alt_mcp_${Date.now()}`,
+    name: String(alternative.name).trim(),
+    unifiedCode: alternative.unifiedCode || '',
+    desc: alternative.desc || alternative.biomechanics || 'Alternativa añadida por Coach IA',
+    equipment: alternative.equipment || '',
+    muscleGroup: alternative.muscleGroup || '',
+    defaultSets: alternative.defaultSets || undefined,
+    defaultReps: alternative.defaultReps || undefined,
+    defaultRest: alternative.defaultRest || undefined,
+    biomechanics: alternative.biomechanics || '',
+    addedByAI: true,
+    updatedAt: nowIso
+  });
+
+  const idx = list.findIndex(
+    item => (cleanAlt.unifiedCode && item?.unifiedCode === cleanAlt.unifiedCode) ||
+      String(item?.name || '').toLowerCase() === cleanAlt.name.toLowerCase()
+  );
+  if (idx >= 0) list[idx] = { ...list[idx], ...cleanAlt };
+  else list.push(cleanAlt);
+
+  await db.collection('users').doc(targetUid).collection('store').doc('coachv2_exercise_alternatives').set(
+    sanitizeForFirestore({
+      value: { ...(existing || {}), [targetKey]: list },
+      updatedAt: nowIso,
+      __cleared: false
+    }),
+    { merge: true }
+  );
+
+  return { success: true, uid: targetUid, targetKey, alternative: cleanAlt, totalAlternativesForTarget: list.length, backupId };
+}
+
 export async function listMachineNotes({ uid = null, includeProcessed = false } = {}) {
   const { db } = getDbAndAuth();
   const targetUid = await resolveUid(uid);

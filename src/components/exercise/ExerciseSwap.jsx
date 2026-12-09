@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { UNIFIED_EXERCISE_LIBRARY } from '../../data/unifiedExerciseLibrary';
+import { useSyncedStore } from '../../hooks/useSyncedStore';
 
 export default function ExerciseSwap({
   exercise,
@@ -7,6 +8,27 @@ export default function ExerciseSwap({
   handleExecuteSwap,
   modal
 }) {
+  const [customAlternativesMap] = useSyncedStore('coachv2_exercise_alternatives', {});
+
+  const mergedEquivalents = useMemo(() => {
+    const base = Array.isArray(exercise?.equivalents) ? exercise.equivalents : [];
+    const byCode = exercise?.unifiedCode ? (customAlternativesMap?.[exercise.unifiedCode] || []) : [];
+    const byId = exercise?.id ? (customAlternativesMap?.[exercise.id] || []) : [];
+    const byOrigCode = exercise?.originalUnifiedCode ? (customAlternativesMap?.[exercise.originalUnifiedCode] || []) : [];
+    const extras = [...byCode, ...byId, ...byOrigCode];
+    const seen = new Set(base.map(item => String(item?.name || '').toLowerCase()));
+    const combined = [...base];
+    for (const alt of extras) {
+      if (!alt?.name) continue;
+      const key = String(alt.name).toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        combined.push(alt);
+      }
+    }
+    return combined;
+  }, [exercise?.equivalents, exercise?.unifiedCode, exercise?.originalUnifiedCode, exercise?.id, customAlternativesMap]);
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', width: '100%' }}>
       {exercise.originalName && (
@@ -32,16 +54,16 @@ export default function ExerciseSwap({
         Sustitutos equivalentes de la base de datos oficial:
       </span>
 
-      {exercise.equivalents && exercise.equivalents.length > 0 ? (
+      {mergedEquivalents.length > 0 ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', width: '100%' }}>
-          {exercise.equivalents.map(eq => (
+          {mergedEquivalents.map(eq => (
             <button
-              key={eq.id}
+              key={eq.id || eq.name}
               type="button"
               onClick={() => handleExecuteSwap(eq)}
               style={{
                 background: 'var(--bg-card)',
-                border: '1.5px solid var(--accent-emerald)',
+                border: eq.addedByAI ? '1.5px solid var(--accent-blue)' : '1.5px solid var(--accent-emerald)',
                 borderRadius: '12px',
                 padding: '8px 10px',
                 textAlign: 'left',
@@ -53,7 +75,9 @@ export default function ExerciseSwap({
               }}
             >
               <div>
-                <strong style={{ display: 'block', fontSize: '12px', color: 'var(--accent-emerald)', fontWeight: '900' }}>{eq.name}</strong>
+                <strong style={{ display: 'block', fontSize: '12px', color: eq.addedByAI ? 'var(--accent-blue)' : 'var(--accent-emerald)', fontWeight: '900' }}>
+                  {eq.addedByAI ? '✨ ' : ''}{eq.name}
+                </strong>
                 <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>{eq.desc}</span>
               </div>
               <span className="badge badge-green" style={{ fontSize: '10px', flexShrink: 0, fontWeight: '900' }}>Sustituir</span>
