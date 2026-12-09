@@ -5,7 +5,7 @@ import {
   parseAvailableWeights,
   estimateEpley1RM
 } from '../functions/lib/adonisCoachService.js';
-import { verifyBearerToken, MCP_TOOLS } from '../functions/index.js';
+import { verifyBearerToken, MCP_TOOLS } from '../functions/lib/mcpDefinition.js';
 
 describe('Fase D: MCP Remoto HTTPS (Firebase Functions v2)', () => {
   it('verifyBearerToken acepta Bearer, x-api-key o query token válidos y rechaza los inválidos', () => {
@@ -19,16 +19,18 @@ describe('Fase D: MCP Remoto HTTPS (Firebase Functions v2)', () => {
     expect(verifyBearerToken({ headers: { authorization: `Bearer ${secret}` } }, '')).toBe(false);
   });
 
-  it('expone las 14 herramientas completas de entrenador inteligente', () => {
-    expect(MCP_TOOLS).toHaveLength(14);
+  it('expone las 16 herramientas completas de entrenador inteligente', () => {
+    expect(MCP_TOOLS).toHaveLength(16);
     const names = MCP_TOOLS.map(t => t.name);
     expect(names).toContain('adonis_get_routine');
     expect(names).toContain('adonis_get_today_workout');
     expect(names).toContain('adonis_add_workout_note');
     expect(names).toContain('adonis_swap_exercise');
+    expect(names).toContain('adonis_add_exercise_alternative');
     expect(names).toContain('adonis_reorder_day_exercises');
     expect(names).toContain('adonis_modify_day_exercises');
     expect(names).toContain('adonis_update_routine');
+    expect(names).toContain('adonis_get_machine_profiles');
     expect(names).toContain('adonis_upsert_machine_profile');
   });
 
