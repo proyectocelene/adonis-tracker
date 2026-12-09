@@ -3,6 +3,7 @@ import {
   X, Settings2, Check, RotateCcw, Disc, Cable, Dumbbell, 
   MapPin, Building2, Plus, Trash2, Star, Sliders 
 } from 'lucide-react';
+import { parseAvailableWeightsInput, formatAvailableWeightsInput } from '../../utils/machineNotesHelper';
 
 export default function MachineConfigModal({
   isOpen,
@@ -50,6 +51,12 @@ export default function MachineConfigModal({
 
   // Mancuernas
   const [dumbbellStep, setDumbbellStep] = useState(5);
+
+  // Catálogo ultra-específico de máquina
+  const [exactWeightsInput, setExactWeightsInput] = useState('');
+  const [maxWeight, setMaxWeight] = useState('');
+  const [machineCount, setMachineCount] = useState('');
+  const [supportType, setSupportType] = useState('');
 
   // Cargar estado inicial al abrir modal
   useEffect(() => {
@@ -135,6 +142,10 @@ export default function MachineConfigModal({
     setBaseWeight(prof.baseWeight !== undefined ? prof.baseWeight : defaultSled);
     setAvailablePlates(prof.availablePlates || [45, 35, 25, 10, 5, 2.5]);
     setDumbbellStep(prof.dumbbellStep || 5);
+    setExactWeightsInput(formatAvailableWeightsInput(prof.availableWeights));
+    setMaxWeight(prof.maxWeight ? String(prof.maxWeight) : '');
+    setMachineCount(prof.machineCount || '');
+    setSupportType(prof.supportType || '');
   };
 
   const getCurrentFormSnapshot = () => {
@@ -160,6 +171,10 @@ export default function MachineConfigModal({
       availablePlates,
       smallestPlate,
       dumbbellStep: parseFloat(dumbbellStep) || 5,
+      maxWeight: parseFloat(maxWeight) || 0,
+      machineCount: (machineCount || '').trim(),
+      supportType: (supportType || '').trim(),
+      v44Verified: true,
       updatedAt: new Date().toISOString()
     };
   };
@@ -228,7 +243,10 @@ export default function MachineConfigModal({
     const fp = currentProfileData.firstPlate;
     const st = currentProfileData.plateStep;
 
-    if (type === 'stack') {
+    const parsedExactWeights = parseAvailableWeightsInput(exactWeightsInput);
+    if (parsedExactWeights.length > 0) {
+      calculatedAvailableWeights = parsedExactWeights;
+    } else if (type === 'stack') {
       if (stackPreset === 'two_tens_then_twenty') {
         calculatedAvailableWeights = [fp, fp * 2];
         for (let i = 1; i <= 18; i++) {
@@ -959,6 +977,90 @@ export default function MachineConfigModal({
             </div>
           </div>
         )}
+
+        {/* CATÁLOGO ULTRA-ESPECÍFICO: PESOS EXACTOS, TOPE, CANTIDAD Y APOYO */}
+        <div style={{ background: 'var(--bg-surface-secondary)', border: '1px solid var(--border-subtle)', borderRadius: '12px', padding: '10px', display: 'flex', flexDirection: 'column', gap: '7px' }}>
+          <span style={{ fontSize: '10.5px', fontWeight: '900', color: 'var(--text-secondary)' }}>
+            📋 Ficha Ultra-Específica de Estación (opcional)
+          </span>
+          <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '6px' }}>
+            <input
+              type="text"
+              placeholder="Pesos exactos (ej. 10, 30, 50, 70)"
+              value={exactWeightsInput}
+              onChange={(e) => setExactWeightsInput(e.target.value)}
+              className="font-mono-tech"
+              style={{
+                width: '100%',
+                padding: '6px 8px',
+                borderRadius: '8px',
+                border: '1px solid var(--border-subtle)',
+                fontSize: '10.5px',
+                fontWeight: '700',
+                boxSizing: 'border-box',
+                color: 'var(--text-main)',
+                background: 'var(--bg-card)'
+              }}
+            />
+            <input
+              type="number"
+              inputMode="decimal"
+              placeholder="Tope máx (lb)"
+              value={maxWeight}
+              onChange={(e) => setMaxWeight(e.target.value)}
+              className="font-mono-tech"
+              style={{
+                width: '100%',
+                padding: '6px 8px',
+                borderRadius: '8px',
+                border: '1px solid var(--border-subtle)',
+                fontSize: '10.5px',
+                fontWeight: '700',
+                boxSizing: 'border-box',
+                color: 'var(--text-main)',
+                background: 'var(--bg-card)'
+              }}
+            />
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.4fr', gap: '6px' }}>
+            <select
+              value={machineCount}
+              onChange={(e) => setMachineCount(e.target.value)}
+              style={{
+                width: '100%',
+                padding: '6px 8px',
+                borderRadius: '8px',
+                border: '1px solid var(--border-subtle)',
+                fontSize: '10.5px',
+                fontWeight: '700',
+                boxSizing: 'border-box',
+                color: 'var(--text-main)',
+                background: 'var(--bg-card)'
+              }}
+            >
+              <option value="">Unidades en gym…</option>
+              <option value="única">1 sola máquina (única)</option>
+              <option value="múltiples">Varias máquinas iguales</option>
+            </select>
+            <input
+              type="text"
+              placeholder="Apoyo / tipo (ej. Sin apoyo en pecho)"
+              value={supportType}
+              onChange={(e) => setSupportType(e.target.value)}
+              style={{
+                width: '100%',
+                padding: '6px 8px',
+                borderRadius: '8px',
+                border: '1px solid var(--border-subtle)',
+                fontSize: '10.5px',
+                fontWeight: '700',
+                boxSizing: 'border-box',
+                color: 'var(--text-main)',
+                background: 'var(--bg-card)'
+              }}
+            />
+          </div>
+        </div>
 
         {/* NOTAS Y DEFAULT */}
         <div>
