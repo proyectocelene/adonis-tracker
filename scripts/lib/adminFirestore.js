@@ -82,26 +82,29 @@ export function resolveServiceAccountPath() {
   return null;
 }
 
-let cachedAdmin = null;
+let cachedAuth = null;
 let cachedDb = null;
 
 /**
- * Inicializa Firebase Admin SDK de forma perezosa (lazy) y segura.
+ * Inicializa Firebase Admin SDK (ESM modular) de forma perezosa (lazy) y segura.
  */
 export async function getAdminContext() {
-  if (cachedAdmin && cachedDb) {
-    return { admin: cachedAdmin, db: cachedDb };
+  if (cachedAuth && cachedDb) {
+    return { auth: cachedAuth, db: cachedDb };
   }
 
-  const adminModule = await import('firebase-admin');
-  const admin = adminModule.default || adminModule;
+  const [{ initializeApp, getApps, cert }, { getFirestore }, { getAuth }] = await Promise.all([
+    import('firebase-admin/app'),
+    import('firebase-admin/firestore'),
+    import('firebase-admin/auth')
+  ]);
 
-  if (!admin.apps || admin.apps.length === 0) {
+  if (getApps().length === 0) {
     const saPath = resolveServiceAccountPath();
     if (saPath) {
       const saJson = JSON.parse(fs.readFileSync(saPath, 'utf8'));
-      admin.initializeApp({
-        credential: admin.credential.cert(saJson),
+      initializeApp({
+        credential: cert(saJson),
         projectId: saJson.project_id || DEFAULT_PROJECT_ID
       });
     } else {
@@ -114,9 +117,9 @@ export async function getAdminContext() {
     }
   }
 
-  cachedAdmin = admin;
-  cachedDb = admin.firestore();
-  return { admin: cachedAdmin, db: cachedDb };
+  cachedAuth = getAuth();
+  cachedDb = getFirestore();
+  return { auth: cachedAuth, db: cachedDb };
 }
 
 /**
@@ -126,11 +129,11 @@ export async function resolveTargetUid(explicitUid = null) {
   if (explicitUid) return explicitUid;
   if (process.env.ADONIS_UID) return process.env.ADONIS_UID;
 
-  const { admin, db } = await getAdminContext();
+  const { auth, db } = await getAdminContext();
   const targetEmail = process.env.ADONIS_USER_EMAIL || DEFAULT_USER_EMAIL;
 
   try {
-    const userRecord = await admin.auth().getUserByEmail(targetEmail);
+    const userRecord = await auth.getUserByEmail(targetEmail);
     if (userRecord?.uid) return userRecord.uid;
   } catch {
     // Fallback: inspeccionar colección users/
@@ -212,6 +215,10 @@ export async function createAutoBackup(uid = null, prefix = 'AUTO_BACKUP_MCP') {
 export function isSyntheticTestSession(session) {
   if (!session || session.deletedAt) return false;
   if (session.isRestDay || session.isMissedDay || session.isCardioOnly) return false;
+  // Solo marcar como basura sintética el bloque de pruebas iniciales (julio - 10 ago 2026);
+  // sesiones posteriores con volume=1000 pueden ser check-ins reales sin detalle.
+  const dateStr = String(session.date || '');
+  if (!dateStr || dateStr > '2026-08-10') return false;
   const exercises = session.exercises && typeof session.exercises === 'object' ? Object.values(session.exercises) : [];
   const hasRealExercises = exercises.some(ex => {
     if (!ex || typeof ex !== 'object') return false;
