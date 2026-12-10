@@ -21,8 +21,9 @@ export function useSetLoggerMachineConfig({
   onUpdateExerciseMeta,
   onOpenNewMachineConfig
 }) {
-  const [globalMachineConfigs, setGlobalMachineConfigs] = useSyncedStore('coachv2_machine_configs', EMPTY_OBJ);
-  const [globalMachineProfiles, setGlobalMachineProfiles] = useSyncedStore('coachv2_machine_profiles', EMPTY_OBJ);
+  const [globalMachineConfigs, setGlobalMachineConfigs, isConfigsLoading] = useSyncedStore('coachv2_machine_configs', EMPTY_OBJ);
+  const [globalMachineProfiles, setGlobalMachineProfiles, isProfilesLoading] = useSyncedStore('coachv2_machine_profiles', EMPTY_OBJ);
+  const isStoreLoading = isConfigsLoading || isProfilesLoading;
 
   const currentMachineConfig = exerciseData?.machineConfig;
 
@@ -49,17 +50,18 @@ export function useSetLoggerMachineConfig({
     onUpdateMetaRef.current = onUpdateExerciseMeta;
   });
 
-  // Mantener sincronizado y propagar a todayWorkoutData para que NUNCA se guarde la sesión sin máquina
+  // Esperar a que Firestore cargue perfiles antes de fijar la máquina en todayWorkoutData
   useEffect(() => {
-    if (currentMachineConfig) {
+    if (isStoreLoading) return;
+    if (currentMachineConfig && currentMachineConfig.source !== 'ultragym_default') {
       setMachineConfig(currentMachineConfig);
     } else if (activeResolvedConfig) {
       setMachineConfig(activeResolvedConfig);
-      if (!currentMachineConfig) {
+      if (!currentMachineConfig || (currentMachineConfig.source === 'ultragym_default' && activeResolvedConfig.id !== currentMachineConfig.id)) {
         onUpdateMetaRef.current?.({ machineConfig: activeResolvedConfig });
       }
     }
-  }, [activeResolvedConfig, currentMachineConfig]);
+  }, [activeResolvedConfig, currentMachineConfig, isStoreLoading]);
 
   const handleSaveMachineConfig = useCallback((configData, updatedProfiles) => {
     setMachineConfig(configData);

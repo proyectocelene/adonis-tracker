@@ -626,7 +626,14 @@ export async function getDayCoachBrief({ uid = null, dayId = null, dateKey = nul
         floor: effectiveCfg?.floor || '',
         station: effectiveCfg?.station || '',
         type: effectiveCfg?.type || '',
-        maxWeight: effectiveCfg?.maxWeight || 0
+        firstPlate: effectiveCfg?.firstPlate || 0,
+        plateStep: effectiveCfg?.plateStep || 0,
+        microWeight: effectiveCfg?.microWeight || 0,
+        dumbbellStep: effectiveCfg?.dumbbellStep || 0,
+        availableWeights: effectiveCfg?.availableWeights || [],
+        availablePlates: effectiveCfg?.availablePlates || [],
+        maxWeight: effectiveCfg?.maxWeight || 0,
+        maxWeightPerSide: effectiveCfg?.maxWeightPerSide || 0
       },
       warmupSeries: warmup.series || [],
       strategyType: analysis?.unifiedTarget?.strategyType || 'initial',

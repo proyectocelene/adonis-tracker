@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   parseAvailableWeightsInput,
   formatAvailableWeightsInput,
+  inferStackWeightsFromFirstPlates,
   buildMachineInboxEntry
 } from '../src/utils/machineNotesHelper.js';
 
@@ -35,5 +36,13 @@ describe('Fase C: machineNotesHelper (notas rápidas de máquina para IA)', () =
     expect(entry.parsedWeights).toEqual([10, 30, 50, 70]);
     expect(entry.processedByAI).toBe(false);
     expect(entry.unifiedCode).toBe('[ESPA-SEATED_ROW-GIRONDA_01]');
+  });
+
+  it('inferStackWeightsFromFirstPlates intuye torres no lineales desde los primeros 3-4 cabezales', () => {
+    const stack5_15 = inferStackWeightsFromFirstPlates('5, 15, 30, 45', 8);
+    expect(stack5_15).toEqual([5, 15, 30, 45, 60, 75, 90, 105]);
+
+    const stack5_20 = inferStackWeightsFromFirstPlates('5, 25, 45', 6);
+    expect(stack5_20).toEqual([5, 25, 45, 65, 85, 105]);
   });
 });

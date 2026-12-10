@@ -38,6 +38,29 @@ export function formatAvailableWeightsInput(weights) {
 }
 
 /**
+ * Infiere la torre completa de placas (hasta `totalPlates`) a partir de las primeras 2-4 placas.
+ * Soporta torres no lineales: ej. "5, 25, 45" -> [5, 25, 45, 65, ...];
+ * o "5, 15, 30, 45" -> [5, 15, 30, 45, 60, 75, ...].
+ */
+export function inferStackWeightsFromFirstPlates(rawInput, totalPlates = 18) {
+  const seed = parseAvailableWeightsInput(rawInput);
+  if (seed.length === 0) return [];
+  if (seed.length === 1) {
+    const first = seed[0];
+    const step = first <= 5 ? 10 : first;
+    return Array.from({ length: totalPlates }, (_, i) => Math.round((first + i * step) * 10) / 10);
+  }
+  const lastStep = seed[seed.length - 1] - seed[seed.length - 2];
+  const safeStep = lastStep > 0 ? lastStep : 10;
+  const out = [...seed];
+  while (out.length < totalPlates) {
+    const next = Math.round((out[out.length - 1] + safeStep) * 10) / 10;
+    out.push(next);
+  }
+  return out;
+}
+
+/**
  * Construye una entrada estructurada para `coachv2_machine_inbox` lista para que la IA
  * la organice posteriormente en un perfil de máquina verificado.
  */

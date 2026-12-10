@@ -3,7 +3,7 @@ import {
   X, Settings2, Check, RotateCcw, Disc, Cable, Dumbbell, 
   MapPin, Building2, Plus, Trash2, Star, Sliders 
 } from 'lucide-react';
-import { parseAvailableWeightsInput, formatAvailableWeightsInput } from '../../utils/machineNotesHelper';
+import { parseAvailableWeightsInput, formatAvailableWeightsInput, inferStackWeightsFromFirstPlates } from '../../utils/machineNotesHelper';
 
 export default function MachineConfigModal({
   isOpen,
@@ -244,7 +244,12 @@ export default function MachineConfigModal({
     const st = currentProfileData.plateStep;
 
     const parsedExactWeights = parseAvailableWeightsInput(exactWeightsInput);
-    if (parsedExactWeights.length > 0) {
+    if (parsedExactWeights.length >= 2 && parsedExactWeights.length <= 5) {
+      // Si el usuario ingresó las primeras 2-5 placas (ej. "5, 15, 30, 45"), intuir el resto de la torre
+      calculatedAvailableWeights = inferStackWeightsFromFirstPlates(parsedExactWeights, 18);
+      currentProfileData.firstPlate = calculatedAvailableWeights[0];
+      currentProfileData.plateStep = calculatedAvailableWeights[calculatedAvailableWeights.length - 1] - calculatedAvailableWeights[calculatedAvailableWeights.length - 2];
+    } else if (parsedExactWeights.length > 5) {
       calculatedAvailableWeights = parsedExactWeights;
     } else if (type === 'stack') {
       if (stackPreset === 'two_tens_then_twenty') {
@@ -256,6 +261,9 @@ export default function MachineConfigModal({
         calculatedAvailableWeights = Array.from({ length: 20 }, (_, i) => fp + (i * st));
       }
     }
+
+    // Garantizar que la máquina que el usuario acaba de guardar quede como predeterminada para próximas semanas
+    currentProfileData.isDefault = true;
 
     currentProfileData.availableWeights = calculatedAvailableWeights;
     currentProfileData.minIncrement = type === 'plates' 
@@ -986,7 +994,7 @@ export default function MachineConfigModal({
           <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '6px' }}>
             <input
               type="text"
-              placeholder="Pesos exactos (ej. 10, 30, 50, 70)"
+              placeholder="Primeras 3-4 placas (ej. 5, 15, 30, 45)"
               value={exactWeightsInput}
               onChange={(e) => setExactWeightsInput(e.target.value)}
               className="font-mono-tech"

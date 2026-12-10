@@ -215,7 +215,7 @@ export const MCP_TOOLS = [
   },
   {
     name: 'adonis_get_day_coach_brief',
-    description: 'Genera el brief clínico completo del día usando los motores exactos de la PWA: lista de ejercicios efectiva (con swaps/orden), máquinas, calentamientos C1/C2 exactos y metas serie por serie (perSetTargets).',
+    description: 'Genera el brief clínico completo del día usando los motores exactos de la PWA: lista de ejercicios efectiva (con swaps/orden), máquinas (placas exactas, availableWeights, availablePlates), calentamientos C1/C2 y metas serie por serie (perSetTargets). Usa EXCLUSIVAMENTE esos pesos reales; nunca inventes cargas.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -227,7 +227,7 @@ export const MCP_TOOLS = [
   },
   {
     name: 'adonis_get_exercise_plan',
-    description: 'Ejecuta el pipeline científico exacto de SetLogger.jsx para un ejercicio: máquina efectiva, C1/C2 de calentamiento, análisis de progresión (dinámica/clásica/tope de equipo/reactivación), perSetTargets y mejor e1RM.',
+    description: 'Ejecuta el pipeline científico exacto de SetLogger.jsx para un ejercicio: máquina efectiva (placas exactas, availableWeights, availablePlates, maxWeight), C1/C2 de calentamiento, análisis de progresión, perSetTargets y mejor e1RM. Usa EXCLUSIVAMENTE esos pesos reales; nunca inventes cargas.',
     inputSchema: {
       type: 'object',
       properties: {

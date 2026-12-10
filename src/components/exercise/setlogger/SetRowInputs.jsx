@@ -27,17 +27,17 @@ export default function SetRowInputs({
 }) {
   return (
     <>
-      {/* LÍNEA 1: ENTRADA DE PESO, REPS Y CHECK 44x44 */}
+      {/* LÍNEA ÚNICA OPTIMIZADA: PESO + REPS + RPE + CHECK SIN RECORTE */}
       <div style={{
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        gap: '6px',
+        gap: '3px',
         width: '100%',
         flexWrap: 'nowrap'
       }}>
         {/* PESO CON STEPPERS RÁPIDOS Y CALCULADORA */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '2px', flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1px', flexShrink: 0 }}>
           <button
             type="button"
             onClick={() => {
@@ -50,14 +50,14 @@ export default function SetRowInputs({
             className="tactile-btn"
             title="Bajar carga (-5# o incremento)"
             style={{
-              width: '28px',
-              height: '40px',
-              borderRadius: '7px 0 0 7px',
+              width: '24px',
+              height: '38px',
+              borderRadius: '6px 0 0 6px',
               border: '1px solid var(--border-strong)',
               borderRight: 'none',
               background: 'var(--bg-surface-elevated)',
               color: 'var(--text-muted)',
-              fontSize: '14px',
+              fontSize: '13px',
               fontWeight: '900',
               cursor: 'pointer',
               display: 'flex',
@@ -85,14 +85,14 @@ export default function SetRowInputs({
             }}
             className="font-mono-tech"
             style={{
-              width: isUnilateral ? '44px' : '48px',
-              height: '34px',
+              width: isUnilateral ? '38px' : '42px',
+              height: '38px',
               padding: '0 2px',
               borderRadius: '0',
               border: isWeightJumpAlert ? '1.5px solid var(--accent-amber)' : '1px solid var(--border-strong)',
               borderLeft: 'none',
               borderRight: 'none',
-              fontSize: '14px',
+              fontSize: '13px',
               fontWeight: '800',
               textAlign: 'center',
               background: 'var(--bg-surface-secondary)',
@@ -111,14 +111,14 @@ export default function SetRowInputs({
             className="tactile-btn"
             title="Subir carga (+5# o incremento)"
             style={{
-              width: '28px',
-              height: '40px',
-              borderRadius: '0 7px 7px 0',
+              width: '24px',
+              height: '38px',
+              borderRadius: '0 6px 6px 0',
               border: '1px solid var(--border-strong)',
               borderLeft: 'none',
               background: 'var(--bg-surface-elevated)',
               color: 'var(--accent-emerald)',
-              fontSize: '14px',
+              fontSize: '13px',
               fontWeight: '900',
               cursor: 'pointer',
               display: 'flex',
@@ -262,21 +262,54 @@ export default function SetRowInputs({
               }}
               className="font-mono-tech"
               style={{
-                width: '44px',
-                height: '34px',
+                width: '36px',
+                height: '38px',
                 padding: '0 2px',
                 borderRadius: '6px',
                 border: isRepsHighAlert ? '1.5px solid var(--accent-red)' : '1px solid var(--border-strong)',
-                fontSize: '14px',
+                fontSize: '13px',
                 fontWeight: '800',
                 textAlign: 'center',
                 background: 'var(--bg-surface-secondary)',
                 color: 'var(--text-main)'
               }}
             />
-            <span className="font-mono-tech" style={{ fontSize: '9.5px', color: 'var(--text-muted)', fontWeight: '700' }}>r</span>
+            <span className="font-mono-tech" style={{ fontSize: '9px', color: 'var(--text-muted)', fontWeight: '700' }}>r</span>
           </div>
         )}
+
+        {/* SELECTOR RPE EN LA MISMA FILA SIN RECORTE */}
+        <select
+          id={`set-rpe-${exercise?.id || 'ex'}-${setNum}`}
+          name={`rpe_${exercise?.id || 'ex'}_${setNum}`}
+          aria-label={`RPE serie ${setNum} de ${exercise?.name || 'ejercicio'}`}
+          value={setVal.rpe || '8'}
+          onChange={(e) => handleSetChange(setNum, 'rpe', e.target.value)}
+          className="font-mono-tech"
+          style={{
+            width: '66px',
+            minWidth: '66px',
+            height: '38px',
+            padding: '0 3px',
+            borderRadius: '7px',
+            border: `1px solid ${rpeBorder}`,
+            fontSize: '10.5px',
+            fontWeight: '800',
+            textAlign: 'center',
+            background: rpeBg,
+            color: rpeColor,
+            cursor: 'pointer',
+            flexShrink: 0
+          }}
+        >
+          <option value="6">RPE 6</option>
+          <option value="7">RPE 7</option>
+          <option value="8">RPE 8</option>
+          <option value="8.5">RPE 8.5</option>
+          <option value="9">RPE 9</option>
+          <option value="9.5">RPE 9.5</option>
+          <option value="10">RPE 10</option>
+        </select>
 
         {/* BOTÓN CHECK SERIE EFECTIVA */}
         <button
@@ -289,8 +322,8 @@ export default function SetRowInputs({
           aria-label={`Serie ${setNum}: ${isDone ? 'Completada (Toca para desmarcar)' : 'Pendiente (Toca para marcar)'}`}
           title={isDone ? 'Serie completada (Toca para desmarcar)' : 'Marcar serie como completada'}
           style={{
-            width: '44px',
-            height: '44px',
+            width: '40px',
+            height: '40px',
             borderRadius: '10px',
             border: 'none',
             background: isDone ? 'var(--accent-emerald)' : 'var(--bg-surface-elevated)',
@@ -307,49 +340,6 @@ export default function SetRowInputs({
         >
           <Check size={18} strokeWidth={3.5} />
         </button>
-      </div>
-
-      {/* LÍNEA 2: SELECTOR RPE AMPLIO Y LEGIBLE SIN RECORTE HORIZONTAL */}
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: '8px',
-        marginTop: '4px',
-        width: '100%'
-      }}>
-        <span style={{ fontSize: '10px', fontWeight: '700', color: 'var(--text-muted)' }}>
-          Esfuerzo percibido:
-        </span>
-        <select
-          id={`set-rpe-${exercise?.id || 'ex'}-${setNum}`}
-          name={`rpe_${exercise?.id || 'ex'}_${setNum}`}
-          aria-label={`RPE serie ${setNum} de ${exercise?.name || 'ejercicio'}`}
-          value={setVal.rpe || '8'}
-          onChange={(e) => handleSetChange(setNum, 'rpe', e.target.value)}
-          className="font-mono-tech"
-          style={{
-            minWidth: '88px',
-            height: '32px',
-            padding: '0 8px',
-            borderRadius: '8px',
-            border: `1px solid ${rpeBorder}`,
-            fontSize: '11.5px',
-            fontWeight: '800',
-            textAlign: 'center',
-            background: rpeBg,
-            color: rpeColor,
-            cursor: 'pointer'
-          }}
-        >
-          <option value="6">RPE 6</option>
-          <option value="7">RPE 7</option>
-          <option value="8">RPE 8</option>
-          <option value="8.5">RPE 8.5</option>
-          <option value="9">RPE 9</option>
-          <option value="9.5">RPE 9.5</option>
-          <option value="10">RPE 10</option>
-        </select>
       </div>
 
       {/* ALERTAS ANTI-TYPO */}

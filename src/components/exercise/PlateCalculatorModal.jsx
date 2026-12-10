@@ -1,11 +1,24 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { X, Check, Layers, Disc, Dumbbell, Settings2, RotateCcw } from 'lucide-react';
 
+const PLATE_COLORS = {
+  45: { bg: '#2563eb', height: 48, label: '45' },
+  35: { bg: '#eab308', height: 42, label: '35' },
+  25: { bg: '#16a34a', height: 36, label: '25' },
+  20: { bg: '#2563eb', height: 44, label: '20' },
+  15: { bg: '#eab308', height: 38, label: '15' },
+  10: { bg: '#94a3b8', height: 30, label: '10' },
+  5: { bg: '#ef4444', height: 24, label: '5' },
+  2.5: { bg: '#cbd5e1', height: 18, label: '2.5' },
+  1.25: { bg: '#64748b', height: 15, label: '1.25' }
+};
+
 /**
- * Calculadora Compacta de Carga (Fase 6D)
- * - 1 pantalla intuitiva sin listas largas.
- * - Modo oscuro nativo con tokens CSS del tema (`var(--bg-surface)`, `var(--bg-card)`, `var(--text-main)`).
- * - Soporta Torre de Placas (grid 1-toque), Discos por Lado (botones táctiles) y Mancuernas (por lado).
+ * Calculadora Skeuomórfica de Carga (Fase 6D)
+ * - Torre de placas visual numerada (#1, #2, #3, #4...) con pin selector para contar barras fácilmente.
+ * - Visualizador de barra/trineo con discos de colores por lado.
+ * - Visualizador de par de mancuernas.
+ * - 100% compatible con modo oscuro nativo.
  */
 export default function PlateCalculatorModal({
   isOpen,
@@ -22,9 +35,7 @@ export default function PlateCalculatorModal({
     if (machineConfig?.type === 'plates') return 'plates';
     if (machineConfig?.type === 'dumbbells' || initialExerciseType === 'mancuerna') return 'dumbbells';
     if (machineConfig?.type === 'stack') return 'stack';
-    if (initialExerciseType === 'prensa' || initialExerciseType === 'hack' || initialExerciseType === 'barra' || initialExerciseType === 'smith') {
-      return 'plates';
-    }
+    if (['prensa', 'hack', 'barra', 'smith'].includes(initialExerciseType)) return 'plates';
     if (/prensa|leg press|hack|smith|barra|rumano|deadlift/i.test(lowerName)) return 'plates';
     if (/mancuerna|dumbbell/i.test(lowerName)) return 'dumbbells';
     return 'stack';
@@ -53,7 +64,7 @@ export default function PlateCalculatorModal({
     }
   }, [isOpen, inferredMode, initialWeight, machineConfig?.baseWeight]);
 
-  // Pesos reales de torre de placas
+  // Torres de placas ordenadas de arriba (#1) hacia abajo
   const stackWeights = useMemo(() => {
     if (Array.isArray(machineConfig?.availableWeights) && machineConfig.availableWeights.length > 0) {
       return Array.from(new Set(machineConfig.availableWeights.map(Number).filter(n => !isNaN(n) && n > 0))).sort((a, b) => a - b);
@@ -101,10 +112,18 @@ export default function PlateCalculatorModal({
 
   if (!isOpen) return null;
 
+  const selectedBase = parseFloat(targetWeight) || 0;
+  const activeStackIdx = stackWeights.findIndex(w => Math.abs(w - selectedBase) < 0.1);
   const finalWeight = mode === 'stack'
-    ? Math.round(((parseFloat(targetWeight) || 0) + (useMicro ? microStep : 0)) * 10) / 10
-    : Math.round((parseFloat(targetWeight) || 0) * 10) / 10;
+    ? Math.round((selectedBase + (useMicro ? microStep : 0)) * 10) / 10
+    : Math.round(selectedBase * 10) / 10;
   const lbsToApply = unit === 'kg' ? Math.round(finalWeight * 2.20462) : finalWeight;
+
+  // Lista plana de discos por lado para el visualizador skeuomórfico
+  const visualPlatesPerSide = [];
+  plateBreakdown.parts.forEach(({ plate, count }) => {
+    for (let i = 0; i < count; i++) visualPlatesPerSide.push(plate);
+  });
 
   return (
     <div
@@ -112,7 +131,7 @@ export default function PlateCalculatorModal({
         position: 'fixed',
         inset: 0,
         zIndex: 9999,
-        background: 'rgba(0, 0, 0, 0.72)',
+        background: 'rgba(0, 0, 0, 0.74)',
         backdropFilter: 'blur(4px)',
         display: 'flex',
         alignItems: 'center',
@@ -124,7 +143,7 @@ export default function PlateCalculatorModal({
       <div
         style={{
           width: '100%',
-          maxWidth: '420px',
+          maxWidth: '430px',
           maxHeight: '90vh',
           overflowY: 'auto',
           background: 'var(--bg-surface)',
@@ -132,7 +151,7 @@ export default function PlateCalculatorModal({
           border: '1px solid var(--border-subtle)',
           borderRadius: '18px',
           padding: '14px',
-          boxShadow: '0 20px 40px rgba(0, 0, 0, 0.45)',
+          boxShadow: '0 20px 44px rgba(0, 0, 0, 0.5)',
           display: 'flex',
           flexDirection: 'column',
           gap: '10px'
@@ -143,7 +162,7 @@ export default function PlateCalculatorModal({
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
           <div style={{ minWidth: 0 }}>
             <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '900', color: 'var(--text-main)' }}>
-              🧮 Calculadora Rápida de Carga
+              🏋️ Selector Visual de Carga
             </h3>
             {exerciseName && (
               <p style={{ margin: 0, fontSize: '11px', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -191,10 +210,10 @@ export default function PlateCalculatorModal({
           </div>
         </div>
 
-        {/* TABS DE APARATO */}
+        {/* TABS */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '5px', background: 'var(--bg-surface-secondary)', padding: '4px', borderRadius: '11px', border: '1px solid var(--border-subtle)' }}>
           {[
-            { id: 'stack', label: 'Placas', Icon: Layers },
+            { id: 'stack', label: 'Torre Placas', Icon: Layers },
             { id: 'plates', label: 'Discos', Icon: Disc },
             { id: 'dumbbells', label: 'Mancuernas', Icon: Dumbbell }
           ].map(({ id, label, Icon }) => {
@@ -225,19 +244,21 @@ export default function PlateCalculatorModal({
           })}
         </div>
 
-        {/* RESULTADO CENTRAL */}
+        {/* DISPLAY PRINCIPAL */}
         <div style={{
           background: 'var(--bg-card)',
           border: '1px solid var(--border-subtle)',
           borderRadius: '12px',
-          padding: '10px',
+          padding: '10px 12px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between'
         }}>
           <div>
             <span style={{ fontSize: '10px', fontWeight: '700', color: 'var(--text-muted)', display: 'block' }}>
-              PESO TOTAL SELECCIONADO
+              {mode === 'stack' && activeStackIdx >= 0
+                ? `BARRA #${activeStackIdx + 1}${useMicro && microStep > 0 ? ` + MICRO ${microStep}` : ''}`
+                : 'CARGA SELECCIONADA'}
             </span>
             <strong className="font-mono-tech" style={{ fontSize: '24px', fontWeight: '900', color: 'var(--accent-emerald)' }}>
               {finalWeight} <span style={{ fontSize: '13px' }}>{unit}</span>
@@ -271,9 +292,9 @@ export default function PlateCalculatorModal({
           )}
         </div>
 
-        {/* MODO 1: TORRE DE PLACAS (GRID 1-TOQUE) */}
+        {/* MODO 1: TORRE DE PLACAS SKEUOMÓRFICA (BARRAS NUMERADAS #1, #2, #3...) */}
         {mode === 'stack' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
             {microStep > 0 && (
               <button
                 type="button"
@@ -289,30 +310,73 @@ export default function PlateCalculatorModal({
                   cursor: 'pointer'
                 }}
               >
-                {useMicro ? `✓ Micro-pesa activa (+${microStep} ${unit})` : `+ Agregar micro-pesa (+${microStep} ${unit})`}
+                {useMicro ? `🟡 Pesa adicional montada (+${microStep} ${unit})` : `+ Montar pesa adicional (+${microStep} ${unit})`}
               </button>
             )}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '6px' }}>
-              {stackWeights.map(w => {
-                const selected = Math.abs((parseFloat(targetWeight) || 0) - w) < 0.1;
+
+            <div style={{
+              background: 'var(--bg-surface-secondary)',
+              border: '1px solid var(--border-subtle)',
+              borderRadius: '12px',
+              padding: '8px',
+              maxHeight: '260px',
+              overflowY: 'auto',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '4px'
+            }}>
+              {stackWeights.map((w, idx) => {
+                const isSelected = activeStackIdx === idx;
+                const isEngaged = activeStackIdx >= 0 && idx <= activeStackIdx;
                 return (
                   <button
-                    key={w}
+                    key={`${idx}_${w}`}
                     type="button"
                     onClick={() => setTargetWeight(w)}
-                    className="font-mono-tech"
                     style={{
-                      minHeight: '40px',
-                      borderRadius: '9px',
-                      border: selected ? '1.5px solid var(--accent-blue)' : '1px solid var(--border-subtle)',
-                      background: selected ? 'var(--accent-blue-light)' : 'var(--bg-card)',
-                      color: selected ? 'var(--accent-blue)' : 'var(--text-main)',
-                      fontSize: '12.5px',
-                      fontWeight: '900',
-                      cursor: 'pointer'
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '6px 10px',
+                      borderRadius: '7px',
+                      border: isSelected
+                        ? '1.5px solid var(--accent-amber)'
+                        : '1px solid var(--border-subtle)',
+                      background: isSelected
+                        ? 'linear-gradient(90deg, rgba(245, 158, 11, 0.25) 0%, var(--bg-card) 100%)'
+                        : (isEngaged ? 'rgba(59, 130, 246, 0.14)' : 'var(--bg-card)'),
+                      cursor: 'pointer',
+                      transition: 'all 0.12s ease'
                     }}
                   >
-                    {w}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span className="font-mono-tech" style={{
+                        minWidth: '26px',
+                        fontSize: '10px',
+                        fontWeight: '900',
+                        color: isSelected ? 'var(--accent-amber)' : 'var(--text-muted)',
+                        textAlign: 'left'
+                      }}>
+                        #{idx + 1}
+                      </span>
+                      {/* Orificio / Pin visual */}
+                      <span style={{
+                        width: isSelected ? '18px' : '8px',
+                        height: '8px',
+                        borderRadius: '999px',
+                        background: isSelected ? 'var(--accent-amber)' : 'var(--bg-surface-secondary)',
+                        border: isSelected ? '1px solid #fbbf24' : '1px solid var(--border-strong)',
+                        boxShadow: isSelected ? '0 0 8px rgba(245, 158, 11, 0.65)' : 'none',
+                        transition: 'all 0.12s ease'
+                      }} />
+                    </div>
+                    <span className="font-mono-tech" style={{
+                      fontSize: '13px',
+                      fontWeight: '900',
+                      color: isSelected ? 'var(--accent-amber)' : (isEngaged ? 'var(--text-main)' : 'var(--text-secondary)')
+                    }}>
+                      {w} {unit}
+                    </span>
                   </button>
                 );
               })}
@@ -320,7 +384,7 @@ export default function PlateCalculatorModal({
           </div>
         )}
 
-        {/* MODO 2: DISCOS POR LADO */}
+        {/* MODO 2: BARRA / TRINEO SKEUOMÓRFICO CON DISCOS DE COLORES */}
         {mode === 'plates' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' }}>
@@ -349,34 +413,100 @@ export default function PlateCalculatorModal({
               </div>
             </div>
 
+            {/* VISUALIZADOR SKEUOMÓRFICO DE BARRA + DISCOS */}
+            <div style={{
+              background: 'var(--bg-surface-secondary)',
+              border: '1px solid var(--border-subtle)',
+              borderRadius: '12px',
+              padding: '12px 8px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              minHeight: '68px',
+              gap: '2px',
+              overflowX: 'auto'
+            }}>
+              {/* Lado Izquierdo */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '2px', flexDirection: 'row-reverse' }}>
+                {visualPlatesPerSide.slice(0, 7).map((p, idx) => {
+                  const cfg = PLATE_COLORS[p] || { bg: '#64748b', height: 28, label: String(p) };
+                  return (
+                    <div
+                      key={`L_${idx}`}
+                      title={`${p} ${unit}`}
+                      style={{
+                        width: '12px',
+                        height: `${cfg.height}px`,
+                        borderRadius: '3px',
+                        background: cfg.bg,
+                        border: '1px solid rgba(255,255,255,0.25)'
+                      }}
+                    />
+                  );
+                })}
+              </div>
+              {/* Barra Central */}
+              <div style={{
+                width: '56px',
+                height: '8px',
+                borderRadius: '4px',
+                background: 'linear-gradient(180deg, #cbd5e1 0%, #64748b 100%)',
+                margin: '0 3px',
+                flexShrink: 0
+              }} />
+              {/* Lado Derecho */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '2px' }}>
+                {visualPlatesPerSide.slice(0, 7).map((p, idx) => {
+                  const cfg = PLATE_COLORS[p] || { bg: '#64748b', height: 28, label: String(p) };
+                  return (
+                    <div
+                      key={`R_${idx}`}
+                      title={`${p} ${unit}`}
+                      style={{
+                        width: '12px',
+                        height: `${cfg.height}px`,
+                        borderRadius: '3px',
+                        background: cfg.bg,
+                        border: '1px solid rgba(255,255,255,0.25)'
+                      }}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px' }}>
-              {availablePlates.map(p => (
-                <button
-                  key={p}
-                  type="button"
-                  onClick={() => setTargetWeight(prev => Math.max(baseWeight, (parseFloat(prev) || baseWeight) + p * 2))}
-                  className="font-mono-tech"
-                  style={{
-                    minHeight: '42px',
-                    borderRadius: '9px',
-                    border: '1px solid var(--border-subtle)',
-                    background: 'var(--bg-card)',
-                    color: 'var(--text-main)',
-                    fontSize: '12px',
-                    fontWeight: '900',
-                    cursor: 'pointer'
-                  }}
-                >
-                  +{p} <span style={{ fontSize: '9.5px', color: 'var(--text-muted)' }}>(×2)</span>
-                </button>
-              ))}
+              {availablePlates.map(p => {
+                const cfg = PLATE_COLORS[p] || { bg: '#64748b' };
+                return (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => setTargetWeight(prev => Math.max(baseWeight, (parseFloat(prev) || baseWeight) + p * 2))}
+                    className="font-mono-tech"
+                    style={{
+                      minHeight: '40px',
+                      borderRadius: '9px',
+                      border: '1px solid var(--border-subtle)',
+                      borderLeft: `4px solid ${cfg.bg}`,
+                      background: 'var(--bg-card)',
+                      color: 'var(--text-main)',
+                      fontSize: '12px',
+                      fontWeight: '900',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    +{p} <span style={{ fontSize: '9.5px', color: 'var(--text-muted)' }}>c/lado</span>
+                  </button>
+                );
+              })}
             </div>
 
             <div style={{
               background: 'var(--bg-surface-secondary)',
               border: '1px solid var(--border-subtle)',
               borderRadius: '10px',
-              padding: '8px 10px',
+              padding: '7px 10px',
               fontSize: '11px',
               color: 'var(--text-secondary)'
             }}>
@@ -388,12 +518,12 @@ export default function PlateCalculatorModal({
           </div>
         )}
 
-        {/* MODO 3: MANCUERNAS */}
+        {/* MODO 3: PAR DE MANCUERNAS SKEUOMÓRFICO */}
         {mode === 'dumbbells' && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px' }}>
             {dumbbellOptionsPerSide.map(perSide => {
               const total = perSide * 2;
-              const selected = Math.abs((parseFloat(targetWeight) || 0) - total) < 0.1;
+              const selected = Math.abs(selectedBase - total) < 0.1;
               return (
                 <button
                   key={perSide}
@@ -401,17 +531,23 @@ export default function PlateCalculatorModal({
                   onClick={() => setTargetWeight(total)}
                   className="font-mono-tech"
                   style={{
-                    minHeight: '42px',
-                    borderRadius: '9px',
+                    minHeight: '46px',
+                    borderRadius: '10px',
                     border: selected ? '1.5px solid var(--accent-blue)' : '1px solid var(--border-subtle)',
                     background: selected ? 'var(--accent-blue-light)' : 'var(--bg-card)',
                     color: selected ? 'var(--accent-blue)' : 'var(--text-main)',
                     fontSize: '11.5px',
                     fontWeight: '900',
-                    cursor: 'pointer'
+                    cursor: 'pointer',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '1px'
                   }}
                 >
-                  {perSide}×2 <span style={{ fontSize: '9.5px', color: 'var(--text-muted)' }}>({total})</span>
+                  <span>🏋️ {perSide} c/u</span>
+                  <span style={{ fontSize: '9.5px', color: 'var(--text-muted)' }}>Total {total}</span>
                 </button>
               );
             })}
@@ -419,7 +555,7 @@ export default function PlateCalculatorModal({
         )}
 
         {/* ACCIONES */}
-        <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
+        <div style={{ display: 'flex', gap: '8px', marginTop: '2px' }}>
           {onOpenMachineConfig && (
             <button
               type="button"
