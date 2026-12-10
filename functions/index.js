@@ -19,12 +19,15 @@ import {
   getMachineProfiles,
   listMachineNotes,
   upsertMachineProfileSafe,
+  getDayCoachBrief,
+  getExerciseCoachPlan,
+  getBodyGoalsAndNutrition,
   createCloudBackup
 } from './lib/adonisCoachService.js';
 
 function buildMcpServer() {
   const server = new Server(
-    { name: 'adonis-tracker-coach-mcp', version: '2.1.0' },
+    { name: 'adonis-tracker-coach-mcp', version: '2.2.0' },
     { capabilities: { tools: {} } }
   );
 
@@ -80,6 +83,15 @@ function buildMcpServer() {
         case 'adonis_upsert_machine_profile':
           result = await upsertMachineProfileSafe(args);
           break;
+        case 'adonis_get_day_coach_brief':
+          result = await getDayCoachBrief(args);
+          break;
+        case 'adonis_get_exercise_plan':
+          result = await getExerciseCoachPlan(args);
+          break;
+        case 'adonis_get_body_goals':
+          result = await getBodyGoalsAndNutrition(args.uid);
+          break;
         case 'adonis_create_backup':
           result = await createCloudBackup(args.uid, args.label || 'manual_mcp');
           break;
@@ -110,7 +122,7 @@ export const adonisMcp = onRequest(
     console.log(`[MCP_REQ] method=${req.method} path=${req.path} rpc=${rpcMethod} accept=${req.headers?.accept || ''}`);
 
     if (req.method === 'GET' && req.path === '/health') {
-      res.status(200).json({ status: 'ok', service: 'adonis-tracker-coach-mcp', version: '2.1.1', tools: MCP_TOOLS.length });
+      res.status(200).json({ status: 'ok', service: 'adonis-tracker-coach-mcp', version: '2.2.0', tools: MCP_TOOLS.length });
       return;
     }
 

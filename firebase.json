@@ -6,6 +6,9 @@
     {
       "source": "functions",
       "codebase": "default",
+      "predeploy": [
+        "node scripts/syncSharedEngines.js"
+      ],
       "ignore": [
         "node_modules",
         ".git",
