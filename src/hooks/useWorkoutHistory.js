@@ -14,6 +14,7 @@ import { validateDatasetChange } from '../services/dataGuardian';
 export function useWorkoutHistory() {
   const [history, setHistory] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [syncMeta, setSyncMeta] = useState({ hasPendingWrites: false, isFromCache: false });
   const { currentUser } = useAuth();
   const historyRefState = useRef(history);
   historyRefState.current = history;
@@ -85,6 +86,10 @@ export function useWorkoutHistory() {
 
         historyRefState.current = sortedSessions;
         setHistory(sortedSessions);
+        setSyncMeta({
+          hasPendingWrites: Boolean(snapshot.metadata?.hasPendingWrites),
+          isFromCache: Boolean(snapshot.metadata?.fromCache)
+        });
         setIsLoading(false);
       },
       (error) => {
@@ -156,5 +161,5 @@ export function useWorkoutHistory() {
     }
   }, [currentUser]);
 
-  return [history, setWorkoutHistory, isLoading, saveSession, deleteSession];
+  return [history, setWorkoutHistory, isLoading, saveSession, deleteSession, syncMeta];
 }

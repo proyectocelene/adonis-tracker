@@ -28,9 +28,11 @@ describe('Fase D+E: MCP Remoto HTTPS y Paridad Científica 100%', () => {
     expect(verifyBearerToken({ headers: { authorization: `Bearer ${secret}` } }, '')).toBe(false);
   });
 
-  it('expone las 19 herramientas completas de entrenador inteligente + motores científicos', () => {
-    expect(MCP_TOOLS).toHaveLength(19);
+  it('expone las 21 herramientas completas de entrenador inteligente + motores científicos + Google Health', () => {
+    expect(MCP_TOOLS).toHaveLength(21);
     const names = MCP_TOOLS.map(t => t.name);
+    expect(names).toContain('adonis_get_health_recovery');
+    expect(names).toContain('adonis_sync_workout_to_google_health');
     expect(names).toContain('adonis_get_routine');
     expect(names).toContain('adonis_get_today_workout');
     expect(names).toContain('adonis_add_workout_note');

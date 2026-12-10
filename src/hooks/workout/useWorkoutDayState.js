@@ -16,7 +16,7 @@ export function useWorkoutDayState({
   isViewingHistory
 }) {
   // 1. Único listener de historial y configuraciones de máquinas en Firestore
-  const [workoutHistory, setWorkoutHistory, isHistoryLoading, saveSession, deleteSession] = useWorkoutHistory();
+  const [workoutHistory, setWorkoutHistory, isHistoryLoading, saveSession, deleteSession, historySyncMeta] = useWorkoutHistory();
   const [globalMachineConfigs, setGlobalMachineConfigs, isMachineConfigsLoading] = useSyncedStore('coachv2_machine_configs', {});
   const [globalMachineProfiles, setGlobalMachineProfiles, isMachineProfilesLoading] = useSyncedStore('coachv2_machine_profiles', {});
 
@@ -117,6 +117,7 @@ export function useWorkoutDayState({
     workoutHistory,
     setWorkoutHistory,
     isHistoryLoading,
+    historySyncMeta,
     saveSession,
     deleteSession,
     historySession,

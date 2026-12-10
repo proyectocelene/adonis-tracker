@@ -7,19 +7,28 @@ rules_version = '2';
 // Collection: users/{userId}
 // Document ID: Firebase Auth UID del usuario
 //
-// Subcollections under users/{userId}:
+// Subcollections under users/{userId} (explicitly enumerated; NO wildcard):
 //   - history: users/{userId}/history/{sessionId}
 //       Registros de sesiones de entrenamiento y sobrecarga progresiva.
 //   - store: users/{userId}/store/{key}
-//       Almacén de estado sincronizado clave-valor (ej. métricas corporales, rutinas, preferencias).
+//       Almacén de estado sincronizado clave-valor (métricas corporales, rutinas, preferencias).
 //   - meta: users/{userId}/meta/{docId}
 //       Metadatos y control de versiones de migraciones (ej. users/{userId}/meta/migrations).
-//   - Cualquier otra subcolección anidada perteneciente de forma exclusiva a {userId}.
+//   - health: users/{userId}/health/{dateId}
+//       Resúmenes diarios normalizados de Google Health (lectura/escritura por propietario y Admin SDK).
+//   - backups: users/{userId}/backups/{backupId}
+//       Respaldos en la nube inmutables una vez creados (lectura/creación por propietario; update/delete denegados).
+//   - private: users/{userId}/private/{docId}
+//       Credenciales y tokens OAuth sensibles (ej. refresh tokens de Google Health).
+//       Gestionado exclusivamente por Firebase Admin SDK en Cloud Functions.
+//       ACCESO DENEGADO TOTALMENTE A CLIENTES WEB.
 //
 // Invariantes de Seguridad:
 //   - Aislamiento multi-tenant estricto: ningún usuario puede leer ni escribir datos de otro usuario.
-//   - Acceso denegado por defecto a cualquier colección en la raíz que no sea users/{userId}.
-//   - Todas las operaciones requieren autenticación activa mediante Firebase Auth.
+//   - Bloqueo por defecto a cualquier colección raíz o subcolección no declarada explícitamente.
+//   - Sin comodines /{allPaths=**} bajo users/{userId}: en Firestore Security Rules los bloques
+//     solapados se evalúan con OR lógico, por lo que un comodín anularía el bloqueo de `private`.
+//   - Todas las operaciones de cliente requieren autenticación activa mediante Firebase Auth.
 // ===============================================================
 
 service cloud.firestore {
@@ -30,7 +39,10 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // Funciones auxiliares de autorización
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
     function isAuthenticated() {
       return request.auth != null;
     }
@@ -39,14 +51,99 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
-    // Aislamiento Multi-Tenant:
-    // El usuario autenticado tiene acceso de lectura y escritura ÚNICAMENTE a su propio documento
-    // y a la totalidad de sus subcolecciones anidadas (history, store, meta, etc.).
-    match /users/{userId} {
-      allow read, write: if isOwner(userId);
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
 
-      match /{allPaths=**} {
-        allow read, write: if isOwner(userId);
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    // ===============================================================
+    // Domain Validators (used in both create and update)
+    // ===============================================================
+
+    function isValidUserDoc() {
+      return request.resource.data is map;
+    }
+
+    function isValidHistorySession() {
+      return request.resource.data is map &&
+        (!('id' in request.resource.data) || request.resource.data.id is string);
+    }
+
+    function isValidStoreDoc() {
+      return request.resource.data is map;
+    }
+
+    function isValidMetaDoc() {
+      return request.resource.data is map;
+    }
+
+    function isValidHealthDoc() {
+      return request.resource.data is map;
+    }
+
+    function isValidBackupDoc() {
+      return request.resource.data is map;
+    }
+
+    // ===============================================================
+    // Multi-Tenant User Scope
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUserDoc() && uidUnchanged();
+      allow update: if isOwner(userId) && isValidUserDoc() && uidNotModified();
+      allow delete: if isOwner(userId);
+
+      // 1. Datos privados del servidor (tokens OAuth / secretos de integración):
+      //    Bloqueo absoluto para clientes web. Solo Firebase Admin SDK (functions/) puede acceder.
+      match /private/{docId} {
+        allow read, write: if false;
+      }
+
+      // 2. Respaldos en la nube:
+      //    El propietario puede leer y crear respaldos, pero son inmutables una vez creados.
+      match /backups/{backupId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidBackupDoc() && uidUnchanged();
+        allow update, delete: if false;
+      }
+
+      // 3. Resúmenes diarios normalizados de Google Health:
+      match /health/{dateId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidHealthDoc() && uidUnchanged();
+        allow update: if isOwner(userId) && isValidHealthDoc() && uidNotModified();
+        allow delete: if isOwner(userId);
+      }
+
+      // 4. Historial de sesiones de entrenamiento:
+      match /history/{sessionId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidHistorySession() && uidUnchanged();
+        allow update: if isOwner(userId) && isValidHistorySession() && uidNotModified();
+        allow delete: if isOwner(userId);
+      }
+
+      // 5. Almacén clave-valor sincronizado:
+      match /store/{key} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidStoreDoc() && uidUnchanged();
+        allow update: if isOwner(userId) && isValidStoreDoc() && uidNotModified();
+        allow delete: if isOwner(userId);
+      }
+
+      // 6. Metadatos y control de migraciones:
+      match /meta/{docId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidMetaDoc() && uidUnchanged();
+        allow update: if isOwner(userId) && isValidMetaDoc() && uidNotModified();
+        allow delete: if isOwner(userId);
       }
     }
   }
