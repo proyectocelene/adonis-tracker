@@ -126,6 +126,10 @@ function buildMcpServer() {
   return server;
 }
 
+const GOOGLE_HEALTH_REDIRECT_URI =
+  process.env.GOOGLE_HEALTH_REDIRECT_URI ||
+  'https://us-central1-coachv2-app.cloudfunctions.net/adonisMcp/google-health/callback';
+
 export const adonisMcp = onRequest(
   {
     region: 'us-central1',
@@ -149,8 +153,7 @@ export const adonisMcp = onRequest(
           res.status(400).send('Faltan parámetros OAuth (code/state).');
           return;
         }
-        const redirectUri = `${req.protocol}://${req.get('host')}${req.baseUrl || ''}/google-health/callback`;
-        const tokens = await exchangeOAuthCode({ code: String(code), redirectUri });
+        const tokens = await exchangeOAuthCode({ code: String(code), redirectUri: GOOGLE_HEALTH_REDIRECT_URI });
         if (getApps().length === 0) initializeApp();
         const db = getFirestore();
         const targetUid = await resolveUid(String(state));
@@ -181,8 +184,7 @@ export const adonisMcp = onRequest(
     if (req.method === 'GET' && req.path === '/google-health/auth') {
       try {
         const uid = await resolveUid(req.query?.uid ? String(req.query.uid) : null);
-        const redirectUri = `${req.protocol}://${req.get('host')}${req.baseUrl || ''}/google-health/callback`;
-        const url = buildOAuthConsentUrl({ state: uid, redirectUri });
+        const url = buildOAuthConsentUrl({ state: uid, redirectUri: GOOGLE_HEALTH_REDIRECT_URI });
         res.redirect(302, url);
       } catch (err) {
         res.status(400).json({ error: err?.message || 'OAuth no configurado.' });
