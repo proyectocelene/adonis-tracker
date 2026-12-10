@@ -7,7 +7,16 @@ import {
 } from '../functions/lib/adonisCoachService.js';
 import { verifyBearerToken, MCP_TOOLS } from '../functions/lib/mcpDefinition.js';
 
-describe('Fase D: MCP Remoto HTTPS (Firebase Functions v2)', () => {
+import { scientificProtocol as srcProtocol } from '../src/data/scientificProtocol.js';
+import { scientificProtocol as mcpProtocol } from '../functions/shared/data/scientificProtocol.js';
+import { analyzeExercisePerformance as srcAnalyze } from '../src/hooks/useWorkoutCalculations.js';
+import { analyzeExercisePerformance as mcpAnalyze } from '../functions/shared/hooks/useWorkoutCalculations.js';
+import { getWarmupPlan as srcWarmup } from '../src/utils/setLoggerHelpers.js';
+import { getWarmupPlan as mcpWarmup } from '../functions/shared/utils/setLoggerHelpers.js';
+import { calculateNutritionPrescription as srcNutrition } from '../src/utils/gamificationCalculations.js';
+import { calculateNutritionPrescription as mcpNutrition } from '../functions/shared/utils/gamificationCalculations.js';
+
+describe('Fase D+E: MCP Remoto HTTPS y Paridad Científica 100%', () => {
   it('verifyBearerToken acepta Bearer, x-api-key o query token válidos y rechaza los inválidos', () => {
     const secret = 'super-secret-token-1234567890';
     expect(verifyBearerToken({ headers: { authorization: `Bearer ${secret}` } }, secret)).toBe(true);
@@ -19,8 +28,8 @@ describe('Fase D: MCP Remoto HTTPS (Firebase Functions v2)', () => {
     expect(verifyBearerToken({ headers: { authorization: `Bearer ${secret}` } }, '')).toBe(false);
   });
 
-  it('expone las 16 herramientas completas de entrenador inteligente', () => {
-    expect(MCP_TOOLS).toHaveLength(16);
+  it('expone las 19 herramientas completas de entrenador inteligente + motores científicos', () => {
+    expect(MCP_TOOLS).toHaveLength(19);
     const names = MCP_TOOLS.map(t => t.name);
     expect(names).toContain('adonis_get_routine');
     expect(names).toContain('adonis_get_today_workout');
@@ -32,6 +41,9 @@ describe('Fase D: MCP Remoto HTTPS (Firebase Functions v2)', () => {
     expect(names).toContain('adonis_update_routine');
     expect(names).toContain('adonis_get_machine_profiles');
     expect(names).toContain('adonis_upsert_machine_profile');
+    expect(names).toContain('adonis_get_day_coach_brief');
+    expect(names).toContain('adonis_get_exercise_plan');
+    expect(names).toContain('adonis_get_body_goals');
   });
 
   it('helpers de seguridad y cálculo en functions/lib/adonisCoachService funcionan correctamente', () => {
@@ -40,5 +52,30 @@ describe('Fase D: MCP Remoto HTTPS (Firebase Functions v2)', () => {
     expect(sanitizeForFirestore({ a: 1, b: undefined, c: [1, undefined] })).toEqual({ a: 1, c: [1, null] });
     expect(() => assertNonEmptyWrite({}, 'test')).toThrow();
     expect(() => assertNonEmptyWrite([], 'test')).toThrow();
+  });
+
+  it('paridad exacta 1:1 entre src/ (PWA) y functions/shared/ (MCP): protocolo, progresión, calentamientos y nutrición', () => {
+    expect(mcpProtocol.length).toBe(srcProtocol.length);
+    expect(mcpProtocol[0].exercises.length).toBe(srcProtocol[0].exercises.length);
+
+    const ex = { unifiedCode: '[PECH-INC_PRESS-MANC_30]', name: 'Press Inclinado con Mancuernas (30°)', warmup: 'Serie 1: 40% x 10 reps | Serie 2: 70% x 4 reps' };
+    const prev = {
+      date: '2026-12-07',
+      '1': { weight: 100, reps: 12, rpe: 8, completed: true },
+      '2': { weight: 100, reps: 12, rpe: 8.5, completed: true },
+      '3': { weight: 100, reps: 12, rpe: 8.5, completed: true }
+    };
+    const cfg = { type: 'dumbbells', dumbbellStep: 10, maxWeight: 100, maxWeightPerSide: 50, v44Verified: true };
+
+    const srcTarget = srcAnalyze(prev, '8-12', cfg, { exercise: ex, referenceDate: '2026-12-10' });
+    const mcpTarget = mcpAnalyze(prev, '8-12', cfg, { exercise: ex, referenceDate: '2026-12-10' });
+    expect(mcpTarget.unifiedTarget).toEqual(srcTarget.unifiedTarget);
+
+    const srcW = srcWarmup(ex, prev, {}, cfg, srcTarget);
+    const mcpW = mcpWarmup(ex, prev, {}, cfg, mcpTarget);
+    expect(mcpW).toEqual(srcW);
+
+    const comp = { bmr: 1665, weightKg: 75.55 };
+    expect(mcpNutrition(comp)).toEqual(srcNutrition(comp));
   });
 });

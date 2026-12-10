@@ -15,6 +15,7 @@
     "db:backup": "node scripts/adonis-db.js backup",
     "db:sanitize": "node scripts/adonis-db.js sanitize",
     "mcp:start": "node mcp/adonis-mcp-server.js",
+    "sync:mcp": "node scripts/syncSharedEngines.js",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist --dotfiles --nojekyll"
   },

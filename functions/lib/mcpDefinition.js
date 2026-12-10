@@ -214,6 +214,43 @@ export const MCP_TOOLS = [
     }
   },
   {
+    name: 'adonis_get_day_coach_brief',
+    description: 'Genera el brief clínico completo del día usando los motores exactos de la PWA: lista de ejercicios efectiva (con swaps/orden), máquinas, calentamientos C1/C2 exactos y metas serie por serie (perSetTargets).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        uid: { type: 'string' },
+        dayId: { type: 'string', description: 'Opcional: d1..d7 (si se omite usa el día correspondiente a dateKey/hoy)' },
+        dateKey: { type: 'string', description: 'Opcional: YYYY-MM-DD' }
+      }
+    }
+  },
+  {
+    name: 'adonis_get_exercise_plan',
+    description: 'Ejecuta el pipeline científico exacto de SetLogger.jsx para un ejercicio: máquina efectiva, C1/C2 de calentamiento, análisis de progresión (dinámica/clásica/tope de equipo/reactivación), perSetTargets y mejor e1RM.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        uid: { type: 'string' },
+        exerciseQuery: { type: 'string', description: 'Nombre del ejercicio (ej. Hack Squat, Dumbbell Incline)' },
+        unifiedCode: { type: 'string', description: 'Código canónico opcional [GRUPO-MAQUINA-ESPEC]' },
+        dayId: { type: 'string', description: 'Opcional si buscas por slot (d1..d6)' },
+        exerciseId: { type: 'string', description: 'Opcional ej. d2_e1' },
+        dateKey: { type: 'string', description: 'Opcional YYYY-MM-DD' }
+      }
+    }
+  },
+  {
+    name: 'adonis_get_body_goals',
+    description: 'Calcula metas de recomposición corporal, peso ideal (66.5 kg / 12%), semanas proyectadas, calorías/macros Bartolo v4.5.1 (piso BMR, TDEE, proteína) y nivel Adonis.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        uid: { type: 'string' }
+      }
+    }
+  },
+  {
     name: 'adonis_create_backup',
     description: 'Crea un respaldo completo del store en Firestore (users/{uid}/backups/).',
     inputSchema: {

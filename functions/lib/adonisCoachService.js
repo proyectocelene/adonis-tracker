@@ -1,6 +1,30 @@
 import { getApps, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
+import { scientificProtocol, PROTOCOL_VERSION } from '../shared/data/scientificProtocol.js';
+import {
+  getUnifiedCodeForExercise,
+  getHistoricalRecordsForExercise,
+  getPreviousDataForExercise
+} from '../shared/utils/exerciseMatcher.js';
+import {
+  loadMachineProfilesForExercise,
+  getActiveMachineConfig,
+  resolveEffectiveMachineConfig
+} from '../shared/utils/machineManager.js';
+import {
+  analyzeExercisePerformance,
+  calculate1RM,
+  isEpleyReliable
+} from '../shared/hooks/useWorkoutCalculations.js';
+import { getWarmupPlan } from '../shared/utils/setLoggerHelpers.js';
+import {
+  normalizeBodyComposition,
+  calculateTruePhysiqueProjection,
+  calculateNutritionPrescription,
+  getRankForLevel,
+  getLevelFromXp
+} from '../shared/utils/gamificationCalculations.js';
 
 export const DEFAULT_USER_EMAIL = 'donato.mp3@gmail.com';
 export const DEFAULT_UID = '6TZZ3EukuQNCr5KlJv1QRL6kjM63';
@@ -134,6 +158,79 @@ export async function auditDb(uid = null) {
   };
 }
 
+function buildEffectiveDays({
+  customRoutine = null,
+  weekSplitOverride = null,
+  swappedExercises = {},
+  customDayExercises = {},
+  exerciseOrders = {},
+  customAlternatives = {}
+}) {
+  const baseActiveDays = Array.isArray(customRoutine) && customRoutine.length > 0
+    ? customRoutine
+    : scientificProtocol;
+  const activeDays = (weekSplitOverride?.routine && Array.isArray(weekSplitOverride.routine))
+    ? weekSplitOverride.routine
+    : baseActiveDays;
+
+  return activeDays.map(day => {
+    const baseExs = Array.isArray(day.exercises) ? day.exercises : [];
+    const customExs = Array.isArray(customDayExercises?.[day.id]) ? customDayExercises[day.id] : [];
+    const merged = [...baseExs, ...customExs].map(ex => {
+      const swapped = swappedExercises?.[day.id]?.[ex.id];
+      const baseAlt = Array.isArray(ex.equivalents) ? ex.equivalents : [];
+      const uCode = swapped?.unifiedCode || ex.unifiedCode || getUnifiedCodeForExercise(swapped || ex)?.canonical || '';
+      const extraAlts = [
+        ...(uCode ? (customAlternatives?.[uCode] || []) : []),
+        ...(ex.id ? (customAlternatives?.[ex.id] || []) : [])
+      ];
+      const seenAlt = new Set(baseAlt.map(a => String(a?.name || '').toLowerCase()));
+      const equivalents = [...baseAlt];
+      for (const alt of extraAlts) {
+        if (alt?.name && !seenAlt.has(String(alt.name).toLowerCase())) {
+          seenAlt.add(String(alt.name).toLowerCase());
+          equivalents.push(alt);
+        }
+      }
+
+      if (swapped) {
+        const swappedCode = swapped.unifiedCode || getUnifiedCodeForExercise({ name: swapped.name })?.canonical || '';
+        return {
+          ...ex,
+          ...swapped,
+          unifiedCode: swappedCode || undefined,
+          originalName: ex.name,
+          originalUnifiedCode: ex.unifiedCode || '',
+          isSwapped: true,
+          equivalents
+        };
+      }
+      return { ...ex, unifiedCode: ex.unifiedCode || uCode, equivalents };
+    });
+
+    const orderList = exerciseOrders?.[day.id];
+    if (Array.isArray(orderList) && orderList.length > 0) {
+      merged.sort((a, b) => {
+        const iA = orderList.indexOf(a.id);
+        const iB = orderList.indexOf(b.id);
+        if (iA !== -1 && iB !== -1) return iA - iB;
+        if (iA !== -1) return -1;
+        if (iB !== -1) return 1;
+        return 0;
+      });
+    }
+
+    return { ...day, exercises: merged };
+  });
+}
+
+function getDefaultDayIdForDate(dateStr) {
+  const d = dateStr ? new Date(`${dateStr}T12:00:00`) : new Date();
+  const jsDay = d.getDay(); // 0=Dom, 1=Lun .. 6=Sab
+  if (jsDay === 0) return 'd7';
+  return `d${jsDay}`;
+}
+
 export async function getRoutine(uid = null) {
   const { db } = getDbAndAuth();
   const targetUid = await resolveUid(uid);
@@ -144,6 +241,7 @@ export async function getRoutine(uid = null) {
     exerciseOrders,
     weekSplitOverride,
     skippedExercises,
+    customAlternatives,
     protocolVersion
   ] = await Promise.all([
     readStoreDoc(db, targetUid, 'coachv2_custom_routine', null),
@@ -152,14 +250,42 @@ export async function getRoutine(uid = null) {
     readStoreDoc(db, targetUid, 'coachv2_exercise_orders', {}),
     readStoreDoc(db, targetUid, 'coachv2_week_split_override', null),
     readStoreDoc(db, targetUid, 'coachv2_skipped_exercises', {}),
-    readStoreDoc(db, targetUid, 'coachv2_protocol_version', '4.5.1')
+    readStoreDoc(db, targetUid, 'coachv2_exercise_alternatives', {}),
+    readStoreDoc(db, targetUid, 'coachv2_protocol_version', PROTOCOL_VERSION)
   ]);
+
+  const effectiveDays = buildEffectiveDays({
+    customRoutine,
+    weekSplitOverride,
+    swappedExercises,
+    customDayExercises,
+    exerciseOrders,
+    customAlternatives
+  });
 
   return {
     uid: targetUid,
     protocolVersion,
+    officialProtocolVersion: PROTOCOL_VERSION,
     hasCustomRoutine: Array.isArray(customRoutine) && customRoutine.length > 0,
-    customRoutine,
+    effectiveDays: effectiveDays.map(d => ({
+      id: d.id,
+      name: d.name,
+      focus: d.focus || '',
+      type: d.type || 'strength',
+      exercises: (d.exercises || []).map(ex => ({
+        id: ex.id,
+        name: ex.name,
+        unifiedCode: ex.unifiedCode || '',
+        muscleGroup: ex.muscleGroup || '',
+        sets: ex.sets || 3,
+        reps: ex.reps || '10-12',
+        restTime: ex.restTime || '90 s',
+        isSwapped: Boolean(ex.isSwapped),
+        originalName: ex.originalName || null,
+        isCardio: Boolean(ex.isCardio)
+      }))
+    })),
     swappedExercises,
     customDayExercises,
     exerciseOrders,
@@ -223,62 +349,341 @@ export async function querySessions({ uid = null, fromDate = null, toDate = null
   }));
 }
 
-export async function getExerciseHistory({ uid = null, exerciseQuery = '', unifiedCode = '', limit = 20 } = {}) {
+export async function getExerciseHistory({ uid = null, exerciseQuery = '', unifiedCode = '', matchFamily = false, limit = 20 } = {}) {
   const { db } = getDbAndAuth();
   const targetUid = await resolveUid(uid);
   const snap = await db.collection('users').doc(targetUid).collection('history').get();
-  const q = String(exerciseQuery || '').toLowerCase().trim();
-  const uCode = String(unifiedCode || '').trim();
-  const occurrences = [];
-
+  const activeHistory = [];
   snap.forEach(d => {
     const s = d.data();
-    if (!s || s.deletedAt || !s.exercises) return;
-    for (const [exKey, exData] of Object.entries(s.exercises)) {
-      if (!exData || typeof exData !== 'object') continue;
-      const nameMatch = q && String(exData.name || '').toLowerCase().includes(q);
-      const codeMatch = uCode && String(exData.unifiedCode || '') === uCode;
-      if (!nameMatch && !codeMatch) continue;
-
-      const sets = [];
-      for (const [k, v] of Object.entries(exData)) {
-        const setNum = parseInt(k, 10);
-        if (!isNaN(setNum) && setNum > 0 && v && v.completed !== false) {
-          const w = parseFloat(v.weight) || 0;
-          const r = parseFloat(v.reps) || 0;
-          if (w > 0 && r > 0) {
-            sets.push({ setNum, weight: w, reps: r, rpe: v.rpe || '', est1RM: estimateEpley1RM(w, r) });
-          }
-        }
-      }
-      if (sets.length === 0) continue;
-      sets.sort((a, b) => a.setNum - b.setNum);
-      const maxWeight = Math.max(...sets.map(x => x.weight));
-      const best1RM = Math.max(...sets.map(x => x.est1RM));
-      const volume = sets.reduce((sum, x) => sum + (x.weight * x.reps), 0);
-
-      occurrences.push({
-        sessionId: d.id,
-        date: s.date || '',
-        exerciseKey: exKey,
-        name: exData.name || exKey,
-        unifiedCode: exData.unifiedCode || '',
-        maxWeight,
-        best1RM,
-        volume,
-        notes: exData.notes || '',
-        machineFieldNote: exData.machineFieldNote || '',
-        sets
-      });
-    }
+    if (s && !s.deletedAt) activeHistory.push({ id: d.id, ...s });
   });
 
-  occurrences.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const resolvedCode = unifiedCode || getUnifiedCodeForExercise({ name: exerciseQuery })?.canonical || '';
+  const queryEx = { name: exerciseQuery, unifiedCode: resolvedCode };
+  const records = getHistoricalRecordsForExercise(queryEx, activeHistory, {
+    matchFamily: Boolean(matchFamily),
+    autoFallback: false
+  });
+
+  const occs = [...(records.sessionOccurrences || [])]
+    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+
+  let historicalBest1RM = 0;
+  occs.forEach(occ => {
+    (occ.workingSets || occ.detailedSets || []).forEach(s => {
+      if (!s.isWarmup && isEpleyReliable(s.reps)) {
+        const rm = calculate1RM(s.weight, s.reps);
+        if (rm > historicalBest1RM) historicalBest1RM = rm;
+      }
+    });
+  });
+
   return {
     uid: targetUid,
-    query: { exerciseQuery, unifiedCode },
-    count: occurrences.length,
-    occurrences: occurrences.slice(0, Math.max(1, Math.min(50, limit)))
+    resolvedUnifiedCode: resolvedCode,
+    historicalBest1RM,
+    count: occs.length,
+    occurrences: occs.slice(0, Math.max(1, Math.min(50, limit)))
+  };
+}
+
+/**
+ * Ejecuta exactamente el mismo pipeline científico de SetLogger.jsx para un ejercicio:
+ * historial previo, perfil activo de máquina, calentamiento (C1/C2) y metas serie a serie.
+ */
+export async function getExerciseCoachPlan({
+  uid = null,
+  exerciseQuery = '',
+  unifiedCode = '',
+  dayId = null,
+  exerciseId = null,
+  dateKey = null
+} = {}) {
+  const { db } = getDbAndAuth();
+  const targetUid = await resolveUid(uid);
+  const today = dateKey || new Date().toISOString().slice(0, 10);
+
+  const [
+    historySnap,
+    globalMachineProfiles,
+    globalMachineConfigs,
+    activeWorkouts,
+    deloadActive,
+    customRoutine,
+    weekSplitOverride,
+    swappedExercises,
+    customDayExercises,
+    exerciseOrders,
+    customAlternatives
+  ] = await Promise.all([
+    db.collection('users').doc(targetUid).collection('history').get(),
+    readStoreDoc(db, targetUid, 'coachv2_machine_profiles', {}),
+    readStoreDoc(db, targetUid, 'coachv2_machine_configs', {}),
+    readStoreDoc(db, targetUid, 'coachv2_active_workouts', {}),
+    readStoreDoc(db, targetUid, 'coachv2_deload_active', false),
+    readStoreDoc(db, targetUid, 'coachv2_custom_routine', null),
+    readStoreDoc(db, targetUid, 'coachv2_week_split_override', null),
+    readStoreDoc(db, targetUid, 'coachv2_swapped_exercises', {}),
+    readStoreDoc(db, targetUid, 'coachv2_custom_day_exercises', {}),
+    readStoreDoc(db, targetUid, 'coachv2_exercise_orders', {}),
+    readStoreDoc(db, targetUid, 'coachv2_exercise_alternatives', {})
+  ]);
+
+  const workoutHistory = [];
+  historySnap.forEach(d => {
+    const s = d.data();
+    if (s && !s.deletedAt) workoutHistory.push({ id: d.id, ...s });
+  });
+
+  const effectiveDays = buildEffectiveDays({
+    customRoutine,
+    weekSplitOverride,
+    swappedExercises,
+    customDayExercises,
+    exerciseOrders,
+    customAlternatives
+  });
+
+  let targetExercise = null;
+  if (dayId && exerciseId) {
+    const d = effectiveDays.find(x => x.id === dayId);
+    targetExercise = d?.exercises?.find(e => e.id === exerciseId) || null;
+  }
+  if (!targetExercise && (unifiedCode || exerciseQuery)) {
+    const qLower = String(exerciseQuery || '').toLowerCase();
+    for (const d of effectiveDays) {
+      const found = (d.exercises || []).find(e =>
+        (unifiedCode && e.unifiedCode === unifiedCode) ||
+        (qLower && String(e.name || '').toLowerCase().includes(qLower))
+      );
+      if (found) {
+        targetExercise = found;
+        break;
+      }
+    }
+  }
+  if (!targetExercise) {
+    const code = unifiedCode || getUnifiedCodeForExercise({ name: exerciseQuery })?.canonical || '';
+    targetExercise = {
+      id: exerciseId || 'ad_hoc',
+      name: exerciseQuery || code || 'Ejercicio',
+      unifiedCode: code,
+      sets: 3,
+      reps: '8-12'
+    };
+  }
+
+  const todayExerciseData = activeWorkouts?.[`draft_${today}`]?.[targetExercise.id] || {};
+  const previousData = getPreviousDataForExercise(targetExercise, null, null, workoutHistory) || {};
+  const profiles = loadMachineProfilesForExercise(targetExercise, {
+    globalMachineProfiles,
+    globalMachineConfigs,
+    previousData,
+    exerciseData: todayExerciseData,
+    workoutHistory
+  });
+  const activeConfig = getActiveMachineConfig(profiles, todayExerciseData, previousData, targetExercise);
+  const effectiveConfig = resolveEffectiveMachineConfig(activeConfig, targetExercise, 0) || activeConfig;
+  const prescribedReps = targetExercise.reps || targetExercise.targetReps || '10-12';
+  const coachAnalysis = analyzeExercisePerformance(previousData, prescribedReps, effectiveConfig, {
+    exercise: targetExercise,
+    referenceDate: today
+  });
+  const warmupPlan = getWarmupPlan(targetExercise, previousData, todayExerciseData, effectiveConfig, coachAnalysis);
+
+  const records = getHistoricalRecordsForExercise(targetExercise, workoutHistory, { autoFallback: false });
+  let historicalBest1RM = 0;
+  (records.sessionOccurrences || []).forEach(occ => {
+    (occ.workingSets || occ.detailedSets || []).forEach(s => {
+      if (!s.isWarmup && isEpleyReliable(s.reps)) {
+        const rm = calculate1RM(s.weight, s.reps);
+        if (rm > historicalBest1RM) historicalBest1RM = rm;
+      }
+    });
+  });
+
+  return {
+    uid: targetUid,
+    date: today,
+    isDeloadMode: Boolean(deloadActive),
+    exercise: {
+      id: targetExercise.id,
+      name: targetExercise.name,
+      unifiedCode: targetExercise.unifiedCode || '',
+      sets: targetExercise.sets || 3,
+      reps: prescribedReps,
+      restTime: targetExercise.restTime || '90 s',
+      biomechanics: targetExercise.biomechanics || ''
+    },
+    machineConfig: effectiveConfig,
+    previousSessionDate: previousData.date || null,
+    warmupPlan,
+    coachAnalysis,
+    historicalBest1RM
+  };
+}
+
+/**
+ * Brief clínico completo de un día de entrenamiento (idéntico al tablero de la PWA).
+ */
+export async function getDayCoachBrief({ uid = null, dayId = null, dateKey = null } = {}) {
+  const { db } = getDbAndAuth();
+  const targetUid = await resolveUid(uid);
+  const today = dateKey || new Date().toISOString().slice(0, 10);
+  const resolvedDayId = dayId || getDefaultDayIdForDate(today);
+
+  const [
+    historySnap,
+    globalMachineProfiles,
+    globalMachineConfigs,
+    activeWorkouts,
+    deloadActive,
+    customRoutine,
+    weekSplitOverride,
+    swappedExercises,
+    customDayExercises,
+    exerciseOrders,
+    skippedExercises,
+    customAlternatives
+  ] = await Promise.all([
+    db.collection('users').doc(targetUid).collection('history').get(),
+    readStoreDoc(db, targetUid, 'coachv2_machine_profiles', {}),
+    readStoreDoc(db, targetUid, 'coachv2_machine_configs', {}),
+    readStoreDoc(db, targetUid, 'coachv2_active_workouts', {}),
+    readStoreDoc(db, targetUid, 'coachv2_deload_active', false),
+    readStoreDoc(db, targetUid, 'coachv2_custom_routine', null),
+    readStoreDoc(db, targetUid, 'coachv2_week_split_override', null),
+    readStoreDoc(db, targetUid, 'coachv2_swapped_exercises', {}),
+    readStoreDoc(db, targetUid, 'coachv2_custom_day_exercises', {}),
+    readStoreDoc(db, targetUid, 'coachv2_exercise_orders', {}),
+    readStoreDoc(db, targetUid, 'coachv2_skipped_exercises', {}),
+    readStoreDoc(db, targetUid, 'coachv2_exercise_alternatives', {})
+  ]);
+
+  const workoutHistory = [];
+  historySnap.forEach(d => {
+    const s = d.data();
+    if (s && !s.deletedAt) workoutHistory.push({ id: d.id, ...s });
+  });
+
+  const effectiveDays = buildEffectiveDays({
+    customRoutine,
+    weekSplitOverride,
+    swappedExercises,
+    customDayExercises,
+    exerciseOrders,
+    customAlternatives
+  });
+
+  const dayObj = effectiveDays.find(d => d.id === resolvedDayId) || effectiveDays[0];
+  const draftDay = activeWorkouts?.[`draft_${today}`] || {};
+  const daySkips = skippedExercises?.[dayObj.id] || {};
+
+  const exercisesBrief = (dayObj.exercises || []).map(ex => {
+    if (ex.isCardio) {
+      return {
+        id: ex.id,
+        name: ex.name,
+        unifiedCode: ex.unifiedCode || '',
+        isCardio: true,
+        reps: ex.reps || '35-45 min',
+        biomechanics: ex.biomechanics || ''
+      };
+    }
+
+    const todayExData = draftDay[ex.id] || {};
+    const prevData = getPreviousDataForExercise(ex, null, null, workoutHistory) || {};
+    const profiles = loadMachineProfilesForExercise(ex, {
+      globalMachineProfiles,
+      globalMachineConfigs,
+      previousData: prevData,
+      exerciseData: todayExData,
+      workoutHistory
+    });
+    const activeCfg = getActiveMachineConfig(profiles, todayExData, prevData, ex);
+    const effectiveCfg = resolveEffectiveMachineConfig(activeCfg, ex, 0) || activeCfg;
+    const prescribedReps = ex.reps || '10-12';
+    const analysis = analyzeExercisePerformance(prevData, prescribedReps, effectiveCfg, {
+      exercise: ex,
+      referenceDate: today
+    });
+    const warmup = getWarmupPlan(ex, prevData, todayExData, effectiveCfg, analysis);
+    const skipEntry = daySkips[ex.id];
+    const isSkippedToday = Boolean(skipEntry && skipEntry.date === today);
+
+    return {
+      id: ex.id,
+      name: ex.name,
+      unifiedCode: ex.unifiedCode || '',
+      muscleGroup: ex.muscleGroup || '',
+      sets: ex.sets || 3,
+      reps: prescribedReps,
+      restTime: ex.restTime || '90 s',
+      isSwapped: Boolean(ex.isSwapped),
+      isSkippedToday,
+      machine: {
+        floor: effectiveCfg?.floor || '',
+        station: effectiveCfg?.station || '',
+        type: effectiveCfg?.type || '',
+        maxWeight: effectiveCfg?.maxWeight || 0
+      },
+      warmupSeries: warmup.series || [],
+      strategyType: analysis?.unifiedTarget?.strategyType || 'initial',
+      headline: analysis?.unifiedTarget?.headline || '',
+      perSetTargets: analysis?.unifiedTarget?.perSetTargets || [],
+      note: analysis?.unifiedTarget?.note || ''
+    };
+  });
+
+  return {
+    uid: targetUid,
+    date: today,
+    dayId: dayObj.id,
+    dayName: dayObj.name,
+    focus: dayObj.focus || '',
+    isDeloadMode: Boolean(deloadActive),
+    exercises: exercisesBrief
+  };
+}
+
+/**
+ * Metas de composición corporal, predictor Adonis y prescripción nutricional (Bartolo v4.5.1).
+ */
+export async function getBodyGoalsAndNutrition(uid = null) {
+  const { db } = getDbAndAuth();
+  const targetUid = await resolveUid(uid);
+  const [compRaw, metricsHistory, goalSettings, nutritionData, historySnap] = await Promise.all([
+    readStoreDoc(db, targetUid, 'coachv2_body_composition_data', {}),
+    readStoreDoc(db, targetUid, 'coachv2_body_metrics_history', []),
+    readStoreDoc(db, targetUid, 'coachv2_physique_goal', { targetWeightKg: 66.5, targetFatPct: 12.0, goalType: 'recomposition' }),
+    readStoreDoc(db, targetUid, 'coachv2_nutrition_data', {}),
+    db.collection('users').doc(targetUid).collection('history').get()
+  ]);
+
+  let activeSessions = 0;
+  historySnap.forEach(d => {
+    if (!d.data()?.deletedAt) activeSessions++;
+  });
+
+  const normalized = normalizeBodyComposition(compRaw || {});
+  const projection = calculateTruePhysiqueProjection(compRaw || {}, goalSettings || {}, 4, 0);
+  const nutrition = calculateNutritionPrescription(normalized);
+  const xp = activeSessions * 120;
+  const level = getLevelFromXp(xp);
+  const rank = getRankForLevel(level);
+
+  const recentMetrics = Array.isArray(metricsHistory) ? metricsHistory.slice(-10) : [];
+
+  return {
+    uid: targetUid,
+    bodyComposition: normalized,
+    physiqueGoal: goalSettings,
+    projection,
+    nutritionPrescription: nutrition,
+    nutritionLog: nutritionData,
+    gamification: { activeSessions, xp, level, rank },
+    recentWeightMetrics: recentMetrics
   };
 }
 
