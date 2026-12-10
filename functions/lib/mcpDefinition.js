@@ -201,14 +201,18 @@ export const MCP_TOOLS = [
   },
   {
     name: 'adonis_upsert_machine_profile',
-    description: 'Crea o actualiza un perfil ultra-específico de máquina (placas exactas, tope máximo, piso, cantidad de máquinas, apoyo, asiento) y marca notas procesadas. Aparece en tiempo real en la PWA.',
+    description: 'Crea o actualiza un perfil ultra-específico de máquina (ej. desde comentario o foto del usuario) y se refleja en tiempo real en la PWA. Acepta unifiedCode o exerciseName, soporta múltiples estaciones por piso (Planta Baja / Planta Alta) e infiere torres completas desde firstPlates (ej. "5, 15, 30, 45").',
     inputSchema: {
       type: 'object',
-      required: ['unifiedCode', 'profileData'],
+      required: ['profileData'],
       properties: {
         uid: { type: 'string' },
-        unifiedCode: { type: 'string' },
-        profileData: { type: 'object' },
+        unifiedCode: { type: 'string', description: 'Código canónico ej. [PECH-CHEST_PRESS-CONV_01] (opcional si pasas exerciseName)' },
+        exerciseName: { type: 'string', description: 'Nombre del ejercicio en lenguaje natural para resolver unifiedCode automáticamente' },
+        profileData: {
+          type: 'object',
+          description: 'floor, station, type (stack|plates|dumbbells), firstPlates (ej. [10,20,30,40]), availableWeights, microWeight, maxWeight, seat, backrest, notch, notes, isDefault'
+        },
         markInboxNoteIds: { type: 'array', items: { type: 'string' } }
       }
     }

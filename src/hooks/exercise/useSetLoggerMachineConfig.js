@@ -50,14 +50,19 @@ export function useSetLoggerMachineConfig({
     onUpdateMetaRef.current = onUpdateExerciseMeta;
   });
 
-  // Esperar a que Firestore cargue perfiles antes de fijar la máquina en todayWorkoutData
+  // Esperar a que Firestore cargue perfiles antes de fijar la máquina en todayWorkoutData;
+  // si llega una actualización más reciente desde MCP/nube mientras la tarjeta está abierta, reflejarla en vivo.
   useEffect(() => {
     if (isStoreLoading) return;
-    if (currentMachineConfig && currentMachineConfig.source !== 'ultragym_default') {
+    const cloudIsNewer = Boolean(
+      activeResolvedConfig?.updatedAt &&
+      (!currentMachineConfig?.updatedAt || activeResolvedConfig.updatedAt > currentMachineConfig.updatedAt)
+    );
+    if (currentMachineConfig && currentMachineConfig.source !== 'ultragym_default' && !cloudIsNewer) {
       setMachineConfig(currentMachineConfig);
     } else if (activeResolvedConfig) {
       setMachineConfig(activeResolvedConfig);
-      if (!currentMachineConfig || (currentMachineConfig.source === 'ultragym_default' && activeResolvedConfig.id !== currentMachineConfig.id)) {
+      if (!currentMachineConfig || cloudIsNewer || (currentMachineConfig.source === 'ultragym_default' && activeResolvedConfig.id !== currentMachineConfig.id)) {
         onUpdateMetaRef.current?.({ machineConfig: activeResolvedConfig });
       }
     }

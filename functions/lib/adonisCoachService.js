@@ -1002,9 +1002,18 @@ export async function listMachineNotes({ uid = null, includeProcessed = false } 
   return { uid: targetUid, count: inboxNotes.length, inboxNotes };
 }
 
-export async function upsertMachineProfileSafe({ uid = null, unifiedCode, profileData, markInboxNoteIds = [] }) {
-  if (!unifiedCode || !profileData) throw new Error('unifiedCode y profileData son obligatorios.');
-  assertNonEmptyWrite(profileData, `machine_profile/${unifiedCode}`);
+export async function upsertMachineProfileSafe({
+  uid = null,
+  unifiedCode = '',
+  exerciseName = '',
+  profileData,
+  markInboxNoteIds = []
+}) {
+  const resolvedCode = unifiedCode || (exerciseName ? getUnifiedCodeForExercise({ name: exerciseName })?.canonical : '');
+  if (!resolvedCode || !profileData) {
+    throw new Error('Se requiere unifiedCode (o exerciseName válido) y profileData.');
+  }
+  assertNonEmptyWrite(profileData, `machine_profile/${resolvedCode}`);
   const { db } = getDbAndAuth();
   const targetUid = await resolveUid(uid);
   const nowIso = new Date().toISOString();
@@ -1012,12 +1021,28 @@ export async function upsertMachineProfileSafe({ uid = null, unifiedCode, profil
   const b1 = await backupDocBeforeWrite(db, targetUid, 'store', 'coachv2_machine_configs', 'upsert_machine_profile');
   const b2 = await backupDocBeforeWrite(db, targetUid, 'store', 'coachv2_machine_profiles', 'upsert_machine_profile');
 
-  const weights = parseAvailableWeights(profileData.availableWeights);
+  // Soporta lista completa `availableWeights` o primeras 2-5 placas `firstPlates` (intuye saltos no lineales)
+  const rawSeed = parseAvailableWeights(profileData.firstPlates || profileData.availableWeights);
+  let weights = rawSeed;
+  if (rawSeed.length >= 2 && rawSeed.length <= 5 && (profileData.type || 'stack') === 'stack') {
+    const lastStep = rawSeed[rawSeed.length - 1] - rawSeed[rawSeed.length - 2];
+    const safeStep = lastStep > 0 ? lastStep : 10;
+    weights = [...rawSeed];
+    while (weights.length < 18) {
+      weights.push(Math.round((weights[weights.length - 1] + safeStep) * 10) / 10);
+    }
+  }
+
+  const floorVal = String(profileData.floor || 'Planta Baja').trim();
+  const stationVal = String(profileData.station || 'Máquina #1').trim();
+  const slugify = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+  const generatedId = `mcp_prof_${slugify(resolvedCode)}_${slugify(floorVal)}_${slugify(stationVal)}`;
+
   const cleanProfile = sanitizeForFirestore({
-    id: profileData.id || `mcp_prof_${unifiedCode.replace(/[^a-zA-Z0-9]/g, '_').toLowerCase()}`,
-    name: profileData.name || `${profileData.station || 'Estación'} (${profileData.floor || 'Planta Baja'})`,
-    floor: profileData.floor || 'Planta Baja',
-    station: profileData.station || 'Máquina #1',
+    id: profileData.id || generatedId,
+    name: profileData.name || `${stationVal} (${floorVal})`,
+    floor: floorVal,
+    station: stationVal,
     seat: profileData.seat !== undefined ? String(profileData.seat) : '',
     backrest: profileData.backrest !== undefined ? String(profileData.backrest) : '',
     notch: profileData.notch !== undefined ? String(profileData.notch) : '',
@@ -1025,9 +1050,11 @@ export async function upsertMachineProfileSafe({ uid = null, unifiedCode, profil
     notes: profileData.notes || '',
     type: profileData.type || 'stack',
     firstPlate: parseFloat(profileData.firstPlate) || (weights[0] || 10),
-    plateStep: parseFloat(profileData.plateStep) || (weights.length >= 2 ? (weights[1] - weights[0]) : 10),
+    plateStep: parseFloat(profileData.plateStep) || (weights.length >= 2 ? (weights[weights.length - 1] - weights[weights.length - 2]) : 10),
     microWeight: parseFloat(profileData.microWeight) || 0,
     availableWeights: weights,
+    baseWeight: parseFloat(profileData.baseWeight) || 0,
+    availablePlates: Array.isArray(profileData.availablePlates) ? profileData.availablePlates.map(Number).filter(n => !isNaN(n) && n > 0) : [45, 35, 25, 10, 5, 2.5],
     dumbbellStep: parseFloat(profileData.dumbbellStep) || 5,
     maxWeight: parseFloat(profileData.maxWeight) || 0,
     maxWeightPerSide: parseFloat(profileData.maxWeightPerSide) || 0,
@@ -1035,22 +1062,30 @@ export async function upsertMachineProfileSafe({ uid = null, unifiedCode, profil
     supportType: profileData.supportType || '',
     isDefault: profileData.isDefault !== false,
     v44Verified: true,
+    source: 'gemini_mcp',
     updatedAt: nowIso
   });
 
   const existingProfiles = await readStoreDoc(db, targetUid, 'coachv2_machine_profiles', {});
-  const list = Array.isArray(existingProfiles?.[unifiedCode]) ? [...existingProfiles[unifiedCode]] : [];
-  const idx = list.findIndex(p => p?.id === cleanProfile.id || (p?.floor === cleanProfile.floor && p?.station === cleanProfile.station));
+  let list = Array.isArray(existingProfiles?.[resolvedCode]) ? [...existingProfiles[resolvedCode]] : [];
+  if (cleanProfile.isDefault) {
+    list = list.map(p => (p && typeof p === 'object' ? { ...p, isDefault: false } : p));
+  }
+  const idx = list.findIndex(p => p?.id === cleanProfile.id || (p?.floor?.toLowerCase() === floorVal.toLowerCase() && p?.station?.toLowerCase() === stationVal.toLowerCase()));
   if (idx >= 0) list[idx] = { ...list[idx], ...cleanProfile };
   else list.push(cleanProfile);
 
-  await db.collection('users').doc(targetUid).collection('store').doc('coachv2_machine_configs').set(
-    sanitizeForFirestore({ value: { [unifiedCode]: cleanProfile }, updatedAt: nowIso, __cleared: false }),
-    { merge: true }
-  );
+  // Actualizar coachv2_machine_configs solo si es predeterminada o no existe config previa
+  const existingConfigs = await readStoreDoc(db, targetUid, 'coachv2_machine_configs', {});
+  if (cleanProfile.isDefault || !existingConfigs?.[resolvedCode]) {
+    await db.collection('users').doc(targetUid).collection('store').doc('coachv2_machine_configs').set(
+      sanitizeForFirestore({ value: { [resolvedCode]: cleanProfile }, updatedAt: nowIso, __cleared: false }),
+      { merge: true }
+    );
+  }
 
   await db.collection('users').doc(targetUid).collection('store').doc('coachv2_machine_profiles').set(
-    sanitizeForFirestore({ value: { [unifiedCode]: list }, updatedAt: nowIso, __cleared: false }),
+    sanitizeForFirestore({ value: { [resolvedCode]: list }, updatedAt: nowIso, __cleared: false }),
     { merge: true }
   );
 
@@ -1060,7 +1095,7 @@ export async function upsertMachineProfileSafe({ uid = null, unifiedCode, profil
       const idSet = new Set(markInboxNoteIds);
       const updated = inboxArr.map(item =>
         item && idSet.has(item.id)
-          ? { ...item, processedByAI: true, processedAt: nowIso, appliedUnifiedCode: unifiedCode }
+          ? { ...item, processedByAI: true, processedAt: nowIso, appliedUnifiedCode: resolvedCode }
           : item
       );
       await db.collection('users').doc(targetUid).collection('store').doc('coachv2_machine_inbox').set(
@@ -1070,7 +1105,14 @@ export async function upsertMachineProfileSafe({ uid = null, unifiedCode, profil
     }
   }
 
-  return { success: true, uid: targetUid, unifiedCode, profile: cleanProfile, backups: [b1, b2] };
+  return {
+    success: true,
+    uid: targetUid,
+    unifiedCode: resolvedCode,
+    profilesCountForExercise: list.length,
+    profile: cleanProfile,
+    backups: [b1, b2]
+  };
 }
 
 export async function createCloudBackup(uid = null, label = 'manual_mcp') {
