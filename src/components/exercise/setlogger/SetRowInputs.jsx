@@ -27,12 +27,12 @@ export default function SetRowInputs({
 }) {
   return (
     <>
-      {/* LÍNEA DE ENTRADA DE DATOS (HIGH DENSITY COCKPIT ROW) */}
+      {/* LÍNEA 1: ENTRADA DE PESO, REPS Y CHECK 44x44 */}
       <div style={{
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        gap: '4px',
+        gap: '6px',
         width: '100%',
         flexWrap: 'nowrap'
       }}>
@@ -278,37 +278,6 @@ export default function SetRowInputs({
           </div>
         )}
 
-        {/* SELECTOR RPE SEMÁNTICO RIR */}
-        <select
-          id={`set-rpe-${exercise?.id || 'ex'}-${setNum}`}
-          name={`rpe_${exercise?.id || 'ex'}_${setNum}`}
-          aria-label={`RPE serie ${setNum} de ${exercise?.name || 'ejercicio'}`}
-          value={setVal.rpe || '8'}
-          onChange={(e) => handleSetChange(setNum, 'rpe', e.target.value)}
-          className="font-mono-tech"
-          style={{
-            width: '54px',
-            height: '34px',
-            padding: '0 2px',
-            borderRadius: '6px',
-            border: `1px solid ${rpeBorder}`,
-            fontSize: '10.5px',
-            fontWeight: '800',
-            textAlign: 'center',
-            background: rpeBg,
-            color: rpeColor,
-            cursor: 'pointer'
-          }}
-        >
-          <option value="6">RPE 6</option>
-          <option value="7">RPE 7</option>
-          <option value="8">RPE 8</option>
-          <option value="8.5">RPE 8.5</option>
-          <option value="9">RPE 9</option>
-          <option value="9.5">RPE 9.5</option>
-          <option value="10">RPE 10</option>
-        </select>
-
         {/* BOTÓN CHECK SERIE EFECTIVA */}
         <button
           type="button"
@@ -338,6 +307,49 @@ export default function SetRowInputs({
         >
           <Check size={18} strokeWidth={3.5} />
         </button>
+      </div>
+
+      {/* LÍNEA 2: SELECTOR RPE AMPLIO Y LEGIBLE SIN RECORTE HORIZONTAL */}
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: '8px',
+        marginTop: '4px',
+        width: '100%'
+      }}>
+        <span style={{ fontSize: '10px', fontWeight: '700', color: 'var(--text-muted)' }}>
+          Esfuerzo percibido:
+        </span>
+        <select
+          id={`set-rpe-${exercise?.id || 'ex'}-${setNum}`}
+          name={`rpe_${exercise?.id || 'ex'}_${setNum}`}
+          aria-label={`RPE serie ${setNum} de ${exercise?.name || 'ejercicio'}`}
+          value={setVal.rpe || '8'}
+          onChange={(e) => handleSetChange(setNum, 'rpe', e.target.value)}
+          className="font-mono-tech"
+          style={{
+            minWidth: '88px',
+            height: '32px',
+            padding: '0 8px',
+            borderRadius: '8px',
+            border: `1px solid ${rpeBorder}`,
+            fontSize: '11.5px',
+            fontWeight: '800',
+            textAlign: 'center',
+            background: rpeBg,
+            color: rpeColor,
+            cursor: 'pointer'
+          }}
+        >
+          <option value="6">RPE 6</option>
+          <option value="7">RPE 7</option>
+          <option value="8">RPE 8</option>
+          <option value="8.5">RPE 8.5</option>
+          <option value="9">RPE 9</option>
+          <option value="9.5">RPE 9.5</option>
+          <option value="10">RPE 10</option>
+        </select>
       </div>
 
       {/* ALERTAS ANTI-TYPO */}

@@ -1,3 +1,6 @@
+import { getUnifiedCodeForExercise } from '../../utils/exerciseMatcher';
+import { isExerciseUnilateral } from '../useWorkoutCalculations';
+
 export function useSessionArchiver({
   historySession,
   setCurrentSessions,
@@ -209,17 +212,40 @@ export function useSessionArchiver({
         const finalDuration = liveElapsedMinutes > 0 ? liveElapsedMinutes : Math.max(15, Math.round((completedSets * 2.2) + (cardioCompleted * 35)));
 
         const exercisesWithConfigs = { ...todayWorkoutData };
+        const dayExById = new Map((currentDay?.exercises || []).map(e => [e.id, e]));
         Object.keys(exercisesWithConfigs).forEach(exKey => {
-          if (exercisesWithConfigs[exKey] && typeof exercisesWithConfigs[exKey] === 'object') {
-            if (!exercisesWithConfigs[exKey].machineConfig) {
-              const matchedConfig = globalMachineConfigs?.[exKey] || globalMachineConfigs?.[exercisesWithConfigs[exKey]?.name];
-              if (matchedConfig) {
-                exercisesWithConfigs[exKey] = {
-                  ...exercisesWithConfigs[exKey],
-                  machineConfig: matchedConfig
-                };
-              }
-            }
+          const exVal = exercisesWithConfigs[exKey];
+          if (exVal && typeof exVal === 'object' && exKey !== 'isWarmupDone') {
+            const dayDef = dayExById.get(exKey);
+            const resolvedCode =
+              dayDef?.unifiedCode ||
+              exVal.unifiedCode ||
+              getUnifiedCodeForExercise({ ...(dayDef || {}), ...exVal })?.canonical ||
+              '';
+            const resolvedUni = typeof exVal.isUnilateral === 'boolean'
+              ? exVal.isUnilateral
+              : isExerciseUnilateral(dayDef || exVal, exVal);
+            const matchedConfig =
+              exVal.machineConfig ||
+              (resolvedCode ? globalMachineConfigs?.[resolvedCode] : null) ||
+              globalMachineConfigs?.[exKey] ||
+              globalMachineConfigs?.[exVal?.name] ||
+              null;
+            const eqCodes = Array.isArray(dayDef?.equivalents)
+              ? dayDef.equivalents
+                  .map(eq => eq?.unifiedCode || getUnifiedCodeForExercise(eq)?.canonical)
+                  .filter(Boolean)
+              : (exVal.equivalentsCodes || []);
+
+            exercisesWithConfigs[exKey] = {
+              ...exVal,
+              ...(dayDef?.name && !exVal.name ? { name: dayDef.name } : {}),
+              ...(resolvedCode ? { unifiedCode: resolvedCode } : {}),
+              isUnilateral: resolvedUni,
+              ...(dayDef?.loadFamily || exVal.loadFamily ? { loadFamily: dayDef?.loadFamily || exVal.loadFamily } : {}),
+              ...(eqCodes.length > 0 ? { equivalentsCodes: eqCodes } : {}),
+              ...(matchedConfig ? { machineConfig: matchedConfig } : {})
+            };
           }
         });
 

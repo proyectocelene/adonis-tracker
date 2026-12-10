@@ -453,9 +453,9 @@ export default function MachineConfigModal({
                 style={{
                   padding: '7px 10px',
                   borderRadius: '8px',
-                  background: '#fef2f2',
-                  border: '1px solid #fecaca',
-                  color: '#dc2626',
+                  background: 'var(--accent-red-subtle)',
+                  border: '1px solid var(--accent-red)',
+                  color: 'var(--accent-red)',
                   cursor: 'pointer'
                 }}
                 title="Eliminar este perfil de máquina"
@@ -467,15 +467,15 @@ export default function MachineConfigModal({
         </div>
 
         {/* 2. CALIBRACIÓN BIOMECÁNICA (ASIENTO, RESPALDO, MUESCA, RODILLO) */}
-        <div style={{ background: '#f0fdf4', border: '1.5px solid #bbf7d0', borderRadius: '14px', padding: '12px' }}>
-          <label style={{ display: 'block', fontSize: '11px', fontWeight: '900', color: '#166534', textTransform: 'uppercase', marginBottom: '8px' }}>
+        <div style={{ background: 'var(--accent-emerald-subtle)', border: '1.5px solid var(--accent-emerald)', borderRadius: '14px', padding: '12px' }}>
+          <label style={{ display: 'block', fontSize: '11px', fontWeight: '900', color: 'var(--accent-emerald)', textTransform: 'uppercase', marginBottom: '8px' }}>
             📐 Calibración de Posición Biomecánica:
           </label>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
             {/* ASIENTO */}
             <div>
-              <span style={{ fontSize: '10.5px', fontWeight: '800', color: '#14532d', display: 'block', marginBottom: '3px' }}>
+              <span style={{ fontSize: '10.5px', fontWeight: '800', color: 'var(--text-main)', display: 'block', marginBottom: '3px' }}>
                 🪑 Asiento / Sillín:
               </span>
               <div style={{ display: 'flex', gap: '3px', flexWrap: 'wrap', marginBottom: '4px' }}>
@@ -1153,9 +1153,9 @@ export default function MachineConfigModal({
               }}
               style={{
                 width: '100%',
-                background: '#f5f3ff',
-                color: '#7c3aed',
-                border: '1.5px solid #c4b5fd',
+                background: 'var(--bg-card)',
+                color: '#a78bfa',
+                border: '1.5px solid rgba(167, 139, 250, 0.45)',
                 borderRadius: '12px',
                 padding: '10px 12px',
                 fontSize: '12px',

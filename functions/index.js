@@ -1,4 +1,5 @@
 import { onRequest } from 'firebase-functions/v2/https';
+import { onDocumentWritten } from 'firebase-functions/v2/firestore';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
@@ -32,6 +33,10 @@ import {
   getHealthRecoverySummary,
   pushWorkoutToGoogleHealth
 } from './lib/googleHealthService.js';
+import {
+  mergeSessionIntoExerciseStats,
+  shouldAutoSyncSessionToGoogleHealth
+} from './lib/exerciseStatsHelper.js';
 import { getApps, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 
@@ -227,6 +232,60 @@ export const adonisMcp = onRequest(
       console.error('[MCP_ERR]', err?.message || err);
       if (!res.headersSent) {
         res.status(500).json({ error: err?.message || 'Error interno en MCP server.' });
+      }
+    }
+  }
+);
+
+/**
+ * Trigger Firestore v2 (Fase 6A):
+ * Cada vez que se archiva o actualiza una sesión en `users/{userId}/history/{sessionId}`:
+ * 1. Actualiza el documento de pre-agregación `coachv2_exercise_stats` (PRs, 1RM, últimas cargas).
+ * 2. Sincroniza automáticamente el entrenamiento con Google Health API v4 (idempotente).
+ */
+export const onHistorySessionArchived = onDocumentWritten(
+  {
+    document: 'users/{userId}/history/{sessionId}',
+    region: 'us-central1'
+  },
+  async (event) => {
+    const afterSnap = event.data?.after;
+    if (!afterSnap || !afterSnap.exists) return;
+
+    const { userId, sessionId } = event.params;
+    const session = { id: sessionId, ...afterSnap.data() };
+
+    if (session.deletedAt || session.isRestDay || session.isMissedDay || session.isCompleted === false) {
+      return;
+    }
+
+    if (getApps().length === 0) initializeApp();
+    const db = getFirestore();
+
+    // 1. Pre-aggregation en `coachv2_exercise_stats`
+    try {
+      const statsRef = db.collection('users').doc(userId).collection('store').doc('coachv2_exercise_stats');
+      const statsSnap = await statsRef.get();
+      const prevStats = statsSnap.exists ? (statsSnap.data()?.value || {}) : {};
+      const nextStats = mergeSessionIntoExerciseStats(prevStats, session);
+      await statsRef.set(
+        sanitizeForFirestore({
+          value: nextStats,
+          updatedAt: new Date().toISOString(),
+          __cleared: false
+        }),
+        { merge: true }
+      );
+    } catch (err) {
+      console.warn('[onHistorySessionArchived] Error actualizando coachv2_exercise_stats:', err?.message || err);
+    }
+
+    // 2. Auto-sync idempotente a Google Health
+    if (shouldAutoSyncSessionToGoogleHealth(session)) {
+      try {
+        await pushWorkoutToGoogleHealth({ uid: userId, sessionId });
+      } catch (err) {
+        console.warn('[onHistorySessionArchived] Aviso auto-sync Google Health:', err?.message || err);
       }
     }
   }

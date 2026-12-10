@@ -63,7 +63,10 @@ export function buildExerciseDataPoint(session) {
 
   const isCardioOnly = Boolean(session.isCardioOnly);
   const exerciseType = isCardioOnly ? 'TREADMILL' : 'STRENGTH_TRAINING';
-  const caloriesKcal = Math.max(50, Math.round(parseFloat(session.calories || session.smartwatchKcal || (durationMinutes * 5.5)) || 250));
+  const rawCalories = session.calories && typeof session.calories === 'object'
+    ? (session.calories.totalKcal || session.calories.strengthKcal || 0)
+    : session.calories;
+  const caloriesKcal = Math.max(50, Math.round(parseFloat(rawCalories || session.smartwatchKcal || (durationMinutes * 5.5)) || 250));
 
   return {
     dataSource: 'adonis-tracker-pwa',
