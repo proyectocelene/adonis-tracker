@@ -1,4 +1,4 @@
-import { roundToAttainableWeight, getNextAttainableWeight, resolveEffectiveMachineConfig } from '../hooks/useWorkoutCalculations';
+import { roundToAttainableWeight, getNextAttainableWeight, resolveEffectiveMachineConfig } from '../hooks/useWorkoutCalculations.js';
 
 export const EMPTY_OBJECT = Object.freeze({});
 export const EMPTY_ARRAY = Object.freeze([]);
