@@ -251,6 +251,29 @@ export const MCP_TOOLS = [
     }
   },
   {
+    name: 'adonis_get_health_recovery',
+    description: 'Consulta métricas de recuperación de Google Health (sueño, FC en reposo, HRV, pasos, calorías activas) y estado de conexión OAuth.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        uid: { type: 'string' },
+        days: { type: 'number', description: 'Cantidad de días recientes a consultar (default 7, max 30)' }
+      }
+    }
+  },
+  {
+    name: 'adonis_sync_workout_to_google_health',
+    description: 'Exporta una sesión de Adonis Tracker hacia Google Health API v4 (tipo exercise) de forma idempotente sin duplicados.',
+    inputSchema: {
+      type: 'object',
+      required: ['sessionId'],
+      properties: {
+        uid: { type: 'string' },
+        sessionId: { type: 'string', description: 'ID de la sesión en users/{uid}/history/{sessionId}' }
+      }
+    }
+  },
+  {
     name: 'adonis_create_backup',
     description: 'Crea un respaldo completo del store en Firestore (users/{uid}/backups/).',
     inputSchema: {

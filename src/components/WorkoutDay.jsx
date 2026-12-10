@@ -78,7 +78,24 @@ export default function WorkoutDay() {
 
   return (
     <div className="container" style={{ paddingBottom: '90px' }}>
-      {/* BARRA SUPERIOR DE SELECTOR DE MODO */}
+      {/* BARRA SUPERIOR DE SELECTOR DE MODO + ESTADO DE SINCRONIZACIÓN */}
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '6px' }}>
+        <span
+          className="font-mono-tech"
+          style={{
+            fontSize: '10px',
+            fontWeight: '800',
+            padding: '2px 8px',
+            borderRadius: '999px',
+            background: state.historySyncMeta?.hasPendingWrites ? 'var(--accent-amber-subtle)' : 'var(--accent-emerald-subtle)',
+            color: state.historySyncMeta?.hasPendingWrites ? 'var(--accent-amber)' : 'var(--accent-emerald)',
+            border: `1px solid ${state.historySyncMeta?.hasPendingWrites ? 'var(--accent-amber)' : 'var(--accent-emerald)'}`
+          }}
+        >
+          {state.historySyncMeta?.hasPendingWrites ? '⟳ Pendiente de nube' : '☁️ Guardado ✓'}
+        </span>
+      </div>
+
       <div style={{ display: 'flex', background: 'var(--bg-surface-secondary)', border: '1px solid var(--border-subtle)', padding: '4px', borderRadius: '18px', marginBottom: '14px' }}>
         <button
           type="button"

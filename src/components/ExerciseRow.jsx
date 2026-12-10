@@ -6,7 +6,7 @@ import SetLogger from './exercise/SetLogger';
 import ExerciseNotes from './exercise/ExerciseNotes';
 import ExerciseBiomechanics from './exercise/ExerciseBiomechanics';
 import ExerciseSwap from './exercise/ExerciseSwap';
-import { calculateSmartWarmup, getLoadRecommendation, isExerciseUnilateral, loadMachineProfilesForExercise, getActiveMachineConfig } from '../hooks/useWorkoutCalculations';
+import { calculateSmartWarmup, getLoadRecommendation, getOverloadTarget, isExerciseUnilateral, loadMachineProfilesForExercise, getActiveMachineConfig } from '../hooks/useWorkoutCalculations';
 import { useGlobalTimer, parseRestSecondsFromPrescribed } from '../contexts/GlobalTimerContext';
 import { useSyncedStore } from '../hooks/useSyncedStore';
 import { UNIFIED_EXERCISE_LIBRARY } from '../data/unifiedExerciseLibrary';
@@ -204,11 +204,27 @@ export default function ExerciseRow({
 
     const newCompleted = !currentSet.completed;
 
-    let finalReps = currentSet.reps || previousData[setIndex]?.reps || targetReps.split('-')[0] || '10';
+    // 1-toque inteligente (Fase 5): si el usuario marca Check con campos vacíos, usar meta del coach antes de fallback
+    let targetFallback = null;
+    if (newCompleted && setIndex > 0 && (!currentSet.weight || !currentSet.reps)) {
+      targetFallback = getOverloadTarget(
+        setIndex,
+        previousData,
+        targetReps,
+        activeMachineConfig,
+        previousData[setIndex]?.weight,
+        previousData[setIndex]?.reps,
+        exerciseData,
+        isDeloadMode,
+        { exercise }
+      );
+    }
+
+    let finalReps = currentSet.reps || (targetFallback?.suggestedReps ? String(targetFallback.suggestedReps) : '') || previousData[setIndex]?.reps || targetReps.split('-')[0] || '10';
     if (isUnilateral && (currentSet.repsL || currentSet.repsR)) {
       finalReps = Math.max(parseFloat(currentSet.repsL) || 0, parseFloat(currentSet.repsR) || 0) || finalReps;
     }
-    const finalWeight = currentSet.weight || previousData[setIndex]?.weight || '';
+    const finalWeight = currentSet.weight || (targetFallback?.suggestedWeight > 0 ? String(targetFallback.suggestedWeight) : '') || previousData[setIndex]?.weight || '';
     const effectiveUnit = currentSet.unit || exercise.defaultUnit || 'lbs';
     const usesWeight = effectiveUnit === 'lbs' || effectiveUnit === 'kg';
     const numericWeight = parseFloat(finalWeight);

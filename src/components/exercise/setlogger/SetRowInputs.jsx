@@ -50,20 +50,21 @@ export default function SetRowInputs({
             className="tactile-btn"
             title="Bajar carga (-5# o incremento)"
             style={{
-              width: '18px',
-              height: '34px',
-              borderRadius: '5px 0 0 5px',
+              width: '28px',
+              height: '40px',
+              borderRadius: '7px 0 0 7px',
               border: '1px solid var(--border-strong)',
               borderRight: 'none',
               background: 'var(--bg-surface-elevated)',
               color: 'var(--text-muted)',
-              fontSize: '12px',
+              fontSize: '14px',
               fontWeight: '900',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              padding: 0
+              padding: 0,
+              touchAction: 'manipulation'
             }}
           >
             -
@@ -110,20 +111,21 @@ export default function SetRowInputs({
             className="tactile-btn"
             title="Subir carga (+5# o incremento)"
             style={{
-              width: '18px',
-              height: '34px',
-              borderRadius: '0 5px 5px 0',
+              width: '28px',
+              height: '40px',
+              borderRadius: '0 7px 7px 0',
               border: '1px solid var(--border-strong)',
               borderLeft: 'none',
               background: 'var(--bg-surface-elevated)',
               color: 'var(--accent-emerald)',
-              fontSize: '12px',
+              fontSize: '14px',
               fontWeight: '900',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              padding: 0
+              padding: 0,
+              touchAction: 'manipulation'
             }}
           >
             +
@@ -318,9 +320,9 @@ export default function SetRowInputs({
           aria-label={`Serie ${setNum}: ${isDone ? 'Completada (Toca para desmarcar)' : 'Pendiente (Toca para marcar)'}`}
           title={isDone ? 'Serie completada (Toca para desmarcar)' : 'Marcar serie como completada'}
           style={{
-            width: '36px',
-            height: '34px',
-            borderRadius: '8px',
+            width: '44px',
+            height: '44px',
+            borderRadius: '10px',
             border: 'none',
             background: isDone ? 'var(--accent-emerald)' : 'var(--bg-surface-elevated)',
             color: isDone ? '#000000' : 'var(--text-muted)',
@@ -330,7 +332,8 @@ export default function SetRowInputs({
             justifyContent: 'center',
             cursor: 'pointer',
             flexShrink: 0,
-            transition: 'all 0.15s ease'
+            transition: 'all 0.15s ease',
+            touchAction: 'manipulation'
           }}
         >
           <Check size={18} strokeWidth={3.5} />

@@ -22,12 +22,22 @@ import {
   getDayCoachBrief,
   getExerciseCoachPlan,
   getBodyGoalsAndNutrition,
-  createCloudBackup
+  createCloudBackup,
+  resolveUid,
+  sanitizeForFirestore
 } from './lib/adonisCoachService.js';
+import {
+  buildOAuthConsentUrl,
+  exchangeOAuthCode,
+  getHealthRecoverySummary,
+  pushWorkoutToGoogleHealth
+} from './lib/googleHealthService.js';
+import { getApps, initializeApp } from 'firebase-admin/app';
+import { getFirestore } from 'firebase-admin/firestore';
 
 function buildMcpServer() {
   const server = new Server(
-    { name: 'adonis-tracker-coach-mcp', version: '2.2.0' },
+    { name: 'adonis-tracker-coach-mcp', version: '2.3.0' },
     { capabilities: { tools: {} } }
   );
 
@@ -92,6 +102,12 @@ function buildMcpServer() {
         case 'adonis_get_body_goals':
           result = await getBodyGoalsAndNutrition(args.uid);
           break;
+        case 'adonis_get_health_recovery':
+          result = await getHealthRecoverySummary(args);
+          break;
+        case 'adonis_sync_workout_to_google_health':
+          result = await pushWorkoutToGoogleHealth(args);
+          break;
         case 'adonis_create_backup':
           result = await createCloudBackup(args.uid, args.label || 'manual_mcp');
           break;
@@ -122,13 +138,55 @@ export const adonisMcp = onRequest(
     console.log(`[MCP_REQ] method=${req.method} path=${req.path} rpc=${rpcMethod} accept=${req.headers?.accept || ''}`);
 
     if (req.method === 'GET' && req.path === '/health') {
-      res.status(200).json({ status: 'ok', service: 'adonis-tracker-coach-mcp', version: '2.2.0', tools: MCP_TOOLS.length });
+      res.status(200).json({ status: 'ok', service: 'adonis-tracker-coach-mcp', version: '2.3.0', tools: MCP_TOOLS.length });
+      return;
+    }
+
+    if (req.method === 'GET' && req.path === '/google-health/callback') {
+      try {
+        const { code, state } = req.query;
+        if (!code || !state) {
+          res.status(400).send('Faltan parámetros OAuth (code/state).');
+          return;
+        }
+        const redirectUri = `${req.protocol}://${req.get('host')}${req.baseUrl || ''}/google-health/callback`;
+        const tokens = await exchangeOAuthCode({ code: String(code), redirectUri });
+        if (getApps().length === 0) initializeApp();
+        const db = getFirestore();
+        const targetUid = await resolveUid(String(state));
+        const grantedScopes = tokens.scope ? String(tokens.scope).split(/\s+/).filter(Boolean) : [];
+        await db.collection('users').doc(targetUid).collection('private').doc('google_health_auth').set(
+          sanitizeForFirestore({
+            accessToken: tokens.access_token,
+            ...(tokens.refresh_token ? { refreshToken: tokens.refresh_token } : {}),
+            expiresAtMs: Date.now() + ((tokens.expires_in || 3600) * 1000),
+            grantedScopes,
+            updatedAt: new Date().toISOString()
+          }),
+          { merge: true }
+        );
+        res.status(200).send('<h2>✅ Google Health conectado con Adonis Tracker</h2><p>Ya puedes cerrar esta ventana y volver a la PWA.</p>');
+      } catch (err) {
+        res.status(500).send(`Error vinculando Google Health: ${err?.message || err}`);
+      }
       return;
     }
 
     const expectedToken = process.env.ADONIS_MCP_TOKEN;
     if (!verifyBearerToken(req, expectedToken)) {
       res.status(401).json({ error: 'Unauthorized: Bearer token inválido o ausente.' });
+      return;
+    }
+
+    if (req.method === 'GET' && req.path === '/google-health/auth') {
+      try {
+        const uid = await resolveUid(req.query?.uid ? String(req.query.uid) : null);
+        const redirectUri = `${req.protocol}://${req.get('host')}${req.baseUrl || ''}/google-health/callback`;
+        const url = buildOAuthConsentUrl({ state: uid, redirectUri });
+        res.redirect(302, url);
+      } catch (err) {
+        res.status(400).json({ error: err?.message || 'OAuth no configurado.' });
+      }
       return;
     }
 
