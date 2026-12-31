@@ -19,7 +19,7 @@ export default function ExerciseStrengthProgressModal({
   const exId = exercise?.id;
   const exName = exercise?.name || '';
 
-  // Extraer todas las sesiones donde se realizÃ³ este ejercicio usando el motor universal unificado con fallback inteligente
+  // Extraer todas las sesiones donde se realizó este ejercicio usando el motor universal unificado con fallback inteligente
   const { sessionHistory, isFamilyFallback } = useMemo(() => {
     if (!isOpen || !exercise || !exId) return { sessionHistory: [], isFamilyFallback: false };
     const records = getHistoricalRecordsForExercise(exercise, workoutHistory, { matchFamily: true, autoFallback: true });
@@ -56,7 +56,7 @@ export default function ExerciseStrengthProgressModal({
     };
   }, [workoutHistory, exId, exercise, isOpen]);
 
-  // SesiÃ³n actual en progreso si tiene series marcadas hoy
+  // Sesión actual en progreso si tiene series marcadas hoy
   const todaySets = useMemo(() => {
     let exLog = todayWorkoutData[exId];
     if (!exLog) {
@@ -96,7 +96,7 @@ export default function ExerciseStrengthProgressModal({
     return { maxWeight: maxW, maxReps: maxR, est1RM: max1RM, count: sets.length };
   }, [todayWorkoutData, exId, exercise]);
 
-  // MÃ©tricas estadÃ­sticas y tendencias
+  // Métricas estadísticas y tendencias
   const stats = useMemo(() => {
     if (sessionHistory.length === 0 && !todaySets) {
       return null;
@@ -105,7 +105,7 @@ export default function ExerciseStrengthProgressModal({
     const first = sessionHistory.length > 0 ? sessionHistory[0] : todaySets;
     const latest = todaySets || sessionHistory[sessionHistory.length - 1];
 
-    // Carga pico histÃ³rica real (RÃ©cord absoluto de la serie histÃ³rica y de hoy)
+    // Carga pico histórica real (Récord absoluto de la serie histórica y de hoy)
     let peakWeight = 0;
     let peak1RM = 0;
     sessionHistory.forEach(s => {
@@ -136,32 +136,32 @@ export default function ExerciseStrengthProgressModal({
       weeklyRateLbs = Math.round((peakWeight || currentWeight) * 0.015 * 10) / 10; // Tasa esperada ~1.5% semanal
     }
 
-    // DiagnÃ³stico del estado de sobrecarga
-    let status = { label: 'LÃ­nea Base Inicial', color: 'var(--accent-blue)', bg: 'var(--accent-blue-light)', tip: 'ContinÃºa registrando series para mapear tu curva de fuerza.' };
+    // Diagnóstico del estado de sobrecarga
+    let status = { label: 'Línea Base Inicial', color: 'var(--accent-blue)', bg: 'var(--accent-blue-light)', tip: 'Continúa registrando series para mapear tu curva de fuerza.' };
     if (delta1RM > 5 || peakWeight > initialWeight) {
       status = { 
-        label: 'ðŸš€ Sobrecarga Acelerada', 
+        label: '🚀 Sobrecarga Acelerada', 
         color: 'var(--accent-emerald)', 
         bg: 'var(--accent-emerald-subtle)', 
-        tip: 'Tu sistema neuromuscular estÃ¡ respondiendo Ã³ptimamente a la tensiÃ³n mecÃ¡nica.' 
+        tip: 'Tu sistema neuromuscular está respondiendo óptimamente a la tensión mecánica.' 
       };
     } else if (delta1RM >= 0) {
       status = { 
-        label: 'ðŸ“ˆ ProgresiÃ³n SÃ³lida', 
+        label: '📈 Progresión Sólida', 
         color: 'var(--accent-blue)', 
         bg: 'var(--accent-blue-light)', 
-        tip: 'Mantienes la carga incrementando control excÃ©ntrico o repeticiones.' 
+        tip: 'Mantienes la carga incrementando control excéntrico o repeticiones.' 
       };
     } else {
       status = { 
-        label: 'âš–ï¸ ConsolidaciÃ³n / Back-off', 
+        label: '⚖️ Consolidación / Back-off', 
         color: 'var(--accent-amber)', 
         bg: 'var(--accent-amber-subtle)', 
-        tip: 'SesiÃ³n de descarga o back-off controlada. Tu rÃ©cord histÃ³rico se mantiene protegido.' 
+        tip: 'Sesión de descarga o back-off controlada. Tu récord histórico se mantiene protegido.' 
       };
     }
 
-    // Proyecciones cientÃ­ficas: Siguiente sesiÃ³n, 2 sesiones, 1 mes, 3 meses y 6 meses
+    // Proyecciones científicas: Siguiente sesión, 2 sesiones, 1 mes, 3 meses y 6 meses
     const baselineWeight = Math.max(peakWeight, currentWeight) || 100;
     const baseline1RM = Math.max(peak1RM, current1RM) || 100;
     const safeWeeklyGain = Math.max(1.5, Math.min(5.0, weeklyRateLbs > 0 ? weeklyRateLbs : baselineWeight * 0.015));
@@ -268,7 +268,7 @@ export default function ExerciseStrengthProgressModal({
                 )}
               </div>
               <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700' }}>
-                {exercise.muscleGroup || 'General'} â€¢ AnalÃ­tica & ProyecciÃ³n de Fuerza
+                {exercise.muscleGroup || 'General'} • Analítica & Proyección de Fuerza
               </span>
               {getUnifiedCodeForExercise(exercise)?.machineKey && (
                 <div style={{
@@ -314,7 +314,7 @@ export default function ExerciseStrengthProgressModal({
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                 <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '800', textTransform: 'uppercase' }}>
-                  Fuerza MÃ¡xima Actual
+                  Fuerza Máxima Actual
                 </span>
                 <span style={{
                   fontSize: '11px',
@@ -331,14 +331,14 @@ export default function ExerciseStrengthProgressModal({
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                 <div>
                   <span style={{ fontSize: '10.5px', color: 'var(--text-muted)', display: 'block' }}>
-                    {stats.peakWeight > stats.currentWeight ? 'Carga Pico (RÃ©cord)' : 'Carga Pico Lograda'}
+                    {stats.peakWeight > stats.currentWeight ? 'Carga Pico (Récord)' : 'Carga Pico Lograda'}
                   </span>
                   <strong className="font-mono-tech" style={{ fontSize: '22px', color: 'var(--text-main)', fontWeight: '900' }}>
                     {stats.peakWeight > stats.currentWeight ? stats.peakWeight : stats.currentWeight} <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>lbs</span>
                   </strong>
                   {stats.peakWeight > stats.currentWeight ? (
                     <span className="font-mono-tech" style={{ fontSize: '10.5px', color: 'var(--text-secondary)', display: 'block', fontWeight: '700' }}>
-                      Ãšltima sesiÃ³n: {stats.currentWeight} lbs
+                      Última sesión: {stats.currentWeight} lbs
                     </span>
                   ) : (
                     stats.deltaWeight !== 0 && (
@@ -351,23 +351,23 @@ export default function ExerciseStrengthProgressModal({
 
                 <div>
                   <span style={{ fontSize: '10.5px', color: 'var(--text-muted)', display: 'block' }}>
-                    {stats.peak1RM > stats.current1RM ? '1RM MÃ¡x (RÃ©cord)' : '1RM Estimado (Epley)'}
+                    {stats.peak1RM > stats.current1RM ? '1RM Máx (Récord)' : '1RM Estimado (Epley)'}
                   </span>
                   <strong className="font-mono-tech" style={{ fontSize: '22px', color: 'var(--accent-cyan)', fontWeight: '900' }}>
                     {stats.peak1RM > stats.current1RM ? stats.peak1RM : stats.current1RM} <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>lbs</span>
                   </strong>
                   <span className="font-mono-tech" style={{ fontSize: '10.5px', color: 'var(--text-secondary)', display: 'block' }}>
-                    {stats.peak1RM > stats.current1RM ? `Ãšltima: ${stats.current1RM} lbs | ` : ''}Tasa: ~+{stats.weeklyRateLbs} lbs/sem
+                    {stats.peak1RM > stats.current1RM ? `Última: ${stats.current1RM} lbs | ` : ''}Tasa: ~+{stats.weeklyRateLbs} lbs/sem
                   </span>
                 </div>
               </div>
 
               <p style={{ margin: '10px 0 0 0', fontSize: '11px', color: 'var(--text-secondary)', lineHeight: '1.4', borderTop: '1px solid var(--border-subtle)', paddingTop: '8px' }}>
-                ðŸ’¡ <strong>DiagnÃ³stico:</strong> {stats.status.tip}
+                💡 <strong>Diagnóstico:</strong> {stats.status.tip}
               </p>
             </div>
 
-            {/* SECCIÃ“N DE PREVISIONES Y PROYECCIONES CIENTÃFICAS */}
+            {/* SECCIÓN DE PREVISIONES Y PROYECCIONES CIENTÍFICAS */}
             <div style={{
               background: 'var(--bg-surface-secondary)',
               border: '1px solid var(--border-subtle)',
@@ -378,18 +378,18 @@ export default function ExerciseStrengthProgressModal({
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
                 <Brain size={18} color="#a78bfa" />
                 <strong style={{ fontSize: '12.5px', color: '#c4b5fd' }}>
-                  Previsiones CientÃ­ficas de Fuerza Adonis
+                  Previsiones Científicas de Fuerza Adonis
                 </strong>
               </div>
               <p style={{ margin: '0 0 12px 0', fontSize: '11px', color: 'var(--text-muted)', lineHeight: '1.35' }}>
-                Basadas en tu tasa actual de adaptaciÃ³n miofibrilar y sobrecarga progresiva sin fallar la tÃ©cnica:
+                Basadas en tu tasa actual de adaptación miofibrilar y sobrecarga progresiva sin fallar la técnica:
               </p>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '8px' }}>
-                {/* 1. Siguiente SesiÃ³n */}
+                {/* 1. Siguiente Sesión */}
                 <div style={{ background: 'var(--bg-card)', padding: '9px 10px', borderRadius: '12px', border: '1px solid var(--border-subtle)' }}>
                   <span style={{ fontSize: '9.5px', color: 'var(--accent-emerald)', fontWeight: '900', display: 'block', textTransform: 'uppercase' }}>
-                    âš¡ PrÃ³xima SesiÃ³n
+                    ⚡ Próxima Sesión
                   </span>
                   <div className="font-mono-tech" style={{ fontSize: '16px', fontWeight: '900', color: 'var(--text-main)', margin: '2px 0' }}>
                     ~{stats.projNextSessionWeight} lbs
@@ -402,7 +402,7 @@ export default function ExerciseStrengthProgressModal({
                 {/* 2. Siguientes 2 Sesiones */}
                 <div style={{ background: 'var(--bg-card)', padding: '9px 10px', borderRadius: '12px', border: '1px solid var(--border-subtle)' }}>
                   <span style={{ fontSize: '9.5px', color: 'var(--accent-cyan)', fontWeight: '900', display: 'block', textTransform: 'uppercase' }}>
-                    ðŸŽ¯ Siguientes 2 Ses
+                    🎯 Siguientes 2 Ses
                   </span>
                   <div className="font-mono-tech" style={{ fontSize: '16px', fontWeight: '900', color: 'var(--text-main)', margin: '2px 0' }}>
                     ~{stats.proj2SessionsWeight} lbs
@@ -415,7 +415,7 @@ export default function ExerciseStrengthProgressModal({
                 {/* 3. 1 Mes */}
                 <div style={{ background: 'var(--bg-card)', padding: '9px 10px', borderRadius: '12px', border: '1px solid var(--border-subtle)' }}>
                   <span style={{ fontSize: '9.5px', color: '#a78bfa', fontWeight: '900', display: 'block', textTransform: 'uppercase' }}>
-                    ðŸš€ Meta a 1 Mes
+                    🚀 Meta a 1 Mes
                   </span>
                   <div className="font-mono-tech" style={{ fontSize: '16px', fontWeight: '900', color: 'var(--text-main)', margin: '2px 0' }}>
                     ~{stats.proj1MonthWeight} lbs
@@ -428,7 +428,7 @@ export default function ExerciseStrengthProgressModal({
                 {/* 4. 3 Meses */}
                 <div style={{ background: 'var(--bg-card)', padding: '9px 10px', borderRadius: '12px', border: '1px solid var(--border-subtle)' }}>
                   <span style={{ fontSize: '9.5px', color: 'var(--accent-amber)', fontWeight: '900', display: 'block', textTransform: 'uppercase' }}>
-                    ðŸ”ï¸ Meta a 3 Meses
+                    🏔️ Meta a 3 Meses
                   </span>
                   <div className="font-mono-tech" style={{ fontSize: '16px', fontWeight: '900', color: 'var(--text-main)', margin: '2px 0' }}>
                     ~{stats.proj3MonthsWeight} lbs
@@ -443,7 +443,7 @@ export default function ExerciseStrengthProgressModal({
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div>
                       <span style={{ fontSize: '9.5px', color: '#fb923c', fontWeight: '900', display: 'block', textTransform: 'uppercase' }}>
-                        ðŸ† Techo Mesociclo a 6 Meses (24 sem)
+                        🏆 Techo Mesociclo a 6 Meses (24 sem)
                       </span>
                       <div className="font-mono-tech" style={{ fontSize: '17px', fontWeight: '900', color: 'var(--text-main)', margin: '2px 0' }}>
                         ~{stats.proj6MonthsWeight} lbs
@@ -459,7 +459,7 @@ export default function ExerciseStrengthProgressModal({
 
             {/* GRÃFICA INTERACTIVA DE SOBRECARGA, HIPERTROFIA Y PROYECCIONES (Lazy-loaded) */}
             <div style={{ marginBottom: '16px' }}>
-              <Suspense fallback={<div style={{ height: '240px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', color: 'var(--text-muted)' }}>Cargando grÃ¡fica...</div>}>
+              <Suspense fallback={<div style={{ height: '240px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', color: 'var(--text-muted)' }}>Cargando gráfica...</div>}>
                 <ExerciseProgressionChart
                   exercise={exercise}
                   workoutHistory={workoutHistory}
@@ -471,10 +471,10 @@ export default function ExerciseStrengthProgressModal({
               </Suspense>
             </div>
 
-            {/* HISTORIAL SESIÃ“N POR SESIÃ“N */}
+            {/* HISTORIAL SESIÓN POR SESIÓN */}
             <div>
               <h4 style={{ margin: '0 0 8px 0', fontSize: '12.5px', fontWeight: '900', color: 'var(--text-main)' }}>
-                ðŸ“… Historial de Sesiones Registradas ({sessionHistory.length})
+                📅 Historial de Sesiones Registradas ({sessionHistory.length})
               </h4>
 
               {sessionHistory.length > 0 ? (
@@ -498,7 +498,7 @@ export default function ExerciseStrengthProgressModal({
                           {item.dateFormatted || item.date}
                         </strong>
                         <span style={{ color: 'var(--text-muted)' }}>
-                          {item.sets.length} series â€¢ Vol: <span className="font-mono-tech">{item.volume.toLocaleString()}</span> lbs
+                          {item.sets.length} series • Vol: <span className="font-mono-tech">{item.volume.toLocaleString()}</span> lbs
                           {item.matchedName && item.matchedName.toLowerCase() !== exName.toLowerCase() && (
                             <span style={{ display: 'block', color: '#c4b5fd', fontSize: '9.5px', fontWeight: '700' }}>
                               âš¡ Vinculado con: {item.matchedName}
@@ -520,7 +520,7 @@ export default function ExerciseStrengthProgressModal({
                 </div>
               ) : (
                 <p style={{ fontSize: '11px', color: 'var(--text-muted)', fontStyle: 'italic' }}>
-                  AÃºn no hay sesiones archivadas con este ejercicio. Â¡Guarda tu primera sesiÃ³n hoy!
+                  Aún no hay sesiones archivadas con este ejercicio. ¡Guarda tu primera sesión hoy!
                 </p>
               )}
             </div>
@@ -551,7 +551,7 @@ export default function ExerciseStrengthProgressModal({
               cursor: 'pointer'
             }}
           >
-            Cerrar AnalÃ­tica
+            Cerrar Analítica
           </button>
         </div>
       </div>

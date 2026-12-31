@@ -19,7 +19,7 @@ function lazyWithRetry(factory) {
     try {
       return await factory();
     } catch (error) {
-      console.warn('Error al cargar mÃ³dulo dinÃ¡mico (posible nueva versiÃ³n desplegada):', error);
+      console.warn('Error al cargar módulo dinámico (posible nueva versión desplegada):', error);
       const isChunkError = error && (
         (error.message && (
           error.message.includes('Failed to fetch dynamically imported module') ||
@@ -73,7 +73,7 @@ function AppContent() {
   const { showAlert } = useModal();
   const [swUpdateAvailable, setSwUpdateAvailable] = useState(false);
 
-  // Vincular usuario autenticado con telemetrÃ­a remota en Firestore e iniciar listeners nativos Capacitor
+  // Vincular usuario autenticado con telemetría remota en Firestore e iniciar listeners nativos Capacitor
   useEffect(() => {
     setDiagnosticUser(currentUser);
   }, [currentUser]);
@@ -82,29 +82,29 @@ function AppContent() {
     initNativeLifecycle();
   }, []);
 
-  // Mostrar aviso discreto si hay una nueva versiÃ³n del Service Worker (sin recargar en mitad del entreno)
+  // Mostrar aviso discreto si hay una nueva versión del Service Worker (sin recargar en mitad del entreno)
   useEffect(() => {
     const handleSwUpdate = () => {
       setSwUpdateAvailable(true);
       recordDiagnosticLog({
         level: 'info',
         source: 'sw.update',
-        message: 'Nueva versiÃ³n PWA disponible esperando confirmaciÃ³n del usuario'
+        message: 'Nueva versión PWA disponible esperando confirmación del usuario'
       });
     };
     window.addEventListener('adonis_sw_update_available', handleSwUpdate);
     return () => window.removeEventListener('adonis_sw_update_available', handleSwUpdate);
   }, []);
 
-  // Escuchar alertas del GuardiÃ¡n de Datos (bloqueo preventivo de caÃ­das masivas)
+  // Escuchar alertas del Guardián de Datos (bloqueo preventivo de caídas masivas)
   useEffect(() => {
     function handleGuardianBlocked(e) {
       const { datasetKey, prevCount, newCount, reason } = e?.detail || {};
-      console.error(`[DataGuardian] ðŸ›‘ Escritura bloqueada en "${datasetKey}": ${reason} (${prevCount} âž” ${newCount} elementos).`);
+      console.error(`[DataGuardian] 🛑 Escritura bloqueada en "${datasetKey}": ${reason} (${prevCount} ➔ ${newCount} elementos).`);
       if (showAlert) {
         showAlert({
-          title: "ProtecciÃ³n de Datos Activada",
-          message: `El GuardiÃ¡n de Adonis bloqueÃ³ un intento anÃ³malo de reducir tus datos en "${datasetKey}" (${prevCount} âž” ${newCount} elementos). Tus datos existentes han sido preservados intactos.`,
+          title: "Protección de Datos Activada",
+          message: `El Guardián de Adonis bloqueó un intento anómalo de reducir tus datos en "${datasetKey}" (${prevCount} ➔ ${newCount} elementos). Tus datos existentes han sido preservados intactos.`,
           variant: "danger",
           buttonText: "Entendido"
         });
@@ -115,14 +115,14 @@ function AppContent() {
     return () => window.removeEventListener('adonis_guardian_blocked', handleGuardianBlocked);
   }, [showAlert]);
 
-  // MigraciÃ³n y SincronizaciÃ³n Centralizada en Segundo Plano (Fase 2: users/{uid}/meta/migrations)
+  // Migración y Sincronización Centralizada en Segundo Plano (Fase 2: users/{uid}/meta/migrations)
   // Se ejecuta en segundo plano sin bloquear el arranque de la app a 0ms con persistentLocalCache
   useEffect(() => {
     if (!currentUser) return;
 
     import('./services/migrationService').then(({ runV2FirestoreMigration }) => {
       runV2FirestoreMigration(currentUser).catch(err => {
-        console.warn("[App] Aviso durante migraciÃ³n v2 en segundo plano:", err);
+        console.warn("[App] Aviso durante migración v2 en segundo plano:", err);
       });
     }).catch(() => {});
   }, [currentUser]);
@@ -132,7 +132,7 @@ function AppContent() {
     if (typeof navigator !== 'undefined' && navigator.storage && navigator.storage.persist) {
       navigator.storage.persist().then(persisted => {
         if (persisted) {
-          console.log("ðŸ”’ [Storage] Persistencia de almacenamiento concedida por el navegador.");
+          console.log("🔒 [Storage] Persistencia de almacenamiento concedida por el navegador.");
         }
       }).catch(e => console.warn("[Storage] Error solicitando persistencia:", e));
     }
@@ -160,7 +160,7 @@ function AppContent() {
             fontWeight: '800',
             color: 'var(--accent-blue)'
           }}>
-            <span>ðŸš€ Nueva versiÃ³n de Adonis lista</span>
+            <span>🚀 Nueva versión de Adonis lista</span>
             <button
               type="button"
               data-telemetry="sw-apply-update"

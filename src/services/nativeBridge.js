@@ -82,8 +82,7 @@ export async function startNativeSystemTimer(seconds, exerciseName = '') {
     const message = exerciseName ? `Descanso · ${exerciseName}` : 'Descanso Adonis';
     const res = await SystemTimer.startTimer({
       seconds: safeSeconds,
-      message,
-      skipUi: true
+      message
     });
     const started = Boolean(res?.started);
     recordDiagnosticLog({
@@ -91,20 +90,61 @@ export async function startNativeSystemTimer(seconds, exerciseName = '') {
       category: 'timer',
       source: 'native.system_timer',
       message: started
-        ? `SystemTimer iniciado (${safeSeconds}s · ${message})`
-        : `SystemTimer falló (${res?.reason || 'unknown'}); usando fallback LocalNotifications`,
+        ? `RestTimerService iniciado (${safeSeconds}s · ${message})`
+        : `RestTimerService falló (${res?.reason || 'unknown'}); usando fallback LocalNotifications`,
       localOnly: started
     });
     return { started, reason: res?.reason || null };
   } catch (err) {
     recordDiagnosticLog({
       level: 'warn',
+      category: 'timer',
       source: 'native.system_timer',
-      message: 'No se pudo iniciar el Reloj nativo de Android',
+      message: 'No se pudo iniciar RestTimerService nativo',
       details: err?.message
     });
     return { started: false, reason: err?.message || 'error' };
   }
+}
+
+export async function addNativeSystemTimerSeconds(delta = 30) {
+  if (!isNativePlatform()) return false;
+  try {
+    const res = await SystemTimer.addSeconds({ delta: Math.round(Number(delta) || 0) });
+    return Boolean(res?.ok);
+  } catch {
+    return false;
+  }
+}
+
+export async function stopNativeSystemTimer() {
+  if (!isNativePlatform()) return false;
+  try {
+    const res = await SystemTimer.stopTimer();
+    return Boolean(res?.ok);
+  } catch {
+    return false;
+  }
+}
+
+export function subscribeNativeTimerState(callback) {
+  if (!isNativePlatform() || typeof callback !== 'function') return () => {};
+  let handle = null;
+  let disposed = false;
+  Promise.resolve(SystemTimer.addListener('timerStateChanged', (payload) => {
+    if (!disposed) callback(payload);
+  })).then((h) => {
+    if (disposed) {
+      h?.remove?.();
+    } else {
+      handle = h;
+    }
+  }).catch(() => {});
+
+  return () => {
+    disposed = true;
+    handle?.remove?.();
+  };
 }
 
 export async function scheduleRestNotification(endTimeMs, exerciseName = '') {

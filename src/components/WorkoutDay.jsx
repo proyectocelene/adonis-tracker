@@ -25,7 +25,7 @@ export default function WorkoutDay() {
   const todayStr = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}-${String(new Date().getDate()).padStart(2, '0')}`;
   const persistedUi = React.useMemo(() => loadPersistedUiSession(todayStr), [todayStr]);
 
-  // 1. Estados locales de navegaciÃ³n y visibilidad de vistas/modales (restaurados si la sesiÃ³n sigue vigente hoy)
+  // 1. Estados locales de navegación y visibilidad de vistas/modales (restaurados si la sesión sigue vigente hoy)
   const [selectedDateKey, setSelectedDateKey] = useState(() => persistedUi?.selectedDateKey || todayStr);
   const [currentDayIndex, setCurrentDayIndex] = useState(() => {
     let day = new Date().getDay();
@@ -62,7 +62,7 @@ export default function WorkoutDay() {
     isViewingHistory
   });
 
-  // 3. Sincronizar currentDayIndex con fecha o sesiÃ³n archivada
+  // 3. Sincronizar currentDayIndex con fecha o sesión archivada
   useEffect(() => {
     if (state.historySession && state.historySession.dayId) {
       const histIndex = state.activeDays.findIndex(d => d.id === state.historySession.dayId);
@@ -90,7 +90,7 @@ export default function WorkoutDay() {
 
   return (
     <div className="container" style={{ paddingBottom: '90px' }}>
-      {/* BARRA SUPERIOR DE SELECTOR DE MODO + ESTADO DE SINCRONIZACIÃ“N */}
+      {/* BARRA SUPERIOR DE SELECTOR DE MODO + ESTADO DE SINCRONIZACIÓN */}
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '6px' }}>
         <span
           className="font-mono-tech"
@@ -104,7 +104,7 @@ export default function WorkoutDay() {
             border: `1px solid ${state.historySyncMeta?.hasPendingWrites ? 'var(--accent-amber)' : 'var(--accent-emerald)'}`
           }}
         >
-          {state.historySyncMeta?.hasPendingWrites ? 'âŸ³ Pendiente de nube' : 'â˜ï¸ Guardado âœ“'}
+          {state.historySyncMeta?.hasPendingWrites ? '⟳ Pendiente de nube' : '☁️ Guardado ✓'}
         </span>
       </div>
 
@@ -153,7 +153,7 @@ export default function WorkoutDay() {
             transition: 'all 0.2s ease'
           }}
         >
-          <Dumbbell size={16} /> Rutina del DÃ­a
+          <Dumbbell size={16} /> Rutina del Día
         </button>
       </div>
 
@@ -199,7 +199,7 @@ export default function WorkoutDay() {
               marginBottom: '10px'
             }}
           >
-            <BookOpen size={18} /> Ver Glosario & GuÃ­a Explicativa
+            <BookOpen size={18} /> Ver Glosario & Guía Explicativa
           </button>
 
           <GamificationDashboard
@@ -247,7 +247,7 @@ export default function WorkoutDay() {
             elapsedMinutes={state.liveElapsedMinutes}
           />
 
-          {/* DÃA DE DESCANSO / RECUPERACIÃ“N O RUTINA DE ENTRENAMIENTO */}
+          {/* DÍA DE DESCANSO / RECUPERACIÓN O RUTINA DE ENTRENAMIENTO */}
           {state.currentDay.id === 'd7' || (state.currentDay.type === 'rest' && state.currentDay.exercises.length === 0) ? (
             state.currentDay.id === 'd7' ? (
               <SundayRecoveryDashboard
@@ -260,9 +260,9 @@ export default function WorkoutDay() {
             ) : (
               <div className="card" style={{ padding: '32px 20px', textAlign: 'center', margin: '16px 0', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderTop: '3px solid var(--accent-emerald)' }}>
                 <CheckCircle size={48} color="var(--accent-emerald)" style={{ margin: '0 auto 12px auto' }} />
-                <h2 style={{ color: 'var(--text-main)', fontSize: '19px', fontWeight: '800' }}>DÃ­a de SÃ­ntesis Muscular & Descanso</h2>
+                <h2 style={{ color: 'var(--text-main)', fontSize: '19px', fontWeight: '800' }}>Día de Síntesis Muscular & Descanso</h2>
                 <p style={{ marginTop: '8px', color: 'var(--text-secondary)', fontSize: '13px', lineHeight: '1.6' }}>
-                  Descanso absoluto programado. La reparaciÃ³n de fibras musculares ocurre fuera del gimnasio.
+                  Descanso absoluto programado. La reparación de fibras musculares ocurre fuera del gimnasio.
                 </p>
               </div>
             )

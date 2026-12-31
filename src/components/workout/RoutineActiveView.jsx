@@ -31,7 +31,7 @@ export default function RoutineActiveView({
           }}
         >
           {copied ? <Check size={16} color="var(--accent-emerald)" /> : <Copy size={16} color="var(--accent-blue)" />}
-          {copied ? 'Â¡Copiado al Portapapeles!' : 'ðŸ“‹ Copiar Formato de Texto'}
+          {copied ? '¡Copiado al Portapapeles!' : '📋 Copiar Formato de Texto'}
         </button>
 
         <button
@@ -50,7 +50,7 @@ export default function RoutineActiveView({
             alignItems: 'center',
             gap: '6px'
           }}
-          title="Restaurar Protocolo CientÃ­fico Original"
+          title="Restaurar Protocolo Científico Original"
         >
           <RefreshCw size={14} /> Restaurar Base
         </button>
@@ -74,7 +74,7 @@ export default function RoutineActiveView({
 
               {allEx.length === 0 ? (
                 <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontStyle: 'italic' }}>
-                  DÃ­a de descanso muscular programado.
+                  Día de descanso muscular programado.
                 </span>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>

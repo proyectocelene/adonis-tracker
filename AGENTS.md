@@ -34,3 +34,6 @@ El usuario ha sufrido pérdidas de datos reales. Cualquier cambio debe respetar:
 ## Validación
 - Ejecutar `npm run build` para asegurar compilación limpia en cada modificación.
 - Nota: el script `npm run lint` apunta a `eslint` pero el linter instalado es `oxlint` (pendiente de corregir en Fase 3).
+
+## Mapa de Arquitectura (Lectura Obligatoria Anti-Duplicación)
+Antes de crear nuevos archivos, hooks, servicios o plugins, consulta siempre `docs/ARCHITECTURE_MAP.md` para respetar los dueños únicos de cada capa (`@adonis/engine`, `useSyncedStore`, `diagnosticLogService`, `RestTimerService`, OTA).

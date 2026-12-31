@@ -4,6 +4,9 @@ import {
   allowScreenSleep,
   triggerNativeHaptics,
   startNativeSystemTimer,
+  addNativeSystemTimerSeconds,
+  stopNativeSystemTimer,
+  subscribeNativeTimerState,
   scheduleRestNotification,
   cancelRestNotification
 } from '../services/nativeBridge';
@@ -64,6 +67,7 @@ export function GlobalTimerProvider({ children }) {
     endTimeRef.current = null;
     setEndTime(null);
     setRestTimerSeconds(0);
+    stopNativeSystemTimer().catch(() => {});
     cancelRestNotification().catch(() => {});
     allowScreenSleep().catch(() => {});
   }, []);
@@ -110,7 +114,11 @@ export function GlobalTimerProvider({ children }) {
     endTimeRef.current = nextEndTime;
     setEndTime(nextEndTime);
     setRestTimerSeconds(remaining);
-    scheduleRestNotification(nextEndTime, currentExerciseName || '').catch(() => {});
+    addNativeSystemTimerSeconds(delta).then((ok) => {
+      if (!ok) {
+        scheduleRestNotification(nextEndTime, currentExerciseName || '').catch(() => {});
+      }
+    }).catch(() => {});
   }, [currentExerciseName, startTimer, stopTimer]);
 
   const setTimerDuration = useCallback((seconds) => {
@@ -119,6 +127,23 @@ export function GlobalTimerProvider({ children }) {
   }, []);
 
   const enterPiP = useCallback(() => {}, []);
+
+  // Sincronizar acciones desde los botones de la notificación nativa (+15s / Detener / Completado)
+  useEffect(() => {
+    return subscribeNativeTimerState(({ running, endTimeMs }) => {
+      if (running && endTimeMs > 0) {
+        const remaining = computeRemainingSeconds(endTimeMs, Date.now());
+        endTimeRef.current = endTimeMs;
+        setEndTime(endTimeMs);
+        setRestTimerSeconds(remaining);
+      } else {
+        endTimeRef.current = null;
+        setEndTime(null);
+        setRestTimerSeconds(0);
+        allowScreenSleep().catch(() => {});
+      }
+    });
+  }, []);
 
   useEffect(() => {
     if (!endTime) return;

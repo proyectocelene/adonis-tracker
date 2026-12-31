@@ -34,10 +34,10 @@ export default function RoutineManagerModal({
       const customs = customExercisesMap[day.id] || [];
       const allEx = [...(day.exercises || []), ...customs];
 
-      text += `ðŸ“Œ ${day.name.toUpperCase()}\n`;
+      text += `📌 ${day.name.toUpperCase()}\n`;
       if (day.focus) text += `Enfoque: ${day.focus}\n`;
       if (allEx.length === 0) {
-        text += `(DÃ­a de descanso programado)\n\n`;
+        text += `(Día de descanso programado)\n\n`;
       } else {
         allEx.forEach((ex, exIdx) => {
           text += `${exIdx + 1}. ${ex.name}: ${ex.sets} series x ${ex.reps} reps | Descanso: ${ex.restTime}\n`;
@@ -55,7 +55,7 @@ export default function RoutineManagerModal({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
       modal.showAlert({
-        title: "ðŸ“‹ Formato Copiado",
+        title: "📋 Formato Copiado",
         message: "La rutina completa fue copiada al portapapeles en formato texto estructurado.",
         variant: "success"
       });
@@ -79,9 +79,9 @@ export default function RoutineManagerModal({
     if (!parsedPreview || parsedPreview.length === 0) return;
 
     modal.showConfirm({
-      title: "ðŸ”„ Â¿Aplicar Nueva Rutina?",
-      message: `Se detectaron ${parsedPreview.length} dÃ­as de entrenamiento con sus ejercicios. Tu historial previo de entrenamientos NO se alterarÃ¡ ni borrarÃ¡. Â¿Confirmar cambio de rutina activa?`,
-      confirmText: "âœ¨ SÃ­, Aplicar Rutina",
+      title: "🔄 ¿Aplicar Nueva Rutina?",
+      message: `Se detectaron ${parsedPreview.length} días de entrenamiento con sus ejercicios. Tu historial previo de entrenamientos NO se alterará ni borrará. ¿Confirmar cambio de rutina activa?`,
+      confirmText: "✨ Sí, Aplicar Rutina",
       cancelText: "Revisar",
       variant: "info",
       onConfirm: async () => {
@@ -90,8 +90,8 @@ export default function RoutineManagerModal({
         }
         onClose();
         modal.showAlert({
-          title: "ðŸŽ‰ Rutina Actualizada",
-          message: "La nueva estructura de rutina ha sido guardada en la nube y ya estÃ¡ activa.",
+          title: "🎉 Rutina Actualizada",
+          message: "La nueva estructura de rutina ha sido guardada en la nube y ya está activa.",
           variant: "success"
         });
       }
@@ -100,8 +100,8 @@ export default function RoutineManagerModal({
 
   const handleResetToDefault = () => {
     modal.showConfirm({
-      title: "â†º Â¿Restaurar Protocolo Original?",
-      message: "Â¿Deseas volver a la plantilla base original del Protocolo Adonis CientÃ­fico? Tus registros pasados se mantendrÃ¡n intactos.",
+      title: "↺ ¿Restaurar Protocolo Original?",
+      message: "¿Deseas volver a la plantilla base original del Protocolo Adonis Científico? Tus registros pasados se mantendrán intactos.",
       confirmText: "Restaurar Base",
       cancelText: "Cancelar",
       variant: "warning",
@@ -111,8 +111,8 @@ export default function RoutineManagerModal({
         }
         onClose();
         modal.showAlert({
-          title: "âœ… Protocolo Base Restaurado",
-          message: "Se ha restaurado la rutina base de 6 dÃ­as del Protocolo Adonis.",
+          title: "✅ Protocolo Base Restaurado",
+          message: "Se ha restaurado la rutina base de 6 días del Protocolo Adonis.",
           variant: "info"
         });
       }
@@ -177,7 +177,7 @@ export default function RoutineManagerModal({
           </button>
         </div>
 
-        {/* PestaÃ±as */}
+        {/* Pestañas */}
         <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', background: 'var(--bg-surface-secondary)', padding: '4px', borderRadius: '14px', border: '1px solid var(--border-subtle)' }}>
           <button
             type="button"
@@ -223,7 +223,7 @@ export default function RoutineManagerModal({
           </button>
         </div>
 
-        {/* CONTENIDO PESTAÃ‘A 1: VER Y COPIAR RUTINA */}
+        {/* CONTENIDO PESTAÑA 1: VER Y COPIAR RUTINA */}
         {activeTab === 'view' && (
           <RoutineActiveView
             currentDays={currentDays}
@@ -234,7 +234,7 @@ export default function RoutineManagerModal({
           />
         )}
 
-        {/* CONTENIDO PESTAÃ‘A 2: PEGAR Y ACTUALIZAR RUTINA */}
+        {/* CONTENIDO PESTAÑA 2: PEGAR Y ACTUALIZAR RUTINA */}
         {activeTab === 'paste' && (
           <RoutineTextParserView
             pastedText={pastedText}

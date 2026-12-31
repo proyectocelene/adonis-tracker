@@ -14,8 +14,8 @@ const PLATE_COLORS = {
 };
 
 /**
- * Calculadora SkeuomÃ³rfica de Carga (Fase 6D)
- * - Torre de placas visual numerada (#1, #2, #3, #4...) con pin selector para contar barras fÃ¡cilmente.
+ * Calculadora Skeuomórfica de Carga (Fase 6D)
+ * - Torre de placas visual numerada (#1, #2, #3, #4...) con pin selector para contar barras fácilmente.
  * - Visualizador de barra/trineo con discos de colores por lado.
  * - Visualizador de par de mancuernas.
  * - 100% compatible con modo oscuro nativo.
@@ -119,7 +119,7 @@ export default function PlateCalculatorModal({
     : Math.round(selectedBase * 10) / 10;
   const lbsToApply = unit === 'kg' ? Math.round(finalWeight * 2.20462) : finalWeight;
 
-  // Lista plana de discos por lado para el visualizador skeuomÃ³rfico
+  // Lista plana de discos por lado para el visualizador skeuomórfico
   const visualPlatesPerSide = [];
   plateBreakdown.parts.forEach(({ plate, count }) => {
     for (let i = 0; i < count; i++) visualPlatesPerSide.push(plate);
@@ -162,7 +162,7 @@ export default function PlateCalculatorModal({
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
           <div style={{ minWidth: 0 }}>
             <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '900', color: 'var(--text-main)' }}>
-              ðŸ‹ï¸ Selector Visual de Carga
+              🏋️ Selector Visual de Carga
             </h3>
             {exerciseName && (
               <p style={{ margin: 0, fontSize: '11px', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -292,7 +292,7 @@ export default function PlateCalculatorModal({
           )}
         </div>
 
-        {/* MODO 1: TORRE DE PLACAS SKEUOMÃ“RFICA (BARRAS NUMERADAS #1, #2, #3...) */}
+        {/* MODO 1: TORRE DE PLACAS SKEUOMÓRFICA (BARRAS NUMERADAS #1, #2, #3...) */}
         {mode === 'stack' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
             {microStep > 0 && (
@@ -310,7 +310,7 @@ export default function PlateCalculatorModal({
                   cursor: 'pointer'
                 }}
               >
-                {useMicro ? `ðŸŸ¡ Pesa adicional montada (+${microStep} ${unit})` : `+ Montar pesa adicional (+${microStep} ${unit})`}
+                {useMicro ? `🟡 Pesa adicional montada (+${microStep} ${unit})` : `+ Montar pesa adicional (+${microStep} ${unit})`}
               </button>
             )}
 
@@ -384,7 +384,7 @@ export default function PlateCalculatorModal({
           </div>
         )}
 
-        {/* MODO 2: BARRA / TRINEO SKEUOMÃ“RFICO CON DISCOS DE COLORES */}
+        {/* MODO 2: BARRA / TRINEO SKEUOMÓRFICO CON DISCOS DE COLORES */}
         {mode === 'plates' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' }}>
@@ -413,7 +413,7 @@ export default function PlateCalculatorModal({
               </div>
             </div>
 
-            {/* VISUALIZADOR SKEUOMÃ“RFICO DE BARRA + DISCOS */}
+            {/* VISUALIZADOR SKEUOMÓRFICO DE BARRA + DISCOS */}
             <div style={{
               background: 'var(--bg-surface-secondary)',
               border: '1px solid var(--border-subtle)',
@@ -518,7 +518,7 @@ export default function PlateCalculatorModal({
           </div>
         )}
 
-        {/* MODO 3: PAR DE MANCUERNAS SKEUOMÃ“RFICO */}
+        {/* MODO 3: PAR DE MANCUERNAS SKEUOMÓRFICO */}
         {mode === 'dumbbells' && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px' }}>
             {dumbbellOptionsPerSide.map(perSide => {
@@ -546,7 +546,7 @@ export default function PlateCalculatorModal({
                     gap: '1px'
                   }}
                 >
-                  <span>ðŸ‹ï¸ {perSide} c/u</span>
+                  <span>🏋️ {perSide} c/u</span>
                   <span style={{ fontSize: '9.5px', color: 'var(--text-muted)' }}>Total {total}</span>
                 </button>
               );
