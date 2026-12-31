@@ -5,22 +5,9 @@
 > Para detectar código muerto/exports sin usar: `npm run audit:deadcode` (Knip)
 
 ## 1. Resumen del Repositorio
-- **Archivos analizados:** 166 (48,076 líneas totales)
+- **Archivos analizados:** 155 (46,169 líneas totales)
 - **Archivos grandes (≥ 450 líneas):** 28
-- **Posibles huérfanos (0 imports internos y no son entrypoint):** 11
-
-### ⚠️ Posibles archivos huérfanos detectados
-- `src/components/CompactExerciseRow.jsx` (447L) — Componente de interfaz (CompactExerciseRow)
-- `src/components/cardio/BikeSection.jsx` (135L) — Componente de interfaz (BikeSection)
-- `src/components/cardio/CardioMachineSelector.jsx` (89L) — Componente de interfaz (CardioMachineSelector)
-- `src/components/cardio/CardioScienceTab.jsx` (136L) — Componente de interfaz (CardioScienceTab)
-- `src/components/cardio/CardioTimerTab.jsx` (87L) — Componente de interfaz (CardioTimerTab)
-- `src/components/cardio/EllipticalSection.jsx` (103L) — Componente de interfaz (EllipticalSection)
-- `src/components/cardio/RowerSection.jsx` (363L) — Componente de interfaz (RowerSection)
-- `src/components/cardio/TreadmillDualPhase.jsx` (303L) — Componente de interfaz (TreadmillDualPhase)
-- `src/components/health/GoogleHealthConnectCard.jsx` (140L) — Componente de interfaz (GoogleHealthConnectCard)
-- `src/components/workout/WeekHeader.jsx` (98L) — Componente de interfaz (WeekHeader)
-- `src/hooks/useIndexedDB.js` (6L) — Retrocompatibilidad: Re-exportar useSyncedStore como useIndexedDB
+- **Posibles huérfanos (0 imports internos y no son entrypoint):** 0
 
 ### 📦 Archivos más grandes (vigilar si crecen)
 - `packages/adonis-engine/src/data/unifiedExerciseLibrary.js` — **2725 líneas** (9 consumidores)
@@ -135,7 +122,6 @@
 | `BodyWeightView.jsx` 🔴 | 508 | Componente de interfaz (BodyWeightView) | `gamificationCalculations.js`, `BodyCompositionCard.jsx`, `WeightChartSection.jsx`, `WeightEntryModal.jsx`, `WeightHistoryList.jsx`, `WeightMetricsSummary.jsx`, `constants.js`, `GymMembershipReminder.jsx`, `UIComponents.jsx`, `BodyCompositionModal.jsx`, `useSyncedStore.js`, `useWorkoutHistory.js`, `uiSessionPersistence.js` | `App.jsx` |
 | `BottomNav.jsx` | 41 | Componente de interfaz (BottomNav) | — | `App.jsx` |
 | `CardioLogger.jsx` | 271 | Componente de interfaz (CardioLogger) | `CardioHeader.jsx`, `TreadmillSection.jsx`, `WatchCalibrationSection.jsx`, `useCardioState.js`, `useCardioTimer.js` | `WorkoutExerciseList.jsx` |
-| `CompactExerciseRow.jsx` ⚠️ HUÉRFANO | 447 | Componente de interfaz (CompactExerciseRow) | — | **⚠️ 0 usos** |
 | `ConsistencyHeatmap.jsx` 🔴 | 472 | Componente de interfaz (ConsistencyHeatmap) | `UIComponents.jsx` | `HistoryChartsView.jsx` |
 | `ExerciseRow.jsx` 🔴 | 646 | Componente de interfaz (ExerciseRow) | `unifiedExerciseLibrary.js`, `useWorkoutCalculations.js`, `exerciseMatcher.js`, `UIComponents.jsx`, `ExerciseBiomechanics.jsx`, `ExerciseHeader.jsx`, `ExerciseNotes.jsx`, `ExerciseSwap.jsx`, `RestTimer.jsx`, `SetLogger.jsx`, `GlobalTimerContext.jsx`, `useSyncedStore.js`, `uiSessionPersistence.js` | `WorkoutExerciseList.jsx` |
 | `HistoryView.jsx` 🔴 | 613 | Componente de interfaz (HistoryView) | `scientificProtocol.js`, `useWorkoutCalculations.js`, `exerciseMatcher.js`, `UIComponents.jsx`, `DataBackupModal.jsx`, `HistoryChartsView.jsx`, `HistoryProgressionView.jsx`, `HistorySessionCard.jsx`, `RoutineManagerModal.jsx`, `AuthContext.jsx`, `useSyncedStore.js`, `useWorkoutHistory.js`, `backupService.js`, `sessionDataHelper.js` | `App.jsx` |
@@ -157,14 +143,7 @@
 
 | Archivo | Líneas | Qué hace | Conecta hacia (imports internos) | Usado por (quién lo importa) |
 |---|---:|---|---|---|
-| `BikeSection.jsx` ⚠️ HUÉRFANO | 135 | Componente de interfaz (BikeSection) | `useCardioState.js` | **⚠️ 0 usos** |
 | `CardioHeader.jsx` | 105 | Componente de interfaz (CardioHeader) | — | `CardioLogger.jsx` |
-| `CardioMachineSelector.jsx` ⚠️ HUÉRFANO | 89 | Componente de interfaz (CardioMachineSelector) | — | **⚠️ 0 usos** |
-| `CardioScienceTab.jsx` ⚠️ HUÉRFANO | 136 | Componente de interfaz (CardioScienceTab) | — | **⚠️ 0 usos** |
-| `CardioTimerTab.jsx` ⚠️ HUÉRFANO | 87 | Componente de interfaz (CardioTimerTab) | — | **⚠️ 0 usos** |
-| `EllipticalSection.jsx` ⚠️ HUÉRFANO | 103 | Componente de interfaz (EllipticalSection) | `useCardioState.js` | **⚠️ 0 usos** |
-| `RowerSection.jsx` ⚠️ HUÉRFANO | 363 | Componente de interfaz (RowerSection) | `useCardioState.js` | **⚠️ 0 usos** |
-| `TreadmillDualPhase.jsx` ⚠️ HUÉRFANO | 303 | Componente de interfaz (TreadmillDualPhase) | `cardioStateHelper.js` | **⚠️ 0 usos** |
 | `TreadmillSection.jsx` | 185 | Componente de interfaz (TreadmillSection) | `cardioStateHelper.js` | `CardioLogger.jsx` |
 | `WatchCalibrationSection.jsx` | 184 | Componente de interfaz (WatchCalibrationSection) | `cardioStateHelper.js` | `CardioLogger.jsx` |
 
@@ -234,12 +213,6 @@
 | `StreakAndMetricsCard.jsx` | 167 | Componente de interfaz (StreakAndMetricsCard) | — | `GamificationDashboard.jsx` |
 | `XPLevelCard.jsx` | 158 | Componente de interfaz (XPLevelCard) | — | `GamificationDashboard.jsx` |
 
-### 📁 `src/components/health/`
-
-| Archivo | Líneas | Qué hace | Conecta hacia (imports internos) | Usado por (quién lo importa) |
-|---|---:|---|---|---|
-| `GoogleHealthConnectCard.jsx` ⚠️ HUÉRFANO | 140 | Componente de interfaz (GoogleHealthConnectCard) | — | **⚠️ 0 usos** |
-
 ### 📁 `src/components/history/`
 
 | Archivo | Líneas | Qué hace | Conecta hacia (imports internos) | Usado por (quién lo importa) |
@@ -271,7 +244,6 @@
 | `SmartRescheduleModal.jsx` 🔴 | 575 | Componente de interfaz (SmartRescheduleModal) | `scientificProtocol.js`, `adaptiveRoutineEngine.js` | `WorkoutModals.jsx` |
 | `SundayRecoveryDashboard.jsx` | 287 | Componente de interfaz (SundayRecoveryDashboard) | — | `WorkoutDay.jsx` |
 | `TimelineSelector.jsx` | 321 | Componente de interfaz (TimelineSelector) | — | `WorkoutHeader.jsx` |
-| `WeekHeader.jsx` ⚠️ HUÉRFANO | 98 | Componente de interfaz (WeekHeader) | — | **⚠️ 0 usos** |
 | `WorkoutExerciseList.jsx` | 224 | Componente de interfaz (WorkoutExerciseList) | `exerciseMatcher.js`, `CardioLogger.jsx`, `ExerciseRow.jsx` | `WorkoutDay.jsx` |
 | `WorkoutFooterControls.jsx` 🔴 | 685 | Componente de interfaz (WorkoutFooterControls) | — | `WorkoutDay.jsx` |
 | `WorkoutHeader.jsx` | 294 | Componente de interfaz (WorkoutHeader) | `exerciseMatcher.js`, `TimelineSelector.jsx`, `ThemeContext.jsx` | `WorkoutDay.jsx` |
@@ -291,16 +263,15 @@
 | Archivo | Líneas | Qué hace | Conecta hacia (imports internos) | Usado por (quién lo importa) |
 |---|---:|---|---|---|
 | `useGamification.js` | 210 | Hook de React (useGamification) | `gamificationCalculations.js`, `useSyncedStore.js` | `GamificationDashboard.jsx` |
-| `useIndexedDB.js` ⚠️ HUÉRFANO | 6 | Retrocompatibilidad: Re-exportar useSyncedStore como useIndexedDB | `useSyncedStore.js` | **⚠️ 0 usos** |
-| `useSyncedStore.js` 🔴 | 545 | Hook de React (useSyncedStore) | `AuthContext.jsx`, `dataGuardian.js`, `diagnosticLogService.js`, `firebase.js`, `storeSyncHelper.js` | `BodyWeightView.jsx`, `ExerciseRow.jsx`, `HistoryView.jsx`, `GymMembershipReminder.jsx`, `ExerciseSwap.jsx`, `QuickMachineNoteBar.jsx`, `MonthlyCalendar.jsx`, `useSetLoggerMachineConfig.js` (+7) |
+| `useSyncedStore.js` 🔴 | 545 | Hook de React (useSyncedStore) | `AuthContext.jsx`, `dataGuardian.js`, `diagnosticLogService.js`, `firebase.js`, `storeSyncHelper.js` | `BodyWeightView.jsx`, `ExerciseRow.jsx`, `HistoryView.jsx`, `GymMembershipReminder.jsx`, `ExerciseSwap.jsx`, `QuickMachineNoteBar.jsx`, `MonthlyCalendar.jsx`, `useSetLoggerMachineConfig.js` (+6) |
 | `useWorkoutHistory.js` | 166 | Hook de React (useWorkoutHistory) | `AuthContext.jsx`, `dataGuardian.js`, `firebase.js` | `BodyWeightView.jsx`, `HistoryView.jsx`, `useWorkoutDayState.js` |
 
 ### 📁 `src/hooks/cardio/`
 
 | Archivo | Líneas | Qué hace | Conecta hacia (imports internos) | Usado por (quién lo importa) |
 |---|---:|---|---|---|
-| `cardioStateHelper.js` | 171 | Hook de React (cardioStateHelper) | — | `TreadmillDualPhase.jsx`, `TreadmillSection.jsx`, `WatchCalibrationSection.jsx`, `useCardioState.js` |
-| `useCardioState.js` 🔴 | 457 | Hook de React (useCardioState) | `cardioStateHelper.js`, `calorieCalculations.js` | `CardioLogger.jsx`, `BikeSection.jsx`, `EllipticalSection.jsx`, `RowerSection.jsx` |
+| `cardioStateHelper.js` | 171 | Hook de React (cardioStateHelper) | — | `TreadmillSection.jsx`, `WatchCalibrationSection.jsx`, `useCardioState.js` |
+| `useCardioState.js` 🔴 | 457 | Hook de React (useCardioState) | `cardioStateHelper.js`, `calorieCalculations.js` | `CardioLogger.jsx` |
 | `useCardioTimer.js` | 87 | Hook de React (useCardioTimer) | — | `CardioLogger.jsx` |
 
 ### 📁 `src/hooks/charts/`
