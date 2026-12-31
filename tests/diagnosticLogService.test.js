@@ -8,6 +8,10 @@ import {
   clearDiagnosticLogs,
   buildDiagnosticReport,
   forceClearAppCacheAndReload,
+  setDiagnosticUser,
+  syncDiagnosticSessionToCloud,
+  fetchRemoteDiagnosticSessions,
+  __setFirestoreAdapterForTest,
   __resetDiagnosticHandlersForTest
 } from '../src/services/diagnosticLogService.js';
 
@@ -44,6 +48,55 @@ describe('diagnosticLogService', () => {
     expect(report.totalLogs).toBe(MAX_DIAGNOSTIC_LOGS);
     expect(report.userEmail).toBe('test@example.com');
     expect(DIAGNOSTIC_LOG_KEY).toBe('adonis_diagnostic_logs');
+  });
+
+  it('detecta y frena tormentas de eventos repetidos (loop_detector)', async () => {
+    for (let i = 0; i < 30; i++) {
+      await recordDiagnosticLog({ level: 'warn', source: 'render', message: 'Same repeated warning' });
+    }
+    const logs = await getDiagnosticLogs();
+    const loopAlert = logs.find(l => l.source === 'loop_detector');
+    expect(loopAlert).toBeDefined();
+    expect(loopAlert.level).toBe('error');
+    // No deben almacenarse los 30 duplicados; debe cortarse al alcanzar el umbral
+    expect(logs.length).toBeLessThanOrEqual(21);
+  });
+
+  it('sincroniza sesiones de diagnóstico hacia Firestore y permite consultarlas remotamente', async () => {
+    const writtenDocs = [];
+    const mockAdapter = {
+      db: { name: 'mock-db' },
+      doc: vi.fn((_db, ...path) => ({ path: path.join('/') })),
+      setDoc: vi.fn(async (ref, payload) => {
+        writtenDocs.push({ ref, payload });
+      }),
+      collection: vi.fn((_db, ...path) => ({ path: path.join('/') })),
+      query: vi.fn((colRef) => colRef),
+      orderBy: vi.fn(),
+      limit: vi.fn(),
+      getDocs: vi.fn(async () => ({
+        forEach: (cb) => {
+          writtenDocs.forEach((d, idx) => cb({ id: `sess_${idx}`, data: () => d.payload }));
+        }
+      }))
+    };
+
+    __setFirestoreAdapterForTest(mockAdapter);
+    setDiagnosticUser({ uid: 'user_test_123' });
+
+    await recordDiagnosticLog({ level: 'info', source: 'ui.click', message: '[button] Guardar Serie' });
+    await recordDiagnosticLog({ level: 'error', source: 'sync', message: 'Timeout escribiendo serie' });
+
+    const res = await syncDiagnosticSessionToCloud({ force: true });
+    expect(res.synced).toBe(true);
+    expect(writtenDocs.length).toBe(1);
+    expect(writtenDocs[0].ref.path).toMatch(/^users\/user_test_123\/diagnostics\//);
+    expect(writtenDocs[0].payload.errorCount).toBe(1);
+    expect(writtenDocs[0].payload.entries.length).toBe(2);
+
+    const remoteSessions = await fetchRemoteDiagnosticSessions('user_test_123', 5);
+    expect(remoteSessions.length).toBe(1);
+    expect(remoteSessions[0].entries[0].source).toBe('sync');
   });
 
   it('forceClearAppCacheAndReload borra caches, SW y localStorage preservando coachv2_theme', async () => {

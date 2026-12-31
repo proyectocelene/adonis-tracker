@@ -8,36 +8,70 @@ import { installGlobalDiagnosticHandlers } from './services/diagnosticLogService
 
 installGlobalDiagnosticHandlers();
 
-// En desarrollo, desregistrar Service Workers anteriores para evitar bucles de caché
-if (import.meta.env.DEV && 'serviceWorker' in navigator) {
+const isCapacitorNative = Boolean(
+  typeof window !== 'undefined' &&
+  window.Capacitor &&
+  typeof window.Capacitor.isNativePlatform === 'function' &&
+  window.Capacitor.isNativePlatform()
+);
+
+// En desarrollo o dentro de APK Capacitor nativo, desregistrar Service Workers para evitar cachés duplicadas
+if ((import.meta.env.DEV || isCapacitorNative) && 'serviceWorker' in navigator) {
   navigator.serviceWorker.getRegistrations().then(registrations => {
     for (let reg of registrations) reg.unregister();
-  });
+  }).catch(() => {});
 }
 
-// Escuchar cambios de controlador y forzar actualización de Service Worker en producción al subir versión
-if ('serviceWorker' in navigator) {
-  let refreshing = false;
+// Gestión controlada de actualizaciones del Service Worker en PWA (sin recargar de golpe en medio de un entreno)
+if (!isCapacitorNative && import.meta.env.PROD && 'serviceWorker' in navigator) {
+  let userRequestedReload = false;
+  let waitingWorker = null;
+
+  const notifyUpdateReady = (worker) => {
+    waitingWorker = worker;
+    window.dispatchEvent(new CustomEvent('adonis_sw_update_available'));
+  };
+
+  window.__applyAdonisSwUpdate = () => {
+    userRequestedReload = true;
+    if (waitingWorker) {
+      waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+    } else {
+      window.location.reload();
+    }
+  };
+
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!refreshing) {
-      refreshing = true;
+    if (userRequestedReload) {
+      userRequestedReload = false;
       window.location.reload();
     }
   });
 
-  if (import.meta.env.PROD) {
-    try {
-      const prevVer = localStorage.getItem('adonis_sw_build_ver');
-      if (prevVer !== PROTOCOL_VERSION) {
-        localStorage.setItem('adonis_sw_build_ver', PROTOCOL_VERSION);
+  try {
+    const prevVer = localStorage.getItem('adonis_sw_build_ver');
+    if (prevVer !== PROTOCOL_VERSION) {
+      localStorage.setItem('adonis_sw_build_ver', PROTOCOL_VERSION);
+    }
+  } catch {}
+
+  navigator.serviceWorker.getRegistrations().then(registrations => {
+    for (let reg of registrations) {
+      if (reg.waiting) {
+        notifyUpdateReady(reg.waiting);
       }
-    } catch {}
-    navigator.serviceWorker.getRegistrations().then(registrations => {
-      for (let reg of registrations) {
-        reg.update().catch(() => {});
-      }
-    }).catch(() => {});
-  }
+      reg.addEventListener('updatefound', () => {
+        const installing = reg.installing;
+        if (!installing) return;
+        installing.addEventListener('statechange', () => {
+          if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+            notifyUpdateReady(installing);
+          }
+        });
+      });
+      reg.update().catch(() => {});
+    }
+  }).catch(() => {});
 }
 
 // Manejador global para recargas limpias automáticas ante nuevos despliegues de chunks

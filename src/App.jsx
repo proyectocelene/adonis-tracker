@@ -9,6 +9,8 @@ import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { GlobalTimerProvider } from './contexts/GlobalTimerContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import LoginScreen from './components/LoginScreen';
+import { setDiagnosticUser, recordDiagnosticLog } from './services/diagnosticLogService';
+import { initNativeLifecycle } from './services/nativeBridge';
 
 import WorkoutDay from './components/WorkoutDay';
 
@@ -68,6 +70,30 @@ function PageLoader() {
 function AppContent() {
   const { currentUser } = useAuth();
   const { showAlert } = useModal();
+  const [swUpdateAvailable, setSwUpdateAvailable] = useState(false);
+
+  // Vincular usuario autenticado con telemetría remota en Firestore e iniciar listeners nativos Capacitor
+  useEffect(() => {
+    setDiagnosticUser(currentUser);
+  }, [currentUser]);
+
+  useEffect(() => {
+    initNativeLifecycle();
+  }, []);
+
+  // Mostrar aviso discreto si hay una nueva versión del Service Worker (sin recargar en mitad del entreno)
+  useEffect(() => {
+    const handleSwUpdate = () => {
+      setSwUpdateAvailable(true);
+      recordDiagnosticLog({
+        level: 'info',
+        source: 'sw.update',
+        message: 'Nueva versión PWA disponible esperando confirmación del usuario'
+      });
+    };
+    window.addEventListener('adonis_sw_update_available', handleSwUpdate);
+    return () => window.removeEventListener('adonis_sw_update_available', handleSwUpdate);
+  }, []);
 
   // Escuchar alertas del Guardián de Datos (bloqueo preventivo de caídas masivas)
   useEffect(() => {
@@ -118,6 +144,47 @@ function AppContent() {
   return (
     <Router>
       <div style={{ maxWidth: '640px', margin: '0 auto', padding: '0 4px' }}>
+        {swUpdateAvailable && (
+          <div style={{
+            margin: '8px 8px 4px 8px',
+            padding: '8px 12px',
+            borderRadius: '12px',
+            background: 'var(--accent-blue-light)',
+            border: '1px solid var(--accent-blue)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '8px',
+            fontSize: '11.5px',
+            fontWeight: '800',
+            color: 'var(--accent-blue)'
+          }}>
+            <span>🚀 Nueva versión de Adonis lista</span>
+            <button
+              type="button"
+              data-telemetry="sw-apply-update"
+              onClick={() => {
+                if (typeof window.__applyAdonisSwUpdate === 'function') {
+                  window.__applyAdonisSwUpdate();
+                } else {
+                  window.location.reload();
+                }
+              }}
+              style={{
+                padding: '5px 10px',
+                borderRadius: '8px',
+                border: 'none',
+                background: 'var(--accent-blue)',
+                color: '#ffffff',
+                fontSize: '11px',
+                fontWeight: '900',
+                cursor: 'pointer'
+              }}
+            >
+              Actualizar
+            </button>
+          </div>
+        )}
         <PwaInstallBanner />
       </div>
       <Suspense fallback={<PageLoader />}>

@@ -1,0 +1,19 @@
+{
+  "appId": "com.donat.adonistracker",
+  "appName": "Adonis Tracker",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": true
+  },
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": false,
+      "providers": ["google.com"]
+    },
+    "LocalNotifications": {
+      "iconColor": "#0066FF"
+    }
+  }
+}

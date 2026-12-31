@@ -1,7 +1,8 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from "firebase/auth";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithCredential, signOut } from "firebase/auth";
 import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
+import { isNativePlatform, nativeSignInWithGoogleIdToken, nativeSignOut } from "./nativeBridge.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCnnVOMmrh2caF0OiMkNVpwOOScyO_Z3tY",
@@ -26,8 +27,22 @@ try {
 const storage = getStorage(app);
 const googleProvider = new GoogleAuthProvider();
 
-export const signInWithGoogle = () => signInWithPopup(auth, googleProvider);
-export const logoutUser = () => signOut(auth);
+export const signInWithGoogle = async () => {
+  if (isNativePlatform()) {
+    const idToken = await nativeSignInWithGoogleIdToken();
+    if (!idToken) {
+      throw new Error("No se recibió idToken de Google en Capacitor Android.");
+    }
+    const credential = GoogleAuthProvider.credential(idToken);
+    return signInWithCredential(auth, credential);
+  }
+  return signInWithPopup(auth, googleProvider);
+};
+
+export const logoutUser = async () => {
+  await nativeSignOut();
+  return signOut(auth);
+};
 
 /**
  * Limpia recursivamente cualquier valor 'undefined' para que Firestore nunca lance

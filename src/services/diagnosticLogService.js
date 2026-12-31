@@ -3,25 +3,260 @@ import { PROTOCOL_VERSION } from '../data/scientificProtocol.js';
 
 export const DIAGNOSTIC_LOG_KEY = 'adonis_diagnostic_logs';
 export const MAX_DIAGNOSTIC_LOGS = 150;
+const LOOP_WINDOW_MS = 3000;
+const LOOP_THRESHOLD = 20;
+const CLOUD_FLUSH_DEBOUNCE_MS = 8000;
+const CLOUD_ERROR_FLUSH_MS = 600;
 
 let memoryLogs = [];
 let handlersInstalled = false;
+let isInterceptingConsole = false;
+let originalConsoleError = null;
+let originalConsoleWarn = null;
+
+// Estado de sesión y sincronización remota a Firestore
+let currentSessionId = createSessionId();
+let sessionStartedAt = new Date().toISOString();
+let activeUserUid = null;
+let lastCloudSyncedAt = null;
+let pendingCloudSyncCount = 0;
+let cloudFlushTimer = null;
+let firestoreAdapterOverride = null;
+
+// Detector de bucles / tormentas de eventos
+const recentEventHits = new Map();
+
+function createSessionId() {
+  const datePart = new Date().toISOString().slice(0, 10);
+  const randPart = Math.random().toString(36).slice(2, 8);
+  return `${datePart}_${randPart}`;
+}
+
+export function detectRuntimePlatform() {
+  if (typeof window === 'undefined') return 'node';
+  try {
+    const cap = window.Capacitor;
+    if (cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform()) {
+      const plat = typeof cap.getPlatform === 'function' ? cap.getPlatform() : 'native';
+      return `capacitor-${plat}`;
+    }
+    const isStandalone = Boolean(
+      window.matchMedia?.('(display-mode: standalone)')?.matches ||
+      window.navigator?.standalone
+    );
+    return isStandalone ? 'pwa-standalone' : 'web-browser';
+  } catch {
+    return 'web-unknown';
+  }
+}
 
 /**
  * Elimina credenciales o tokens accidentales de cualquier mensaje de diagnóstico.
  */
 export function sanitizeDiagnosticText(input) {
   if (input === null || input === undefined) return '';
-  let text = typeof input === 'string' ? input : JSON.stringify(input);
+  let text = '';
+  try {
+    text = typeof input === 'string' ? input : JSON.stringify(input);
+  } catch {
+    text = String(input);
+  }
   text = text
     .replace(/\bsk-[A-Za-z0-9_-]{8,}\b/g, '[REDACTED_KEY]')
     .replace(/\bAIza[0-9A-Za-z_-]{12,}\b/g, '[REDACTED_FIREBASE_KEY]')
+    .replace(/\bBearer\s+[A-Za-z0-9._-]{12,}\b/gi, 'Bearer [REDACTED_TOKEN]')
     .replace(/(deepseek_api_key|apiKey|apikey|token|password|secret)\s*[:=]\s*["']?[^\s"',}]+["']?/gi, '$1=[REDACTED]');
   return text.length > 800 ? `${text.slice(0, 800)}…` : text;
 }
 
 /**
- * Registra un evento o error de diagnóstico en el ring buffer local (`idb-keyval`).
+ * Verifica si un mismo evento se está disparando en bucle dentro de una ventana corta.
+ * Devuelve: 'ok' | 'loop_triggered' | 'suppressed'
+ */
+function checkLoopGuard(source, message) {
+  if (source === 'loop_detector') return 'ok';
+  const now = Date.now();
+  const signature = `${source}::${String(message || '').slice(0, 120)}`;
+  const record = recentEventHits.get(signature);
+
+  if (!record || now - record.windowStart > LOOP_WINDOW_MS) {
+    recentEventHits.set(signature, { count: 1, windowStart: now, alerted: false });
+    if (recentEventHits.size > 120) {
+      // Limpiar entradas antiguas para evitar crecimiento en memoria
+      for (const [k, v] of recentEventHits.entries()) {
+        if (now - v.windowStart > LOOP_WINDOW_MS) recentEventHits.delete(k);
+      }
+    }
+    return 'ok';
+  }
+
+  record.count += 1;
+  if (record.count >= LOOP_THRESHOLD) {
+    if (!record.alerted) {
+      record.alerted = true;
+      return 'loop_triggered';
+    }
+    return 'suppressed';
+  }
+  return 'ok';
+}
+
+function getCurrentRoute() {
+  if (typeof window === 'undefined' || !window.location) return '/';
+  return window.location.hash || window.location.pathname || '/';
+}
+
+async function getFirestoreAdapter() {
+  if (firestoreAdapterOverride) return firestoreAdapterOverride;
+  const [firestoreMod, firebaseMod] = await Promise.all([
+    import('firebase/firestore'),
+    import('./firebase.js')
+  ]);
+  return {
+    db: firebaseMod.db,
+    doc: firestoreMod.doc,
+    setDoc: firestoreMod.setDoc,
+    collection: firestoreMod.collection,
+    query: firestoreMod.query,
+    orderBy: firestoreMod.orderBy,
+    limit: firestoreMod.limit,
+    getDocs: firestoreMod.getDocs
+  };
+}
+
+function scheduleCloudFlush(immediate = false) {
+  if (!activeUserUid) return;
+  if (cloudFlushTimer) {
+    clearTimeout(cloudFlushTimer);
+    cloudFlushTimer = null;
+  }
+  const delay = immediate ? CLOUD_ERROR_FLUSH_MS : CLOUD_FLUSH_DEBOUNCE_MS;
+  cloudFlushTimer = setTimeout(() => {
+    cloudFlushTimer = null;
+    syncDiagnosticSessionToCloud().catch(() => {});
+  }, delay);
+}
+
+/**
+ * Vincula el usuario autenticado de Firebase para habilitar la sincronización automática
+ * de logs de diagnóstico hacia `users/{uid}/diagnostics/{sessionId}`.
+ */
+export function setDiagnosticUser(user) {
+  const nextUid = user?.uid || null;
+  if (nextUid === activeUserUid) return;
+
+  if (activeUserUid && pendingCloudSyncCount > 0) {
+    syncDiagnosticSessionToCloud({ force: true }).catch(() => {});
+  }
+
+  activeUserUid = nextUid;
+  if (activeUserUid) {
+    scheduleCloudFlush(true);
+  }
+}
+
+export function getDiagnosticSyncStatus() {
+  return {
+    sessionId: currentSessionId,
+    uid: activeUserUid,
+    lastSyncedAt: lastCloudSyncedAt,
+    pendingCount: pendingCloudSyncCount,
+    platform: detectRuntimePlatform()
+  };
+}
+
+/**
+ * Sincroniza el ring buffer de la sesión actual a Firestore (`users/{uid}/diagnostics/{sessionId}`).
+ * Con `persistentLocalCache`, Firestore guarda offline si no hay señal y sincroniza al reconectar.
+ */
+export async function syncDiagnosticSessionToCloud({ force = false } = {}) {
+  if (!activeUserUid) return { synced: false, reason: 'no_user' };
+  if (!force && pendingCloudSyncCount === 0) return { synced: false, reason: 'no_changes' };
+
+  try {
+    const adapter = await getFirestoreAdapter();
+    if (!adapter?.db) return { synced: false, reason: 'no_db' };
+
+    const logs = await getDiagnosticLogs();
+    const entries = logs.slice(0, MAX_DIAGNOSTIC_LOGS).map((item) => ({
+      id: String(item.id || ''),
+      timestamp: String(item.timestamp || ''),
+      level: String(item.level || 'info'),
+      source: String(item.source || 'app'),
+      route: String(item.route || '/'),
+      message: sanitizeDiagnosticText(item.message || ''),
+      details: item.details ? sanitizeDiagnosticText(item.details) : null
+    }));
+
+    const nowIso = new Date().toISOString();
+    const errorCount = entries.filter((e) => e.level === 'error').length;
+    const warnCount = entries.filter((e) => e.level === 'warn').length;
+
+    const docRef = adapter.doc(adapter.db, 'users', activeUserUid, 'diagnostics', currentSessionId);
+    const payload = {
+      uid: activeUserUid,
+      sessionId: currentSessionId,
+      protocolVersion: PROTOCOL_VERSION,
+      platform: detectRuntimePlatform(),
+      userAgent: typeof navigator !== 'undefined' ? String(navigator.userAgent || '').slice(0, 300) : 'unknown',
+      url: typeof window !== 'undefined' && window.location ? String(window.location.href || '').slice(0, 300) : 'unknown',
+      online: typeof navigator !== 'undefined' ? Boolean(navigator.onLine) : true,
+      startedAt: sessionStartedAt,
+      updatedAt: nowIso,
+      totalEntries: entries.length,
+      errorCount,
+      warnCount,
+      entries
+    };
+
+    await adapter.setDoc(docRef, payload, { merge: true });
+    lastCloudSyncedAt = nowIso;
+    pendingCloudSyncCount = 0;
+
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+      window.dispatchEvent(new CustomEvent('adonis_diagnostic_synced', { detail: getDiagnosticSyncStatus() }));
+    }
+
+    return { synced: true, sessionId: currentSessionId, count: entries.length, updatedAt: nowIso };
+  } catch (err) {
+    return { synced: false, reason: err?.message || 'sync_error' };
+  }
+}
+
+/**
+ * Consulta las sesiones de diagnóstico guardadas en Firestore para el usuario,
+ * permitiendo auditar desde la PC lo que ocurrió en el celular.
+ */
+export async function fetchRemoteDiagnosticSessions(uid = activeUserUid, maxSessions = 10) {
+  if (!uid) return [];
+  try {
+    const adapter = await getFirestoreAdapter();
+    if (!adapter?.db) return [];
+
+    const colRef = adapter.collection(adapter.db, 'users', uid, 'diagnostics');
+    const q = adapter.query(colRef, adapter.orderBy('updatedAt', 'desc'), adapter.limit(maxSessions));
+    const snap = await adapter.getDocs(q);
+
+    const sessions = [];
+    snap.forEach((docSnap) => {
+      const data = docSnap.data();
+      if (data) {
+        sessions.push({
+          id: docSnap.id,
+          ...data,
+          entries: Array.isArray(data.entries) ? data.entries : []
+        });
+      }
+    });
+    return sessions;
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Registra un evento o error de diagnóstico en el ring buffer local (`idb-keyval`)
+ * y programa su sincronización a Firestore si hay sesión autenticada.
  * Nunca lanza excepciones para no interferir con el flujo de la UI.
  */
 export async function recordDiagnosticLog({
@@ -31,13 +266,31 @@ export async function recordDiagnosticLog({
   details = null
 } = {}) {
   try {
+    const cleanSource = String(source || 'app').slice(0, 60);
+    const cleanMessage = sanitizeDiagnosticText(message || 'Evento sin mensaje');
+    const loopState = checkLoopGuard(cleanSource, cleanMessage);
+
+    if (loopState === 'suppressed') {
+      return null;
+    }
+
+    const effectiveLevel = loopState === 'loop_triggered'
+      ? 'error'
+      : (['info', 'warn', 'error'].includes(level) ? level : 'error');
+
+    const effectiveSource = loopState === 'loop_triggered' ? 'loop_detector' : cleanSource;
+    const effectiveMessage = loopState === 'loop_triggered'
+      ? `Posible bucle detectado en ${cleanSource}: "${cleanMessage.slice(0, 120)}" (${LOOP_THRESHOLD}+ veces en ${LOOP_WINDOW_MS / 1000}s)`
+      : cleanMessage;
+
     const entry = {
       id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
       timestamp: new Date().toISOString(),
       protocolVersion: PROTOCOL_VERSION,
-      level: ['info', 'warn', 'error'].includes(level) ? level : 'error',
-      source: String(source || 'app').slice(0, 60),
-      message: sanitizeDiagnosticText(message || 'Evento sin mensaje'),
+      level: effectiveLevel,
+      source: effectiveSource,
+      route: getCurrentRoute(),
+      message: effectiveMessage,
       details: details ? sanitizeDiagnosticText(details) : null
     };
 
@@ -53,6 +306,7 @@ export async function recordDiagnosticLog({
 
     const nextLogs = [entry, ...current].slice(0, MAX_DIAGNOSTIC_LOGS);
     memoryLogs = nextLogs;
+    pendingCloudSyncCount += 1;
 
     try {
       await set(DIAGNOSTIC_LOG_KEY, nextLogs);
@@ -62,6 +316,10 @@ export async function recordDiagnosticLog({
 
     if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
       window.dispatchEvent(new CustomEvent('adonis_diagnostic_logged', { detail: entry }));
+    }
+
+    if (activeUserUid) {
+      scheduleCloudFlush(effectiveLevel === 'error');
     }
 
     return entry;
@@ -91,6 +349,7 @@ export async function getDiagnosticLogs() {
  */
 export async function clearDiagnosticLogs() {
   memoryLogs = [];
+  pendingCloudSyncCount = 0;
   try {
     await del(DIAGNOSTIC_LOG_KEY);
   } catch {
@@ -107,6 +366,8 @@ export async function clearDiagnosticLogs() {
 export function buildDiagnosticReport(logs = [], extraContext = {}) {
   return {
     exportedAt: new Date().toISOString(),
+    sessionId: currentSessionId,
+    platform: detectRuntimePlatform(),
     protocolVersion: PROTOCOL_VERSION,
     online: typeof navigator !== 'undefined' ? navigator.onLine : null,
     userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : 'unknown',
@@ -202,6 +463,10 @@ export async function forceClearAppCacheAndReload({ skipReload = false } = {}) {
     message: `Limpieza de caché PWA ejecutada (${result.deletedCaches.length} caches, ${result.unregisteredWorkers} SW, ${result.removedLocalKeys.length} claves localStorage)`
   });
 
+  if (activeUserUid) {
+    await syncDiagnosticSessionToCloud({ force: true }).catch(() => {});
+  }
+
   if (!skipReload && typeof window !== 'undefined' && window.location) {
     const hash = window.location.hash || '';
     const cleanUrl = `${window.location.origin}${window.location.pathname}?v=${Date.now()}${hash}`;
@@ -211,14 +476,52 @@ export async function forceClearAppCacheAndReload({ skipReload = false } = {}) {
   return result;
 }
 
+function extractClickLabel(target) {
+  if (!target || typeof target.closest !== 'function') return null;
+  const interactive = target.closest('button, a, [role="button"], [data-telemetry], select, input[type="checkbox"], input[type="radio"]');
+  if (!interactive) return null;
+
+  const tag = String(interactive.tagName || '').toLowerCase();
+  const telemetryAttr = interactive.getAttribute?.('data-telemetry');
+  const aria = interactive.getAttribute?.('aria-label') || interactive.getAttribute?.('title');
+  const idPart = interactive.id ? `#${interactive.id}` : '';
+  const textPart = (interactive.innerText || interactive.textContent || '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 80);
+
+  const label = telemetryAttr || aria || textPart || idPart || tag;
+  return {
+    tag,
+    label: sanitizeDiagnosticText(label)
+  };
+}
+
+function formatConsoleArgs(args) {
+  return args
+    .map((arg) => {
+      if (arg instanceof Error) return `${arg.name}: ${arg.message}`;
+      if (typeof arg === 'string') return arg;
+      try {
+        return JSON.stringify(arg);
+      } catch {
+        return String(arg);
+      }
+    })
+    .join(' ')
+    .slice(0, 600);
+}
+
 /**
- * Instala capturadores globales de errores, promesas no manejadas, fallos de carga de chunks
- * y bloqueos de DataGuardian para auditoría posterior.
+ * Instala capturadores globales de errores, promesas no manejadas, clics UI,
+ * navegación, consola (`warn`/`error`), ciclo de vida, fallos de carga de chunks
+ * y bloqueos de DataGuardian para auditoría local y remota en Firestore.
  */
 export function installGlobalDiagnosticHandlers() {
   if (handlersInstalled || typeof window === 'undefined') return;
   handlersInstalled = true;
 
+  // 1. Errores globales JS
   window.addEventListener('error', (event) => {
     const msg = event?.message || event?.error?.message || 'Error global no capturado';
     if (msg.includes('ResizeObserver loop')) return;
@@ -230,6 +533,7 @@ export function installGlobalDiagnosticHandlers() {
     });
   });
 
+  // 2. Promesas rechazadas no capturadas
   window.addEventListener('unhandledrejection', (event) => {
     const reason = event?.reason;
     const msg = reason?.message || String(reason || 'Promesa rechazada sin capturar');
@@ -241,6 +545,7 @@ export function installGlobalDiagnosticHandlers() {
     });
   });
 
+  // 3. Bloqueos preventivos de DataGuardian
   window.addEventListener('adonis_guardian_blocked', (event) => {
     const detail = event?.detail || {};
     recordDiagnosticLog({
@@ -251,6 +556,7 @@ export function installGlobalDiagnosticHandlers() {
     });
   });
 
+  // 4. Fallos de preload de chunks en Vite
   window.addEventListener('vite:preloadError', (event) => {
     recordDiagnosticLog({
       level: 'warn',
@@ -259,9 +565,119 @@ export function installGlobalDiagnosticHandlers() {
       details: event?.payload?.message || null
     });
   });
+
+  // 5. Acciones / clics en controles interactivos
+  if (typeof document !== 'undefined') {
+    document.addEventListener('click', (event) => {
+      const info = extractClickLabel(event?.target);
+      if (!info) return;
+      recordDiagnosticLog({
+        level: 'info',
+        source: 'ui.click',
+        message: `[${info.tag}] ${info.label}`
+      });
+    }, true);
+
+    // 6. Ciclo de vida (segundo plano / primer plano) + flush inmediato a nube
+    document.addEventListener('visibilitychange', () => {
+      const state = document.visibilityState;
+      recordDiagnosticLog({
+        level: 'info',
+        source: 'lifecycle',
+        message: `visibilitychange -> ${state}`
+      });
+      if (state === 'hidden') {
+        syncDiagnosticSessionToCloud({ force: true }).catch(() => {});
+      }
+    });
+  }
+
+  // 7. Navegación entre rutas
+  window.addEventListener('hashchange', () => {
+    recordDiagnosticLog({
+      level: 'info',
+      source: 'nav',
+      message: `Ruta -> ${getCurrentRoute()}`
+    });
+  });
+
+  // 8. Conectividad (gym offline / online)
+  window.addEventListener('online', () => {
+    recordDiagnosticLog({ level: 'info', source: 'network', message: 'Conexión restaurada (online)' });
+    syncDiagnosticSessionToCloud({ force: true }).catch(() => {});
+  });
+  window.addEventListener('offline', () => {
+    recordDiagnosticLog({ level: 'warn', source: 'network', message: 'Dispositivo sin conexión (offline)' });
+  });
+
+  window.addEventListener('pagehide', () => {
+    syncDiagnosticSessionToCloud({ force: true }).catch(() => {});
+  });
+
+  // 9. Interceptar console.error y console.warn sin romper salida nativa ni crear bucles
+  if (typeof console !== 'undefined') {
+    if (!originalConsoleError && typeof console.error === 'function') {
+      originalConsoleError = console.error.bind(console);
+      console.error = (...args) => {
+        originalConsoleError(...args);
+        if (isInterceptingConsole) return;
+        isInterceptingConsole = true;
+        try {
+          recordDiagnosticLog({
+            level: 'error',
+            source: 'console.error',
+            message: formatConsoleArgs(args)
+          });
+        } finally {
+          isInterceptingConsole = false;
+        }
+      };
+    }
+
+    if (!originalConsoleWarn && typeof console.warn === 'function') {
+      originalConsoleWarn = console.warn.bind(console);
+      console.warn = (...args) => {
+        originalConsoleWarn(...args);
+        if (isInterceptingConsole) return;
+        isInterceptingConsole = true;
+        try {
+          recordDiagnosticLog({
+            level: 'warn',
+            source: 'console.warn',
+            message: formatConsoleArgs(args)
+          });
+        } finally {
+          isInterceptingConsole = false;
+        }
+      };
+    }
+  }
+}
+
+export function __setFirestoreAdapterForTest(adapter) {
+  firestoreAdapterOverride = adapter;
 }
 
 export function __resetDiagnosticHandlersForTest() {
   handlersInstalled = false;
   memoryLogs = [];
+  recentEventHits.clear();
+  activeUserUid = null;
+  lastCloudSyncedAt = null;
+  pendingCloudSyncCount = 0;
+  firestoreAdapterOverride = null;
+  currentSessionId = createSessionId();
+  sessionStartedAt = new Date().toISOString();
+  if (cloudFlushTimer) {
+    clearTimeout(cloudFlushTimer);
+    cloudFlushTimer = null;
+  }
+  if (originalConsoleError) {
+    console.error = originalConsoleError;
+    originalConsoleError = null;
+  }
+  if (originalConsoleWarn) {
+    console.warn = originalConsoleWarn;
+    originalConsoleWarn = null;
+  }
 }

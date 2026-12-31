@@ -1,4 +1,11 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import {
+  keepScreenAwake,
+  allowScreenSleep,
+  triggerNativeHaptics,
+  scheduleRestNotification,
+  cancelRestNotification
+} from '../services/nativeBridge';
 
 const GlobalTimerContext = createContext();
 
@@ -34,13 +41,8 @@ export function formatTimerMMSS(totalSeconds = 0) {
 }
 
 function triggerRestCompleteAlert() {
-  try {
-    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-      navigator.vibrate([200, 100, 200]);
-    }
-  } catch {
-    // Ignorar si la plataforma bloquea vibración
-  }
+  triggerNativeHaptics('success').catch(() => {});
+  allowScreenSleep().catch(() => {});
 }
 
 export function useGlobalTimer() {
@@ -61,6 +63,8 @@ export function GlobalTimerProvider({ children }) {
     endTimeRef.current = null;
     setEndTime(null);
     setRestTimerSeconds(0);
+    cancelRestNotification().catch(() => {});
+    allowScreenSleep().catch(() => {});
   }, []);
 
   const startTimer = useCallback((seconds = 90, exerciseName = '') => {
@@ -72,6 +76,8 @@ export function GlobalTimerProvider({ children }) {
     setCurrentExerciseName(exerciseName || '');
     setEndTime(nextEndTime);
     setRestTimerSeconds(safeSeconds);
+    keepScreenAwake().catch(() => {});
+    scheduleRestNotification(nextEndTime, exerciseName || '').catch(() => {});
   }, []);
 
   const addSeconds = useCallback((delta = 30) => {
@@ -90,6 +96,7 @@ export function GlobalTimerProvider({ children }) {
     endTimeRef.current = nextEndTime;
     setEndTime(nextEndTime);
     setRestTimerSeconds(remaining);
+    scheduleRestNotification(nextEndTime, currentExerciseName || '').catch(() => {});
   }, [currentExerciseName, startTimer, stopTimer]);
 
   const setTimerDuration = useCallback((seconds) => {

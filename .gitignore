@@ -33,3 +33,10 @@ scratch/
 *.key.json
 functions/.env
 functions/.env.*
+
+# Capacitor / Android build artifacts & local secrets
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+android/app/google-services.json

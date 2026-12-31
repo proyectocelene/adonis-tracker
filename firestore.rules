@@ -14,6 +14,8 @@ rules_version = '2';
 //       Almacén de estado sincronizado clave-valor (métricas corporales, rutinas, preferencias).
 //   - meta: users/{userId}/meta/{docId}
 //       Metadatos y control de versiones de migraciones (ej. users/{userId}/meta/migrations).
+//   - diagnostics: users/{userId}/diagnostics/{sessionId}
+//       Registros de telemetría diagnóstica remota sincronizados por la app cliente (lectura/escritura por propietario).
 //   - health: users/{userId}/health/{dateId}
 //       Resúmenes diarios normalizados de Google Health (lectura/escritura por propietario y Admin SDK).
 //   - backups: users/{userId}/backups/{backupId}
@@ -90,6 +92,19 @@ service cloud.firestore {
       return request.resource.data is map;
     }
 
+    function isValidDiagnosticDoc() {
+      return request.resource.data is map &&
+        (!('sessionId' in request.resource.data) ||
+          (request.resource.data.sessionId is string && request.resource.data.sessionId.size() <= 128)) &&
+        (!('platform' in request.resource.data) ||
+          (request.resource.data.platform is string && request.resource.data.platform.size() <= 64)) &&
+        (!('entries' in request.resource.data) ||
+          (request.resource.data.entries is list && request.resource.data.entries.size() <= 200)) &&
+        (!('updatedAt' in request.resource.data) ||
+          (request.resource.data.updatedAt is string && request.resource.data.updatedAt.size() <= 64)) &&
+        request.resource.data.keys().size() <= 20;
+    }
+
     // ===============================================================
     // Multi-Tenant User Scope
     // ===============================================================
@@ -143,6 +158,14 @@ service cloud.firestore {
         allow read: if isOwner(userId);
         allow create: if isOwner(userId) && isValidMetaDoc() && uidUnchanged();
         allow update: if isOwner(userId) && isValidMetaDoc() && uidNotModified();
+        allow delete: if isOwner(userId);
+      }
+
+      // 7. Registros de telemetría diagnóstica remota:
+      match /diagnostics/{sessionId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidDiagnosticDoc() && uidUnchanged();
+        allow update: if isOwner(userId) && isValidDiagnosticDoc() && uidNotModified();
         allow delete: if isOwner(userId);
       }
     }
