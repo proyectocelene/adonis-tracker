@@ -1,16 +1,16 @@
 import {
   getPreviousDataForExercise
-} from '../exerciseMatcher.js';
+} from '@adonis/engine/utils/exerciseMatcher.js';
 import {
   getActiveMachineConfig
-} from '../machineManager.js';
+} from '@adonis/engine/utils/machineManager.js';
 import {
   calculate1RM,
   isEpleyReliable,
   extractCleanWorkingSets,
   getUnifiedExerciseTarget,
   roundToAttainableWeight
-} from '../../hooks/useWorkoutCalculations.js';
+} from '@adonis/engine/hooks/useWorkoutCalculations.js';
 
 function round1(val) {
   return Math.round((Number(val) || 0) * 10) / 10;

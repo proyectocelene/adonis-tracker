@@ -4,10 +4,14 @@
   "version": "0.0.0",
   "homepage": "https://coachv2-app.web.app",
   "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
+    "pretest": "node scripts/stageEngineForFunctions.js",
     "test": "vitest run",
     "test:watch": "vitest",
     "preview": "vite preview",
@@ -15,7 +19,7 @@
     "db:backup": "node scripts/adonis-db.js backup",
     "db:sanitize": "node scripts/adonis-db.js sanitize",
     "mcp:start": "node mcp/adonis-mcp-server.js",
-    "sync:mcp": "node scripts/syncSharedEngines.js",
+    "stage:functions": "node scripts/stageEngineForFunctions.js",
     "predeploy": "npm run build",
     "deploy": "npx firebase-tools deploy --only hosting --project coachv2-app",
     "deploy:rules": "npx firebase-tools deploy --only firestore:rules --project coachv2-app",
@@ -25,6 +29,7 @@
     "android:build": "npm run cap:sync && cd android && gradlew.bat assembleDebug"
   },
   "dependencies": {
+    "@adonis/engine": "*",
     "@capacitor-community/keep-awake": "^7.1.0",
     "@capacitor-firebase/authentication": "^7.5.0",
     "@capacitor/android": "^7.6.11",

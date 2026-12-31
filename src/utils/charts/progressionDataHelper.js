@@ -1,5 +1,5 @@
-import { calculate1RM, isEpleyReliable } from '../../hooks/useWorkoutCalculations.js';
-import { matchExercise } from '../exerciseMatcher.js';
+import { calculate1RM, isEpleyReliable } from '@adonis/engine/hooks/useWorkoutCalculations.js';
+import { matchExercise } from '@adonis/engine/utils/exerciseMatcher.js';
 
 /**
  * Parsea el rango de repeticiones objetivo de un ejercicio (ej. '10-12', '8-10', '15')

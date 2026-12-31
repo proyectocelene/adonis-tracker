@@ -3,8 +3,8 @@ import {
   X, TrendingUp, TrendingDown, Minus, Target, Sparkles, 
   Calendar, Award, Brain, Dumbbell, ShieldCheck, Clock, Zap
 } from 'lucide-react';
-import { calculate1RM, roundToAttainableWeight } from '../../hooks/useWorkoutCalculations';
-import { matchExercise, getHistoricalRecordsForExercise, getUnifiedCodeForExercise } from '../../utils/exerciseMatcher';
+import { calculate1RM, roundToAttainableWeight } from '@adonis/engine/hooks/useWorkoutCalculations.js';
+import { matchExercise, getHistoricalRecordsForExercise, getUnifiedCodeForExercise } from '@adonis/engine/utils/exerciseMatcher.js';
 
 const ExerciseProgressionChart = lazy(() => import('./ExerciseProgressionChart'));
 

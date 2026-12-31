@@ -1,7 +1,7 @@
 import React from 'react';
 import { Check, Calculator } from 'lucide-react';
-import { safeVibrate } from '../../../utils/setLoggerHelpers';
-import { getEffectiveMachineStep } from '../../../utils/machineManager';
+import { safeVibrate } from '@adonis/engine/utils/setLoggerHelpers.js';
+import { getEffectiveMachineStep } from '@adonis/engine/utils/machineManager.js';
 
 export default function SetRowInputs({
   setNum,

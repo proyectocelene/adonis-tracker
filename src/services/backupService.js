@@ -1,7 +1,7 @@
 import { db, sanitizeForFirestore } from './firebase.js';
 import { collection, getDocs, doc, getDoc, setDoc, deleteDoc, writeBatch } from 'firebase/firestore';
-import { scientificProtocol } from '../data/scientificProtocol.js';
-import { UNIFIED_EXERCISE_LIBRARY } from '../data/unifiedExerciseLibrary.js';
+import { scientificProtocol } from '@adonis/engine/data/scientificProtocol.js';
+import { UNIFIED_EXERCISE_LIBRARY } from '@adonis/engine/data/unifiedExerciseLibrary.js';
 import { stripInternalMetadata } from './storeSyncHelper.js';
 
 /**

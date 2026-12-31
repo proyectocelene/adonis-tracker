@@ -1,4 +1,4 @@
-import { UNIFIED_EXERCISE_LIBRARY } from '../data/unifiedExerciseLibrary';
+import { UNIFIED_EXERCISE_LIBRARY } from '@adonis/engine/data/unifiedExerciseLibrary.js';
 
 /**
  * Parser inteligente de texto libre o JSON para rutinas de entrenamiento.

@@ -1,6 +1,6 @@
 import React from 'react';
 import { X, Brain, Target, AlertTriangle, Clock, Layers, Sparkles } from 'lucide-react';
-import { analyzeExercisePerformance, roundToAttainableWeight } from '../../hooks/useWorkoutCalculations';
+import { analyzeExercisePerformance, roundToAttainableWeight } from '@adonis/engine/hooks/useWorkoutCalculations.js';
 
 export default function OverloadScienceModal({
   isOpen,

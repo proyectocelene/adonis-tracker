@@ -4,7 +4,7 @@ import {
   loadMachineProfilesForExercise,
   getActiveMachineConfig,
   saveMachineConfigAndProfiles
-} from '../useWorkoutCalculations';
+} from '@adonis/engine/hooks/useWorkoutCalculations.js';
 
 const EMPTY_OBJ = Object.freeze({});
 const EMPTY_ARR = Object.freeze([]);

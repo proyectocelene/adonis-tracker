@@ -8,7 +8,7 @@ import {
   calculatePhysiqueProjection,
   normalizeBodyComposition,
   calculateTruePhysiqueProjection
-} from '../utils/gamificationCalculations.js';
+} from '@adonis/engine/utils/gamificationCalculations.js';
 
 export {
   ADONIS_RANKS,

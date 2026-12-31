@@ -7,14 +7,14 @@ import {
 } from '../functions/lib/adonisCoachService.js';
 import { verifyBearerToken, MCP_TOOLS } from '../functions/lib/mcpDefinition.js';
 
-import { scientificProtocol as srcProtocol } from '../src/data/scientificProtocol.js';
-import { scientificProtocol as mcpProtocol } from '../functions/shared/data/scientificProtocol.js';
-import { analyzeExercisePerformance as srcAnalyze } from '../src/hooks/useWorkoutCalculations.js';
-import { analyzeExercisePerformance as mcpAnalyze } from '../functions/shared/hooks/useWorkoutCalculations.js';
-import { getWarmupPlan as srcWarmup } from '../src/utils/setLoggerHelpers.js';
-import { getWarmupPlan as mcpWarmup } from '../functions/shared/utils/setLoggerHelpers.js';
-import { calculateNutritionPrescription as srcNutrition } from '../src/utils/gamificationCalculations.js';
-import { calculateNutritionPrescription as mcpNutrition } from '../functions/shared/utils/gamificationCalculations.js';
+import { scientificProtocol as srcProtocol } from '@adonis/engine/data/scientificProtocol.js';
+import { scientificProtocol as mcpProtocol } from '../functions/vendor/adonis-engine/src/data/scientificProtocol.js';
+import { analyzeExercisePerformance as srcAnalyze } from '@adonis/engine/hooks/useWorkoutCalculations.js';
+import { analyzeExercisePerformance as mcpAnalyze } from '../functions/vendor/adonis-engine/src/hooks/useWorkoutCalculations.js';
+import { getWarmupPlan as srcWarmup } from '@adonis/engine/utils/setLoggerHelpers.js';
+import { getWarmupPlan as mcpWarmup } from '../functions/vendor/adonis-engine/src/utils/setLoggerHelpers.js';
+import { calculateNutritionPrescription as srcNutrition } from '@adonis/engine/utils/gamificationCalculations.js';
+import { calculateNutritionPrescription as mcpNutrition } from '../functions/vendor/adonis-engine/src/utils/gamificationCalculations.js';
 
 describe('Fase D+E: MCP Remoto HTTPS y Paridad Científica 100%', () => {
   it('verifyBearerToken acepta Bearer, x-api-key o query token válidos y rechaza los inválidos', () => {

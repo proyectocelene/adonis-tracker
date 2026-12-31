@@ -3,8 +3,8 @@ import { useProgressionChartState } from '../../hooks/charts/useProgressionChart
 import { useProgressionChartData } from '../../hooks/charts/useProgressionChartData.js';
 import { getWeightYDomain, getTonnageYDomain } from '../../utils/charts/progressionScales.js';
 import { EMPTY_ARRAY, EMPTY_OBJECT, TIMEFRAME_OPTIONS } from '../../utils/charts/chartConstants.js';
-import { getPreviousDataForExercise } from '../../utils/exerciseMatcher.js';
-import { getActiveMachineConfig } from '../../utils/machineManager.js';
+import { getPreviousDataForExercise } from '@adonis/engine/utils/exerciseMatcher.js';
+import { getActiveMachineConfig } from '@adonis/engine/utils/machineManager.js';
 import { computeExercisePeriodStats, buildNextSessionCardData } from '../../utils/charts/progressionStatsHelper.js';
 
 import ChartEmptyState from './progression/ChartEmptyState.jsx';

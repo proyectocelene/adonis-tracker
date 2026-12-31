@@ -1,5 +1,5 @@
 import { get, set, del } from 'idb-keyval';
-import { PROTOCOL_VERSION } from '../data/scientificProtocol.js';
+import { PROTOCOL_VERSION } from '@adonis/engine/data/scientificProtocol.js';
 
 export const DIAGNOSTIC_LOG_KEY = 'adonis_diagnostic_logs';
 export const MAX_DIAGNOSTIC_LOGS = 150;

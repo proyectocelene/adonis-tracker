@@ -2,7 +2,7 @@ import React, { useState, useRef } from 'react';
 import { useSyncedStore } from '../hooks/useSyncedStore';
 import { useWorkoutHistory } from '../hooks/useWorkoutHistory';
 import { clear } from 'idb-keyval';
-import { scientificProtocol } from '../data/scientificProtocol';
+import { scientificProtocol } from '@adonis/engine/data/scientificProtocol.js';
 import { useAuth } from '../contexts/AuthContext';
 import RoutineManagerModal from './workout/RoutineManagerModal';
 import HistorySessionCard from './history/HistorySessionCard';
@@ -14,8 +14,8 @@ import {
   formatSessionDate,
   getExercisesFromSession,
   getUnifiedCodeForExercise
-} from '../utils/exerciseMatcher';
-import { calculate1RM } from '../hooks/useWorkoutCalculations';
+} from '@adonis/engine/utils/exerciseMatcher.js';
+import { calculate1RM } from '@adonis/engine/hooks/useWorkoutCalculations.js';
 import { calculateMuscleGroupProgression } from '../utils/sessionDataHelper';
 import { 
   exportFullDatabase, 

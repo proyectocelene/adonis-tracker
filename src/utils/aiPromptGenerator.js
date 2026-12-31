@@ -1,5 +1,5 @@
-import { calculate1RM, isExerciseUnilateral } from '../hooks/useWorkoutCalculations.js';
-import { getPreviousDataForExercise, getUnifiedCodeForExercise } from './exerciseMatcher.js';
+import { calculate1RM, isExerciseUnilateral } from '@adonis/engine/hooks/useWorkoutCalculations.js';
+import { getPreviousDataForExercise, getUnifiedCodeForExercise } from '@adonis/engine/utils/exerciseMatcher.js';
 
 export function generateAISessionPrompt({
   currentDay = {},

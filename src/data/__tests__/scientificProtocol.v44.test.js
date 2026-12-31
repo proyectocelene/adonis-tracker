@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { scientificProtocol, PROTOCOL_VERSION } from '../scientificProtocol.js';
-import { UNIFIED_EXERCISE_LIBRARY } from '../unifiedExerciseLibrary.js';
-import { DEFAULT_ULTRAGYM_MACHINES, getActiveMachineConfig } from '../../utils/machineManager.js';
-import { getPreviousDataForExercise } from '../../utils/exerciseMatcher.js';
+import { scientificProtocol, PROTOCOL_VERSION } from '@adonis/engine/data/scientificProtocol.js';
+import { UNIFIED_EXERCISE_LIBRARY } from '@adonis/engine/data/unifiedExerciseLibrary.js';
+import { DEFAULT_ULTRAGYM_MACHINES, getActiveMachineConfig } from '@adonis/engine/utils/machineManager.js';
+import { getPreviousDataForExercise } from '@adonis/engine/utils/exerciseMatcher.js';
 
 describe('Protocolo Adonis v4.5.1 + Aislamiento entre máquinas', () => {
   it('a) suma exactamente 96 series de fuerza (16 exactas por día D1-D6) y cardio Zona 2 en D1-D6', () => {

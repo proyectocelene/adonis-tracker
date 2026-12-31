@@ -1,6 +1,6 @@
 import React from 'react';
 import { Dumbbell, X, Plus } from 'lucide-react';
-import { UNIFIED_EXERCISE_LIBRARY } from '../../data/unifiedExerciseLibrary';
+import { UNIFIED_EXERCISE_LIBRARY } from '@adonis/engine/data/unifiedExerciseLibrary.js';
 
 export default function AddCustomExerciseModal({
   isAddingExercise,

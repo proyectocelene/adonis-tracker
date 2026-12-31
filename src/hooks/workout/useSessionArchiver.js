@@ -1,5 +1,5 @@
-import { getUnifiedCodeForExercise } from '../../utils/exerciseMatcher';
-import { isExerciseUnilateral } from '../useWorkoutCalculations';
+import { getUnifiedCodeForExercise } from '@adonis/engine/utils/exerciseMatcher.js';
+import { isExerciseUnilateral } from '@adonis/engine/hooks/useWorkoutCalculations.js';
 
 export function useSessionArchiver({
   historySession,

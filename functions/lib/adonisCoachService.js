@@ -1,30 +1,30 @@
 import { getApps, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
-import { scientificProtocol, PROTOCOL_VERSION } from '../shared/data/scientificProtocol.js';
+import { scientificProtocol, PROTOCOL_VERSION } from '#adonis-engine/data/scientificProtocol.js';
 import {
   getUnifiedCodeForExercise,
   getHistoricalRecordsForExercise,
   getPreviousDataForExercise
-} from '../shared/utils/exerciseMatcher.js';
+} from '#adonis-engine/utils/exerciseMatcher.js';
 import {
   loadMachineProfilesForExercise,
   getActiveMachineConfig,
   resolveEffectiveMachineConfig
-} from '../shared/utils/machineManager.js';
+} from '#adonis-engine/utils/machineManager.js';
 import {
   analyzeExercisePerformance,
   calculate1RM,
   isEpleyReliable
-} from '../shared/hooks/useWorkoutCalculations.js';
-import { getWarmupPlan } from '../shared/utils/setLoggerHelpers.js';
+} from '#adonis-engine/hooks/useWorkoutCalculations.js';
+import { getWarmupPlan } from '#adonis-engine/utils/setLoggerHelpers.js';
 import {
   normalizeBodyComposition,
   calculateTruePhysiqueProjection,
   calculateNutritionPrescription,
   getRankForLevel,
   getLevelFromXp
-} from '../shared/utils/gamificationCalculations.js';
+} from '#adonis-engine/utils/gamificationCalculations.js';
 
 export const DEFAULT_USER_EMAIL = 'donato.mp3@gmail.com';
 export const DEFAULT_UID = '6TZZ3EukuQNCr5KlJv1QRL6kjM63';

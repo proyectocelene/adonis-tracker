@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { UNIFIED_EXERCISE_LIBRARY } from '../../data/unifiedExerciseLibrary';
+import { UNIFIED_EXERCISE_LIBRARY } from '@adonis/engine/data/unifiedExerciseLibrary.js';
 
 export function useCustomExerciseManager({
   baseDay,

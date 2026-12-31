@@ -1,7 +1,7 @@
 import React from 'react';
 import { RefreshCw, CheckCircle, Moon, Sun, Zap, MoonStar, XCircle } from 'lucide-react';
 import TimelineSelector from './TimelineSelector';
-import { formatSessionDate } from '../../utils/exerciseMatcher';
+import { formatSessionDate } from '@adonis/engine/utils/exerciseMatcher.js';
 import { useTheme } from '../../contexts/ThemeContext';
 
 export default function WorkoutHeader({

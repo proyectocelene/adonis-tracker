@@ -1,5 +1,5 @@
-import { getUnifiedCodeForExercise } from '../shared/utils/exerciseMatcher.js';
-import { calculate1RM, isEpleyReliable } from '../shared/hooks/useWorkoutCalculations.js';
+import { getUnifiedCodeForExercise } from '#adonis-engine/utils/exerciseMatcher.js';
+import { calculate1RM, isEpleyReliable } from '#adonis-engine/hooks/useWorkoutCalculations.js';
 
 /**
  * Extrae métricas agregadas por ejercicio (`unifiedCode`) de una sesión individual

@@ -1,10 +1,10 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useSyncedStore } from '../useSyncedStore';
-import { scientificProtocol, PROTOCOL_VERSION } from '../../data/scientificProtocol';
+import { scientificProtocol, PROTOCOL_VERSION } from '@adonis/engine/data/scientificProtocol.js';
 import { isSplitOverrideActive, distributePendingExercisesAcrossDays } from '../../utils/adaptiveRoutineEngine';
 import { detectUnfinishedExercisesFromPreviousSession } from '../../utils/pendingExercisesDetector';
 import { executeCleanSlate } from '../../services/cleanSlateService';
-import { purgeLegacyMachineStore } from '../../utils/machineManager';
+import { purgeLegacyMachineStore } from '@adonis/engine/utils/machineManager.js';
 import { filterActiveSkippedExercisesForDay, pruneExpiredSkipsForDay } from '../../utils/skippedExercisesHelper';
 
 export function useRoutineConfig({

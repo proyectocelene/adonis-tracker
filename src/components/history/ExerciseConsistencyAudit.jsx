@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { AlertTriangle, CheckCircle2, TrendingUp, TrendingDown, Minus, ArrowUpDown, Sparkles, Filter } from 'lucide-react';
-import { UNIFIED_EXERCISE_LIBRARY } from '../../data/unifiedExerciseLibrary';
-import { normalizeExerciseName, getUnifiedCodeForExercise } from '../../utils/exerciseMatcher';
+import { UNIFIED_EXERCISE_LIBRARY } from '@adonis/engine/data/unifiedExerciseLibrary.js';
+import { normalizeExerciseName, getUnifiedCodeForExercise } from '@adonis/engine/utils/exerciseMatcher.js';
 
 export default function ExerciseConsistencyAudit({ workoutHistory = [] }) {
   const [sortCriteria, setSortCriteria] = useState('least_adherent'); // 'least_adherent' | 'most_adherent' | 'most_progress'

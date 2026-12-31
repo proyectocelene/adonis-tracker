@@ -3,7 +3,7 @@ import { Scale, Target, Activity, Flame, Ruler, Sparkles, Dumbbell, Heart, Chevr
 import { 
   ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine 
 } from 'recharts';
-import { normalizeBodyComposition, calculateTruePhysiqueProjection, calculateNutritionPrescription } from '../../utils/gamificationCalculations';
+import { normalizeBodyComposition, calculateTruePhysiqueProjection, calculateNutritionPrescription } from '@adonis/engine/utils/gamificationCalculations.js';
 
 export default function BodyCompositionCard({
   bodyComposition,

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   getUnifiedCodeForExercise,
   getHistoricalRecordsForExercise
-} from '../src/utils/exerciseMatcher.js';
+} from '@adonis/engine/utils/exerciseMatcher.js';
 
 describe('exerciseMatcher', () => {
   describe('getUnifiedCodeForExercise', () => {

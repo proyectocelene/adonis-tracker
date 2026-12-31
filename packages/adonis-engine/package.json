@@ -1,0 +1,23 @@
+{
+  "name": "@adonis/engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared pure scientific training engine for Adonis Tracker (Web/PWA/Capacitor + Cloud Functions MCP)",
+  "exports": {
+    "./data/scientificProtocol": "./src/data/scientificProtocol.js",
+    "./data/scientificProtocol.js": "./src/data/scientificProtocol.js",
+    "./data/unifiedExerciseLibrary": "./src/data/unifiedExerciseLibrary.js",
+    "./data/unifiedExerciseLibrary.js": "./src/data/unifiedExerciseLibrary.js",
+    "./utils/exerciseMatcher": "./src/utils/exerciseMatcher.js",
+    "./utils/exerciseMatcher.js": "./src/utils/exerciseMatcher.js",
+    "./utils/machineManager": "./src/utils/machineManager.js",
+    "./utils/machineManager.js": "./src/utils/machineManager.js",
+    "./hooks/useWorkoutCalculations": "./src/hooks/useWorkoutCalculations.js",
+    "./hooks/useWorkoutCalculations.js": "./src/hooks/useWorkoutCalculations.js",
+    "./utils/setLoggerHelpers": "./src/utils/setLoggerHelpers.js",
+    "./utils/setLoggerHelpers.js": "./src/utils/setLoggerHelpers.js",
+    "./utils/gamificationCalculations": "./src/utils/gamificationCalculations.js",
+    "./utils/gamificationCalculations.js": "./src/utils/gamificationCalculations.js"
+  }
+}

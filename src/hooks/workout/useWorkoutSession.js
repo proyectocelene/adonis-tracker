@@ -9,7 +9,7 @@ import {
 } from '../../utils/sessionDataHelper';
 import { useSessionUpdater } from './useSessionUpdater';
 import { useSessionArchiver } from './useSessionArchiver';
-import { getUnifiedCodeForExercise } from '../../utils/exerciseMatcher';
+import { getUnifiedCodeForExercise } from '@adonis/engine/utils/exerciseMatcher.js';
 
 export function useWorkoutSession({
   selectedDateKey,

@@ -3,7 +3,7 @@ import PlateCalculatorModal from '../PlateCalculatorModal';
 import OverloadScienceModal from '../OverloadScienceModal';
 import MachineConfigModal from '../MachineConfigModal';
 import ExerciseFeedbackModal from '../ExerciseFeedbackModal';
-import { getApparatusType } from '../../../utils/setLoggerHelpers';
+import { getApparatusType } from '@adonis/engine/utils/setLoggerHelpers.js';
 
 export default function SetLoggerModals({
   plateModal,

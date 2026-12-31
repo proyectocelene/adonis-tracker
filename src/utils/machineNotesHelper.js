@@ -1,4 +1,4 @@
-import { getUnifiedCodeForExercise } from './exerciseMatcher.js';
+import { getUnifiedCodeForExercise } from '@adonis/engine/utils/exerciseMatcher.js';
 
 /**
  * Parsea una lista libre de pesos de placas (ej. "10, 30, 50, 70" o "10 30 50 70")

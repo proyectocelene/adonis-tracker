@@ -60,7 +60,7 @@
       "source": "functions",
       "codebase": "default",
       "predeploy": [
-        "node scripts/syncSharedEngines.js"
+        "node scripts/stageEngineForFunctions.js"
       ],
       "ignore": [
         "node_modules",

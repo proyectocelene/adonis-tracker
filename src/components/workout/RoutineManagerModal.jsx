@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X, Layers, BookOpen, Sparkles } from 'lucide-react';
-import { scientificProtocol } from '../../data/scientificProtocol';
+import { scientificProtocol } from '@adonis/engine/data/scientificProtocol.js';
 import { useModal } from '../common/UIComponents';
 import { parseRoutineInput } from '../../utils/routineParser';
 import RoutineActiveView from './RoutineActiveView';

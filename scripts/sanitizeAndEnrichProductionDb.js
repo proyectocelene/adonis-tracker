@@ -15,10 +15,10 @@ import {
   createAutoBackup,
   sanitizeForFirestoreAdmin
 } from './lib/adminFirestore.js';
-import { getUnifiedCodeForExercise } from '../src/utils/exerciseMatcher.js';
-import { isExerciseUnilateral } from '../src/hooks/useWorkoutCalculations.js';
-import { UNIFIED_EXERCISE_LIBRARY } from '../src/data/unifiedExerciseLibrary.js';
-import { scientificProtocol, PROTOCOL_VERSION } from '../src/data/scientificProtocol.js';
+import { getUnifiedCodeForExercise } from '@adonis/engine/utils/exerciseMatcher.js';
+import { isExerciseUnilateral } from '@adonis/engine/hooks/useWorkoutCalculations.js';
+import { UNIFIED_EXERCISE_LIBRARY } from '@adonis/engine/data/unifiedExerciseLibrary.js';
+import { scientificProtocol, PROTOCOL_VERSION } from '@adonis/engine/data/scientificProtocol.js';
 import { mergeSessionIntoExerciseStats } from '../functions/lib/exerciseStatsHelper.js';
 
 const OBSOLETE_STORE_KEYS = [

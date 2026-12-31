@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { calculate1RM, isExerciseUnilateral, getMachineStorageKey } from '../useWorkoutCalculations';
+import { calculate1RM, isExerciseUnilateral, getMachineStorageKey } from '@adonis/engine/hooks/useWorkoutCalculations.js';
 import { shareOrExportWorkout, downloadWorkoutJSON } from '../../services/workoutExportService';
 import { generateAISessionPrompt } from '../../utils/aiPromptGenerator';
-import { getPreviousDataForExercise } from '../../utils/exerciseMatcher';
+import { getPreviousDataForExercise } from '@adonis/engine/utils/exerciseMatcher.js';
 
 export function useWorkoutAIAndExports({
   currentDay,

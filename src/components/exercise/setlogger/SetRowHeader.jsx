@@ -1,5 +1,5 @@
 import React from 'react';
-import { safeVibrate } from '../../../utils/setLoggerHelpers';
+import { safeVibrate } from '@adonis/engine/utils/setLoggerHelpers.js';
 
 export default function SetRowHeader({
   setNum,

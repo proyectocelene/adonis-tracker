@@ -3,14 +3,14 @@ import {
   DEFAULT_ULTRAGYM_MACHINES,
   getExerciseMachineKeys,
   sanitizeMachineProfile
-} from '../src/utils/machineManager.js';
+} from '@adonis/engine/utils/machineManager.js';
 import {
   roundToAttainableWeight,
   getNextAttainableWeight,
   getUnifiedExerciseTarget
-} from '../src/hooks/useWorkoutCalculations.js';
-import { getWarmupPlan } from '../src/utils/setLoggerHelpers.js';
-import { getUnifiedCodeForExercise, getHistoricalRecordsForExercise } from '../src/utils/exerciseMatcher.js';
+} from '@adonis/engine/hooks/useWorkoutCalculations.js';
+import { getWarmupPlan } from '@adonis/engine/utils/setLoggerHelpers.js';
+import { getUnifiedCodeForExercise, getHistoricalRecordsForExercise } from '@adonis/engine/utils/exerciseMatcher.js';
 
 describe('Fase A: Swaps en gráficas, calentamientos exactos y tope de mancuernas', () => {
   describe('1. Aislamiento de ejercicios sustituidos (Swap)', () => {

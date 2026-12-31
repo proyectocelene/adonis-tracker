@@ -10,8 +10,8 @@ import {
   calculate1RM,
   isEpleyReliable,
   calculate1RMWithMeta
-} from '../useWorkoutCalculations.js';
-import { purgeLegacyMachineStore } from '../../utils/machineManager.js';
+} from '@adonis/engine/hooks/useWorkoutCalculations.js';
+import { purgeLegacyMachineStore } from '@adonis/engine/utils/machineManager.js';
 import { calculateSessionVolumeAndSets } from '../../utils/sessionDataHelper.js';
 
 describe('Progression Engine v4.4 + Perfiles ULTRAGYM', () => {

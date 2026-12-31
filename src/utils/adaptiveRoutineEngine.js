@@ -5,7 +5,7 @@
 // 2. Reestructuración de microciclos de 6 días a 5, 4 y 3 días con preservación estricta de códigos canónicos
 // 3. Control de expiración automática de overrides semanales (vencimiento los domingos a las 23:59)
 
-import { scientificProtocol } from '../data/scientificProtocol.js';
+import { scientificProtocol } from '@adonis/engine/data/scientificProtocol.js';
 
 /**
  * Evalúa el estado de fatiga acumulada para recomendar Deload (reactivo o proactivo).

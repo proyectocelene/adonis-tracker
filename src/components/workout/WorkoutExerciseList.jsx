@@ -2,7 +2,7 @@ import React from 'react';
 import { Dumbbell, Watch } from 'lucide-react';
 import ExerciseRow from '../ExerciseRow';
 import CardioLogger from '../CardioLogger';
-import { getPreviousDataForExercise } from '../../utils/exerciseMatcher';
+import { getPreviousDataForExercise } from '@adonis/engine/utils/exerciseMatcher.js';
 
 export default function WorkoutExerciseList({
   exercises = [],

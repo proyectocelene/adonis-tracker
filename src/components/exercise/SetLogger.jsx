@@ -4,14 +4,14 @@ import {
   isExerciseUnilateral,
   calculate1RM,
   isEpleyReliable
-} from '../../hooks/useWorkoutCalculations';
-import { getHistoricalRecordsForExercise } from '../../utils/exerciseMatcher';
+} from '@adonis/engine/hooks/useWorkoutCalculations.js';
+import { getHistoricalRecordsForExercise } from '@adonis/engine/utils/exerciseMatcher.js';
 import { 
   getWarmupPlan, 
   isStrictlyBilateralExercise, 
   EMPTY_OBJECT, 
   EMPTY_ARRAY 
-} from '../../utils/setLoggerHelpers';
+} from '@adonis/engine/utils/setLoggerHelpers.js';
 import { useSetLoggerMachineConfig } from '../../hooks/exercise/useSetLoggerMachineConfig';
 import SetLoggerHeader from './setlogger/SetLoggerHeader';
 import QuickMachineNoteBar from './setlogger/QuickMachineNoteBar';

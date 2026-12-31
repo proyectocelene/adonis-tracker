@@ -1,4 +1,4 @@
-import { calculateVolume, isExerciseUnilateral } from '../hooks/useWorkoutCalculations';
+import { calculateVolume, isExerciseUnilateral } from '@adonis/engine/hooks/useWorkoutCalculations.js';
 
 /**
  * Busca de forma segura una sesión en el historial para la fecha seleccionada.

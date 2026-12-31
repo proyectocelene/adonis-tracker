@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { scientificProtocol } from '../data/scientificProtocol';
+import { scientificProtocol } from '@adonis/engine/data/scientificProtocol.js';
 import MonthlyCalendar from './workout/MonthlyCalendar';
 import GamificationDashboard from './gamification/GamificationDashboard';
 import WorkoutHeader from './workout/WorkoutHeader';

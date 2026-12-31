@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { sanitizeMachineProfile } from '../../src/utils/machineManager.js';
-import { getUnifiedCodeForExercise, getHistoricalRecordsForExercise } from '../../src/utils/exerciseMatcher.js';
+import { sanitizeMachineProfile } from '@adonis/engine/utils/machineManager.js';
+import { getUnifiedCodeForExercise, getHistoricalRecordsForExercise } from '@adonis/engine/utils/exerciseMatcher.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

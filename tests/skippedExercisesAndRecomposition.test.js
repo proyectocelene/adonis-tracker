@@ -8,7 +8,7 @@ import {
 import {
   calculateNutritionPrescription,
   calculateTruePhysiqueProjection
-} from '../src/utils/gamificationCalculations.js';
+} from '@adonis/engine/utils/gamificationCalculations.js';
 
 describe('Firestore nested key deletion (buildFirestoreMergeValue)', () => {
   const sentinel = () => ({ __type: 'deleteField' });

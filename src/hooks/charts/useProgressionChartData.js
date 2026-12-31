@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { getHistoricalRecordsForExercise, parseUnifiedCode } from '../../utils/exerciseMatcher.js';
+import { getHistoricalRecordsForExercise, parseUnifiedCode } from '@adonis/engine/utils/exerciseMatcher.js';
 import { EMPTY_ARRAY, EMPTY_OBJECT } from '../../utils/charts/chartConstants.js';
 import {
   parseTargetRepsRange,

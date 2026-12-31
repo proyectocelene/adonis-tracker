@@ -6,11 +6,11 @@ import SetLogger from './exercise/SetLogger';
 import ExerciseNotes from './exercise/ExerciseNotes';
 import ExerciseBiomechanics from './exercise/ExerciseBiomechanics';
 import ExerciseSwap from './exercise/ExerciseSwap';
-import { calculateSmartWarmup, getLoadRecommendation, getOverloadTarget, isExerciseUnilateral, loadMachineProfilesForExercise, getActiveMachineConfig } from '../hooks/useWorkoutCalculations';
+import { calculateSmartWarmup, getLoadRecommendation, getOverloadTarget, isExerciseUnilateral, loadMachineProfilesForExercise, getActiveMachineConfig } from '@adonis/engine/hooks/useWorkoutCalculations.js';
 import { useGlobalTimer, parseRestSecondsFromPrescribed } from '../contexts/GlobalTimerContext';
 import { useSyncedStore } from '../hooks/useSyncedStore';
-import { UNIFIED_EXERCISE_LIBRARY } from '../data/unifiedExerciseLibrary';
-import { normalizeExerciseName, getUnifiedCodeForExercise } from '../utils/exerciseMatcher';
+import { UNIFIED_EXERCISE_LIBRARY } from '@adonis/engine/data/unifiedExerciseLibrary.js';
+import { normalizeExerciseName, getUnifiedCodeForExercise } from '@adonis/engine/utils/exerciseMatcher.js';
 import { loadPersistedUiSession, savePersistedUiSession } from '../utils/uiSessionPersistence';
 
 export default function ExerciseRow({

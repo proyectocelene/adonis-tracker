@@ -1,6 +1,6 @@
 import React from 'react';
-import { calculate1RM, getOverloadTarget, isEpleyReliable } from '../../../hooks/useWorkoutCalculations';
-import { getSetCompletedBadge, getRpeColorStyle } from '../../../utils/setLoggerHelpers';
+import { calculate1RM, getOverloadTarget, isEpleyReliable } from '@adonis/engine/hooks/useWorkoutCalculations.js';
+import { getSetCompletedBadge, getRpeColorStyle } from '@adonis/engine/utils/setLoggerHelpers.js';
 import SetRowHeader from './SetRowHeader';
 import SetRowInputs from './SetRowInputs';
 

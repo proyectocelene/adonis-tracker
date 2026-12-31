@@ -1,6 +1,6 @@
 import React from 'react';
 import { Flame, Check, Calculator } from 'lucide-react';
-import { safeVibrate } from '../../../utils/setLoggerHelpers';
+import { safeVibrate } from '@adonis/engine/utils/setLoggerHelpers.js';
 
 export default function SetLoggerWarmup({
   isFloorMismatch,

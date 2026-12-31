@@ -1,4 +1,4 @@
-import { roundToAttainableWeight, getNextAttainableWeight } from '../../hooks/useWorkoutCalculations.js';
+import { roundToAttainableWeight, getNextAttainableWeight } from '@adonis/engine/hooks/useWorkoutCalculations.js';
 
 /**
  * Calcula la tasa de adaptación miofibrilar y genera proyecciones científicas

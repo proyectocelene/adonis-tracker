@@ -6,7 +6,7 @@ import {
   getSetCompletedBadge,
   getRpeColorStyle,
   safeVibrate
-} from '../src/utils/setLoggerHelpers';
+} from '@adonis/engine/utils/setLoggerHelpers.js';
 
 describe('setLoggerHelpers', () => {
   describe('getWarmupPlan', () => {

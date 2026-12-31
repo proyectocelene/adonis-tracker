@@ -4,7 +4,7 @@ import {
   calculateVolume,
   isExerciseUnilateral,
   calculateAverageRPE
-} from '../src/hooks/useWorkoutCalculations.js';
+} from '@adonis/engine/hooks/useWorkoutCalculations.js';
 
 describe('workoutCalculations', () => {
   describe('calculate1RM (Fórmula de Epley)', () => {

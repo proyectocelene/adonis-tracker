@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { UNIFIED_EXERCISE_LIBRARY } from '../../data/unifiedExerciseLibrary';
+import { UNIFIED_EXERCISE_LIBRARY } from '@adonis/engine/data/unifiedExerciseLibrary.js';
 import { useSyncedStore } from '../../hooks/useSyncedStore';
 
 export default function ExerciseSwap({

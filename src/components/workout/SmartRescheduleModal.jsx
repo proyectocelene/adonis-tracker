@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { X, Calendar, Zap, RotateCcw, Clock, ShieldCheck, CheckCircle2, ArrowRight, Trash2, Dumbbell, Layers, RefreshCw, Sparkles, Scale } from 'lucide-react';
 import { generateAdaptiveSplit, getEndOfWeekExpirationDate } from '../../utils/adaptiveRoutineEngine';
-import { scientificProtocol } from '../../data/scientificProtocol';
+import { scientificProtocol } from '@adonis/engine/data/scientificProtocol.js';
 
 export default function SmartRescheduleModal({
   isOpen,

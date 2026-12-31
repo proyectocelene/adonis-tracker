@@ -3,6 +3,9 @@
   "description": "Remote HTTPS MCP Server (Streamable HTTP) for Adonis Tracker / Coach V2 on Firebase Functions v2",
   "type": "module",
   "main": "index.js",
+  "imports": {
+    "#adonis-engine/*": "./vendor/adonis-engine/src/*"
+  },
   "engines": {
     "node": "22"
   },

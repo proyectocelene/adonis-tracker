@@ -1,5 +1,5 @@
 import React from 'react';
-import { scientificProtocol } from '../../data/scientificProtocol';
+import { scientificProtocol } from '@adonis/engine/data/scientificProtocol.js';
 import SmartRescheduleModal from './SmartRescheduleModal';
 import AddCustomExerciseModal from './AddCustomExerciseModal';
 import GlosarioModal from '../common/GlosarioModal';

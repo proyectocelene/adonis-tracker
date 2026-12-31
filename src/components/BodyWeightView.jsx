@@ -10,7 +10,7 @@ import WeightChartSection from './bodyweight/WeightChartSection';
 import WeightHistoryList from './bodyweight/WeightHistoryList';
 import BodyCompositionCard from './bodyweight/BodyCompositionCard';
 import BodyCompositionModal from './gamification/BodyCompositionModal';
-import { normalizeBodyComposition } from '../utils/gamificationCalculations';
+import { normalizeBodyComposition } from '@adonis/engine/utils/gamificationCalculations.js';
 import { useWorkoutHistory } from '../hooks/useWorkoutHistory';
 
 export default function BodyWeightView() {
