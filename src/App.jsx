@@ -2,6 +2,7 @@ import React, { useEffect, useState, lazy, Suspense } from 'react';
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import BottomNav from './components/BottomNav';
 import { ModalProvider, PwaInstallBanner, useModal } from './components/common/UIComponents';
+import OtaUpdateBanner from './components/common/OtaUpdateBanner';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 import { Loader2 } from 'lucide-react';
@@ -145,6 +146,7 @@ function AppContent() {
   return (
     <Router>
       <div style={{ maxWidth: '640px', margin: '0 auto', padding: '0 4px' }}>
+        <OtaUpdateBanner />
         {swUpdateAvailable && (
           <div style={{
             margin: '8px 8px 4px 8px',

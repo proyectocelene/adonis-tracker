@@ -33,7 +33,7 @@ const IGNORE_DIRS = new Set([
   '.git',
 ]);
 
-const VALID_EXTS = new Set(['.js', '.jsx', '.css', '.java']);
+const VALID_EXTS = new Set(['.js', '.jsx', '.css', '.java', '.kt']);
 
 const ENTRY_POINTS = new Set([
   'src/main.jsx',
@@ -42,6 +42,10 @@ const ENTRY_POINTS = new Set([
   'android/app/src/main/java/com/donat/adonistracker/MainActivity.java',
   'android/app/src/main/java/com/donat/adonistracker/RestTimerService.java',
   'android/app/src/main/java/com/donat/adonistracker/SystemTimerPlugin.java',
+  'android/app/src/main/java/com/donat/adonistracker/HealthConnectPlugin.kt',
+  'android/app/src/main/java/com/donat/adonistracker/PermissionsRationaleActivity.java',
+  'android/app/src/main/java/com/donat/adonistracker/AdonisWidgetProvider.java',
+  'android/app/src/main/java/com/donat/adonistracker/AdonisWidgetPlugin.java',
 ]);
 
 const MONOLITH_LINE_THRESHOLD = 450;

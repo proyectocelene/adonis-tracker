@@ -5,9 +5,12 @@
 > Para detectar código muerto/exports sin usar: `npm run audit:deadcode` (Knip)
 
 ## 1. Resumen del Repositorio
-- **Archivos analizados:** 155 (46,169 líneas totales)
+- **Archivos analizados:** 162 (47,200 líneas totales)
 - **Archivos grandes (≥ 450 líneas):** 28
-- **Posibles huérfanos (0 imports internos y no son entrypoint):** 0
+- **Posibles huérfanos (0 imports internos y no son entrypoint):** 1
+
+### ⚠️ Posibles archivos huérfanos detectados
+- `src/components/common/GymMembershipReminder.jsx` (383L) — Componente de interfaz (GymMembershipReminder)
 
 ### 📦 Archivos más grandes (vigilar si crecen)
 - `packages/adonis-engine/src/data/unifiedExerciseLibrary.js` — **2725 líneas** (9 consumidores)
@@ -15,7 +18,7 @@
 - `packages/adonis-engine/src/hooks/useWorkoutCalculations.js` — **1237 líneas** (19 consumidores)
 - `src/components/exercise/MachineConfigModal.jsx` — **1186 líneas** (1 consumidores)
 - `functions/lib/adonisCoachService.js` — **1141 líneas** (2 consumidores)
-- `src/services/diagnosticLogService.js` — **794 líneas** (8 consumidores)
+- `src/services/diagnosticLogService.js` — **794 líneas** (9 consumidores)
 - `packages/adonis-engine/src/data/scientificProtocol.js` — **750 líneas** (13 consumidores)
 - `src/components/bodyweight/BodyCompositionCard.jsx` — **743 líneas** (1 consumidores)
 - `src/components/gamification/BodyCompositionModal.jsx` — **724 líneas** (2 consumidores)
@@ -43,7 +46,11 @@
 
 | Archivo | Líneas | Qué hace | Conecta hacia (imports internos) | Usado por (quién lo importa) |
 |---|---:|---|---|---|
-| `MainActivity.java` | 16 | Componente nativo Android (MainActivity) | `SystemTimerPlugin.java` | `RestTimerService.java` |
+| `AdonisWidgetPlugin.java` | 43 | Componente nativo Android (AdonisWidgetPlugin) | `AdonisWidgetProvider.java` | `MainActivity.java` |
+| `AdonisWidgetProvider.java` | 69 | Componente nativo Android (AdonisWidgetProvider) | `MainActivity.java` | `AdonisWidgetPlugin.java` |
+| `HealthConnectPlugin.kt` | 262 | Módulo (HealthConnectPlugin) | — | *(entrypoint)* |
+| `MainActivity.java` | 18 | Componente nativo Android (MainActivity) | `AdonisWidgetPlugin.java`, `SystemTimerPlugin.java` | `AdonisWidgetProvider.java`, `RestTimerService.java` |
+| `PermissionsRationaleActivity.java` | 29 | Componente nativo Android (PermissionsRationaleActivity) | — | *(entrypoint)* |
 | `RestTimerService.java` | 281 | Componente nativo Android (RestTimerService) | `MainActivity.java` | `SystemTimerPlugin.java` |
 | `SystemTimerPlugin.java` | 114 | Componente nativo Android (SystemTimerPlugin) | `RestTimerService.java` | `MainActivity.java` |
 
@@ -95,9 +102,9 @@
 | Archivo | Líneas | Qué hace | Conecta hacia (imports internos) | Usado por (quién lo importa) |
 |---|---:|---|---|---|
 | `adonis-db.js` | 86 | Adonis Tracker — CLI de administración segura de Firestore. Uso: | `adminFirestore.js` | *(entrypoint)* |
-| `buildOtaBundle.js` | 111 | Empaqueta `dist/` (excluyendo cualquier carpeta `ota/`) en `ota-staging/ota/bundle-<version>.zip` y genera `ota-staging/ota/ota-manifest.json` con checksum SHA-256 en hexadecimal m | — | *(entrypoint)* |
+| `buildOtaBundle.js` | 126 | Empaqueta `dist/` (excluyendo cualquier carpeta `ota/`) en `ota-staging/ota/bundle-<version>.zip` y genera `ota-staging/ota/ota-manifest.json` con checksum SHA-256 en hexadecimal m | — | *(entrypoint)* |
 | `cleanSyntheticSessions.js` | 100 | UTILIDAD DE MANTENIMIENTO: PURGA SEGURA DE SESIONES SINTÉTICAS DE PRUEBA ⚠️ ATENCIÓN: Este script NO se ejecuta automáticamente. | — | *(entrypoint)* |
-| `generateCodeMap.js` | 391 | Generador automático del Índice Completo Archivo-por-Archivo (docs/FILE_INDEX.md) y herramienta de rastreo de dependencias (--trace <archivo>). | — | *(entrypoint)* |
+| `generateCodeMap.js` | 395 | Generador automático del Índice Completo Archivo-por-Archivo (docs/FILE_INDEX.md) y herramienta de rastreo de dependencias (--trace <archivo>). | — | *(entrypoint)* |
 | `sanitizeAndEnrichProductionDb.js` | 179 | Script de Sanitización y Enriquecimiento de Firestore en Producción (Fase 6B). - Por defecto corre en modo `--dry-run` (solo reporta). | `exerciseStatsHelper.js`, `scientificProtocol.js`, `unifiedExerciseLibrary.js`, `useWorkoutCalculations.js`, `exerciseMatcher.js`, `adminFirestore.js` | *(entrypoint)* |
 | `stageEngineForFunctions.js` | 37 | Copia la única fuente de verdad (`packages/adonis-engine/src/`) hacia `functions/vendor/adonis-engine/src/` (carpeta ignorada en Git) antes de | — | *(entrypoint)* |
 
@@ -111,7 +118,7 @@
 
 | Archivo | Líneas | Qué hace | Conecta hacia (imports internos) | Usado por (quién lo importa) |
 |---|---:|---|---|---|
-| `App.jsx` | 221 | Módulo (App) | `BodyWeightView.jsx`, `BottomNav.jsx`, `HistoryView.jsx`, `LoginScreen.jsx`, `WorkoutDay.jsx`, `ErrorBoundary.jsx`, `UIComponents.jsx`, `AuthContext.jsx`, `GlobalTimerContext.jsx`, `ThemeContext.jsx`, `diagnosticLogService.js`, `migrationService.js`, `nativeBridge.js` | `main.jsx` |
+| `App.jsx` | 223 | Módulo (App) | `BodyWeightView.jsx`, `BottomNav.jsx`, `HistoryView.jsx`, `LoginScreen.jsx`, `WorkoutDay.jsx`, `ErrorBoundary.jsx`, `OtaUpdateBanner.jsx`, `UIComponents.jsx`, `AuthContext.jsx`, `GlobalTimerContext.jsx`, `ThemeContext.jsx`, `diagnosticLogService.js`, `migrationService.js`, `nativeBridge.js` | `main.jsx` |
 | `index.css` 🔴 | 511 | Estilos globales/base (index) | — | `main.jsx` |
 | `main.jsx` | 111 | Módulo (main) | `scientificProtocol.js`, `App.jsx`, `index.css`, `diagnosticLogService.js` | *(entrypoint)* |
 
@@ -119,20 +126,21 @@
 
 | Archivo | Líneas | Qué hace | Conecta hacia (imports internos) | Usado por (quién lo importa) |
 |---|---:|---|---|---|
-| `BodyWeightView.jsx` 🔴 | 508 | Componente de interfaz (BodyWeightView) | `gamificationCalculations.js`, `BodyCompositionCard.jsx`, `WeightChartSection.jsx`, `WeightEntryModal.jsx`, `WeightHistoryList.jsx`, `WeightMetricsSummary.jsx`, `constants.js`, `GymMembershipReminder.jsx`, `UIComponents.jsx`, `BodyCompositionModal.jsx`, `useSyncedStore.js`, `useWorkoutHistory.js`, `uiSessionPersistence.js` | `App.jsx` |
+| `BodyWeightView.jsx` 🔴 | 531 | Componente de interfaz (BodyWeightView) | `gamificationCalculations.js`, `BodyCompositionCard.jsx`, `HealthConnectSyncCard.jsx`, `WeightChartSection.jsx`, `WeightEntryModal.jsx`, `WeightHistoryList.jsx`, `WeightMetricsSummary.jsx`, `constants.js`, `UIComponents.jsx`, `BodyCompositionModal.jsx`, `useSyncedStore.js`, `useWorkoutHistory.js`, `healthConnectService.js`, `uiSessionPersistence.js` | `App.jsx` |
 | `BottomNav.jsx` | 41 | Componente de interfaz (BottomNav) | — | `App.jsx` |
 | `CardioLogger.jsx` | 271 | Componente de interfaz (CardioLogger) | `CardioHeader.jsx`, `TreadmillSection.jsx`, `WatchCalibrationSection.jsx`, `useCardioState.js`, `useCardioTimer.js` | `WorkoutExerciseList.jsx` |
 | `ConsistencyHeatmap.jsx` 🔴 | 472 | Componente de interfaz (ConsistencyHeatmap) | `UIComponents.jsx` | `HistoryChartsView.jsx` |
 | `ExerciseRow.jsx` 🔴 | 646 | Componente de interfaz (ExerciseRow) | `unifiedExerciseLibrary.js`, `useWorkoutCalculations.js`, `exerciseMatcher.js`, `UIComponents.jsx`, `ExerciseBiomechanics.jsx`, `ExerciseHeader.jsx`, `ExerciseNotes.jsx`, `ExerciseSwap.jsx`, `RestTimer.jsx`, `SetLogger.jsx`, `GlobalTimerContext.jsx`, `useSyncedStore.js`, `uiSessionPersistence.js` | `WorkoutExerciseList.jsx` |
 | `HistoryView.jsx` 🔴 | 613 | Componente de interfaz (HistoryView) | `scientificProtocol.js`, `useWorkoutCalculations.js`, `exerciseMatcher.js`, `UIComponents.jsx`, `DataBackupModal.jsx`, `HistoryChartsView.jsx`, `HistoryProgressionView.jsx`, `HistorySessionCard.jsx`, `RoutineManagerModal.jsx`, `AuthContext.jsx`, `useSyncedStore.js`, `useWorkoutHistory.js`, `backupService.js`, `sessionDataHelper.js` | `App.jsx` |
 | `LoginScreen.jsx` | 77 | Componente de interfaz (LoginScreen) | `AuthContext.jsx` | `App.jsx` |
-| `WorkoutDay.jsx` | 423 | Componente de interfaz (WorkoutDay) | `scientificProtocol.js`, `UIComponents.jsx`, `GamificationDashboard.jsx`, `AIAnalysisCard.jsx`, `DeloadMonitoringCard.jsx`, `GeneralWarmupBanner.jsx`, `MonthlyCalendar.jsx`, `MorningCardioBanner.jsx`, `PendingExercisesBanner.jsx`, `SundayRecoveryDashboard.jsx`, `WorkoutExerciseList.jsx`, `WorkoutFooterControls.jsx`, `WorkoutHeader.jsx`, `WorkoutLiveStats.jsx`, `WorkoutModals.jsx`, `AuthContext.jsx`, `useWorkoutDayState.js`, `uiSessionPersistence.js` | `App.jsx` |
+| `WorkoutDay.jsx` | 442 | Componente de interfaz (WorkoutDay) | `scientificProtocol.js`, `UIComponents.jsx`, `GamificationDashboard.jsx`, `AIAnalysisCard.jsx`, `DeloadMonitoringCard.jsx`, `GeneralWarmupBanner.jsx`, `MonthlyCalendar.jsx`, `MorningCardioBanner.jsx`, `PendingExercisesBanner.jsx`, `SundayRecoveryDashboard.jsx`, `WorkoutExerciseList.jsx`, `WorkoutFooterControls.jsx`, `WorkoutHeader.jsx`, `WorkoutLiveStats.jsx`, `WorkoutModals.jsx`, `AuthContext.jsx`, `useWorkoutDayState.js`, `healthConnectService.js`, `uiSessionPersistence.js` | `App.jsx` |
 
 ### 📁 `src/components/bodyweight/`
 
 | Archivo | Líneas | Qué hace | Conecta hacia (imports internos) | Usado por (quién lo importa) |
 |---|---:|---|---|---|
 | `BodyCompositionCard.jsx` 🔴 | 743 | Componente de interfaz (BodyCompositionCard) | `gamificationCalculations.js` | `BodyWeightView.jsx` |
+| `HealthConnectSyncCard.jsx` | 180 | Componente de interfaz (HealthConnectSyncCard) | `healthConnectService.js` | `BodyWeightView.jsx` |
 | `WeightChartSection.jsx` | 198 | Componente de interfaz (WeightChartSection) | `constants.js`, `ErrorBoundary.jsx` | `BodyWeightView.jsx` |
 | `WeightEntryModal.jsx` | 424 | Componente de interfaz (WeightEntryModal) | `constants.js` | `BodyWeightView.jsx` |
 | `WeightHistoryList.jsx` | 108 | Componente de interfaz (WeightHistoryList) | `constants.js` | `BodyWeightView.jsx` |
@@ -153,7 +161,8 @@
 |---|---:|---|---|---|
 | `ErrorBoundary.jsx` | 191 | Componente de interfaz (ErrorBoundary) | `diagnosticLogService.js` | `App.jsx`, `WeightChartSection.jsx`, `HistoryChartsView.jsx` |
 | `GlosarioModal.jsx` | 166 | Componente de interfaz (GlosarioModal) | — | `WorkoutModals.jsx` |
-| `GymMembershipReminder.jsx` | 383 | Componente de interfaz (GymMembershipReminder) | `UIComponents.jsx`, `useSyncedStore.js` | `BodyWeightView.jsx` |
+| `GymMembershipReminder.jsx` ⚠️ HUÉRFANO | 383 | Componente de interfaz (GymMembershipReminder) | `UIComponents.jsx`, `useSyncedStore.js` | **⚠️ 0 usos** |
+| `OtaUpdateBanner.jsx` | 137 | Componente de interfaz (OtaUpdateBanner) | `otaUpdater.js` | `App.jsx` |
 | `UIComponents.jsx` 🔴 | 606 | Componente de interfaz (UIComponents) | — | `App.jsx`, `BodyWeightView.jsx`, `ConsistencyHeatmap.jsx`, `ExerciseRow.jsx`, `HistoryView.jsx`, `WorkoutDay.jsx`, `GymMembershipReminder.jsx`, `GamifiedHeatmap.jsx` (+3) |
 
 ### 📁 `src/components/exercise/`
@@ -307,11 +316,12 @@
 | `backupService.js` 🔴 | 679 | Servicio de infraestructura/persistencia (backupService) | `scientificProtocol.js`, `unifiedExerciseLibrary.js`, `firebase.js`, `storeSyncHelper.js` | `HistoryView.jsx`, `cleanSlateService.js` |
 | `cleanSlateService.js` | 59 | SERVICIO CLEAN SLATE & PURGA DE CONFIGURACIONES OBSOLETAS Elimina residuos de órdenes antiguos, rutinas desfasadas y swaps huérfanos | `backupService.js`, `firebase.js` | `useRoutineConfig.js` |
 | `dataGuardian.js` | 112 | SERVICIO DATA GUARDIAN — PROTECCIÓN ACTIVA CONTRA PÉRDIDA MASIVA DE DATOS Intercepta y bloquea cualquier intento anómalo de reducir datasets críticos en >50%, | — | `useSyncedStore.js`, `useWorkoutHistory.js` |
-| `diagnosticLogService.js` 🔴 | 794 | Servicio de infraestructura/persistencia (diagnosticLogService) | `scientificProtocol.js`, `firebase.js` | `App.jsx`, `ErrorBoundary.jsx`, `DiagnosticToolsSection.jsx`, `useSyncedStore.js`, `useSessionUpdater.js`, `main.jsx`, `nativeBridge.js`, `otaUpdater.js` |
+| `diagnosticLogService.js` 🔴 | 794 | Servicio de infraestructura/persistencia (diagnosticLogService) | `scientificProtocol.js`, `firebase.js` | `App.jsx`, `ErrorBoundary.jsx`, `DiagnosticToolsSection.jsx`, `useSyncedStore.js`, `useSessionUpdater.js`, `main.jsx`, `healthConnectService.js`, `nativeBridge.js` (+1) |
 | `firebase.js` | 69 | Servicio de infraestructura/persistencia (firebase) | `nativeBridge.js` | `AuthContext.jsx`, `useSyncedStore.js`, `useWorkoutHistory.js`, `backupService.js`, `cleanSlateService.js`, `diagnosticLogService.js`, `migrationService.js` |
+| `healthConnectService.js` | 108 | Servicio de infraestructura/persistencia (healthConnectService) | `diagnosticLogService.js` | `BodyWeightView.jsx`, `WorkoutDay.jsx`, `HealthConnectSyncCard.jsx` |
 | `migrationService.js` | 360 | SERVICIO DE MIGRACIÓN CENTRALIZADA (FASE 2: FUENTE ÚNICA DE VERDAD) Registra el estado de migraciones en Firestore (users/{uid}/meta/migrations), | `firebase.js`, `storeSyncHelper.js` | `App.jsx` |
 | `nativeBridge.js` | 254 | Servicio de infraestructura/persistencia (nativeBridge) | `useSyncedStore.js`, `diagnosticLogService.js`, `otaUpdater.js` | `App.jsx`, `DiagnosticToolsSection.jsx`, `GlobalTimerContext.jsx`, `firebase.js` |
-| `otaUpdater.js` | 146 | Servicio de infraestructura/persistencia (otaUpdater) | `diagnosticLogService.js` | `nativeBridge.js` |
+| `otaUpdater.js` | 284 | Servicio de infraestructura/persistencia (otaUpdater) | `diagnosticLogService.js` | `OtaUpdateBanner.jsx`, `nativeBridge.js` |
 | `storeSyncHelper.js` | 347 | Determina si un valor es un objeto plano editable (no null, array ni Date). | — | `useSyncedStore.js`, `backupService.js`, `migrationService.js` |
 | `workoutExportService.js` | 227 | Servicio de Exportación y Sincronización de Entrenamientos Soporta: | — | `HistorySessionCard.jsx`, `useWorkoutAIAndExports.js` |
 

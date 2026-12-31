@@ -2,6 +2,7 @@ import { Capacitor } from '@capacitor/core';
 import { recordDiagnosticLog } from './diagnosticLogService.js';
 
 export const OTA_MANIFEST_URL = 'https://coachv2-app.web.app/ota/ota-manifest.json';
+export const DEFAULT_APK_URL = 'https://github.com/proyectocelene/adonis-tracker/releases/latest/download/adonis-tracker.apk';
 
 function parseSemver(v) {
   const parts = String(v || '0.0.0')
@@ -62,13 +63,141 @@ export function shouldApplyOtaManifest({
   return { shouldUpdate: true, reason: 'update_available' };
 }
 
+/**
+ * Evalúa qué tipo de aviso mostrar al usuario en el APK:
+ * 1. Si hay un APK nativo más nuevo (`latestNativeVersion > nativeAppVersion`), prioriza avisar descarga de APK.
+ * 2. Si no, evalúa si hay actualización web OTA descargable.
+ */
+export function evaluateUpdateManifest({
+  manifest,
+  currentBundleVersion = 'builtin',
+  nativeAppVersion = '1.0.0'
+}) {
+  if (!manifest || typeof manifest !== 'object') {
+    return { kind: 'none', reason: 'invalid_manifest' };
+  }
+  if (manifest.latestNativeVersion && compareSemver(manifest.latestNativeVersion, nativeAppVersion) > 0) {
+    return {
+      kind: 'native_apk',
+      version: manifest.latestNativeVersion,
+      currentNativeVersion: nativeAppVersion,
+      apkUrl: manifest.apkUrl || DEFAULT_APK_URL,
+      reason: 'native_apk_available'
+    };
+  }
+  const otaDecision = shouldApplyOtaManifest({
+    manifest,
+    currentBundleVersion,
+    nativeAppVersion
+  });
+  if (otaDecision.shouldUpdate) {
+    return {
+      kind: 'ota_bundle',
+      version: manifest.version,
+      currentBundleVersion,
+      manifest,
+      reason: 'ota_available'
+    };
+  }
+  return { kind: 'none', reason: otaDecision.reason };
+}
+
+// Estado reactivo global del banner de actualización OTA/APK
+let otaStatus = {
+  kind: 'none', // 'none' | 'ota_bundle' | 'native_apk'
+  version: null,
+  apkUrl: null,
+  manifest: null,
+  status: 'idle', // 'idle' | 'available' | 'downloading' | 'error'
+  errorMessage: null,
+  dismissed: false
+};
+const otaListeners = new Set();
+
+function emitOtaStatus(patch) {
+  otaStatus = { ...otaStatus, ...patch };
+  otaListeners.forEach((fn) => {
+    try { fn(otaStatus); } catch {}
+  });
+}
+
+export function getOtaStatus() {
+  return otaStatus;
+}
+
+export function subscribeOtaStatus(listener) {
+  if (typeof listener !== 'function') return () => {};
+  otaListeners.add(listener);
+  try { listener(otaStatus); } catch {}
+  return () => {
+    otaListeners.delete(listener);
+  };
+}
+
+export function dismissOtaBanner() {
+  emitOtaStatus({ dismissed: true });
+}
+
+/**
+ * Descarga y aplica inmediatamente el bundle OTA disponible cuando el usuario pulsa "Actualizar".
+ */
+export async function applyPendingOtaUpdate() {
+  if (otaStatus.kind !== 'ota_bundle' || !otaStatus.manifest) {
+    return { applied: false, reason: 'no_pending_ota' };
+  }
+  if (otaStatus.status === 'downloading') {
+    return { applied: false, reason: 'already_downloading' };
+  }
+  const manifest = otaStatus.manifest;
+  emitOtaStatus({ status: 'downloading', errorMessage: null });
+
+  try {
+    const { CapacitorUpdater } = await import('@capgo/capacitor-updater');
+    recordDiagnosticLog({
+      level: 'info',
+      category: 'ota',
+      source: 'ota.updater',
+      message: `Usuario inició descarga OTA v${manifest.version}`
+    });
+
+    const bundle = await CapacitorUpdater.download({
+      url: manifest.url,
+      version: manifest.version,
+      checksum: manifest.sha256
+    });
+
+    if (bundle?.id) {
+      recordDiagnosticLog({
+        level: 'info',
+        category: 'ota',
+        source: 'ota.updater',
+        message: `Aplicando OTA v${manifest.version} de inmediato`
+      });
+      await CapacitorUpdater.set({ id: bundle.id });
+      return { applied: true, version: manifest.version };
+    }
+    throw new Error('Bundle OTA sin ID válido');
+  } catch (err) {
+    const msg = err?.message || 'Error al descargar actualización';
+    recordDiagnosticLog({
+      level: 'error',
+      category: 'ota',
+      source: 'ota.updater',
+      message: 'Error aplicando actualización OTA',
+      details: msg
+    });
+    emitOtaStatus({ status: 'error', errorMessage: msg });
+    return { applied: false, error: msg };
+  }
+}
+
 let otaInitialized = false;
 
 /**
  * Inicializa @capgo/capacitor-updater en modo self-hosted:
  * 1. Llama inmediatamente a notifyAppReady() para confirmar arranque sano (evita rollbacks).
- * 2. Si hay conexión, consulta ota-manifest.json y descarga en segundo plano al disco local
- *    (aplicando en el siguiente reinicio sin interrumpir el entrenamiento).
+ * 2. Si hay conexión, consulta ota-manifest.json y publica un aviso interactivo en la UI
+ *    tanto para bundles web OTA como para versiones nuevas del APK nativo.
  */
 export async function initOtaUpdater() {
   if (otaInitialized) return;
@@ -102,35 +231,44 @@ export async function initOtaUpdater() {
     if (!resp.ok) return;
 
     const manifest = await resp.json();
-    const decision = shouldApplyOtaManifest({
+    const evaluation = evaluateUpdateManifest({
       manifest,
       currentBundleVersion,
       nativeAppVersion
     });
 
-    if (!decision.shouldUpdate) return;
-
-    recordDiagnosticLog({
-      level: 'info',
-      category: 'ota',
-      source: 'ota.updater',
-      message: `Descargando actualización OTA v${manifest.version} (actual: ${currentBundleVersion})`
-    });
-
-    const bundle = await CapacitorUpdater.download({
-      url: manifest.url,
-      version: manifest.version,
-      checksum: manifest.sha256
-    });
-
-    if (bundle?.id) {
-      // Programar para el siguiente inicio / reanudación (no interrumpe el entreno en curso)
-      await CapacitorUpdater.next({ id: bundle.id });
+    if (evaluation.kind === 'native_apk') {
       recordDiagnosticLog({
         level: 'info',
         category: 'ota',
         source: 'ota.updater',
-        message: `OTA v${manifest.version} descargada y lista para el próximo reinicio`
+        message: `Nuevo APK nativo v${evaluation.version} disponible (actual: v${nativeAppVersion})`
+      });
+      emitOtaStatus({
+        kind: 'native_apk',
+        version: evaluation.version,
+        apkUrl: evaluation.apkUrl,
+        manifest,
+        status: 'available',
+        dismissed: false
+      });
+      return;
+    }
+
+    if (evaluation.kind === 'ota_bundle') {
+      recordDiagnosticLog({
+        level: 'info',
+        category: 'ota',
+        source: 'ota.updater',
+        message: `Actualización OTA v${manifest.version} disponible (actual: ${currentBundleVersion})`
+      });
+      emitOtaStatus({
+        kind: 'ota_bundle',
+        version: manifest.version,
+        apkUrl: null,
+        manifest,
+        status: 'available',
+        dismissed: false
       });
     }
   } catch (err) {

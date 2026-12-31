@@ -18,6 +18,7 @@ import { useModal } from './common/UIComponents';
 import { useWorkoutDayState } from '../hooks/workout/useWorkoutDayState';
 import { Calendar as CalendarIcon, Dumbbell, BookOpen, CheckCircle, Loader2 } from 'lucide-react';
 import { loadPersistedUiSession, savePersistedUiSession } from '../utils/uiSessionPersistence';
+import { updateNativeHomeWidget } from '../services/healthConnectService';
 
 export default function WorkoutDay() {
   const { currentUser } = useAuth();
@@ -78,6 +79,24 @@ export default function WorkoutDay() {
       setCurrentDayIndex(day - 1);
     }
   }, [selectedDateKey, state.historySession, state.activeDays]);
+
+  // 4. Actualizar el Widget nativo de pantalla de inicio en Android
+  useEffect(() => {
+    if (state.isLoadingDb || !state.activeDay) return;
+    const completedSets = state.liveStats?.completedSets ?? 0;
+    const totalSets = state.liveStats?.totalSets ?? 0;
+    const weekLabel = state.currentMesocycleWeek
+      ? `MESOCICLO • SEMANA ${state.currentMesocycleWeek}`
+      : 'ADONIS TRACKER';
+    const setsLabel = totalSets > 0
+      ? `${completedSets}/${totalSets} series completadas`
+      : 'Día de recuperación';
+    updateNativeHomeWidget({
+      weekLabel,
+      dayTitle: state.activeDay.title || state.activeDay.name || 'Rutina de hoy',
+      setsLabel
+    });
+  }, [state.isLoadingDb, state.activeDay, state.liveStats?.completedSets, state.liveStats?.totalSets, state.currentMesocycleWeek]);
 
   if (state.isLoadingDb) {
     return (

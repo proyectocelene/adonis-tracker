@@ -86,9 +86,24 @@ fs.rmSync(STAGING_TMP_CONTENT, { recursive: true, force: true });
 const fileBuffer = fs.readFileSync(zipPath);
 const sha256 = crypto.createHash('sha256').update(fileBuffer).digest('hex').toLowerCase();
 
+// Leer versionName real desde android/app/build.gradle para avisar en la app si hay un APK más nuevo
+let latestNativeVersion = minNativeArg;
+try {
+  const gradlePath = path.join(ROOT, 'android', 'app', 'build.gradle');
+  if (fs.existsSync(gradlePath)) {
+    const gradleText = fs.readFileSync(gradlePath, 'utf8');
+    const m = gradleText.match(/versionName\s+"([^"]+)"/);
+    if (m?.[1]) latestNativeVersion = m[1];
+  }
+} catch {
+  // fallback a minNativeArg
+}
+
 const manifest = {
   version,
   minNativeVersion: minNativeArg,
+  latestNativeVersion,
+  apkUrl: 'https://github.com/proyectocelene/adonis-tracker/releases/latest/download/adonis-tracker.apk',
   url: `https://coachv2-app.web.app/ota/${zipFilename}`,
   sha256,
   sizeBytes: fileBuffer.length,

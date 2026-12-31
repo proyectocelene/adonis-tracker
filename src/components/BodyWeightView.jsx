@@ -1,8 +1,7 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useSyncedStore } from '../hooks/useSyncedStore';
 import { Scale } from 'lucide-react';
 import { useModal } from './common/UIComponents';
-import GymMembershipReminder from './common/GymMembershipReminder';
 import { getLocalTodayKey } from '../utils/uiSessionPersistence';
 import { TIME_FRAMES } from './bodyweight/constants';
 import WeightMetricsSummary from './bodyweight/WeightMetricsSummary';
@@ -10,9 +9,11 @@ import WeightEntryModal from './bodyweight/WeightEntryModal';
 import WeightChartSection from './bodyweight/WeightChartSection';
 import WeightHistoryList from './bodyweight/WeightHistoryList';
 import BodyCompositionCard from './bodyweight/BodyCompositionCard';
+import HealthConnectSyncCard from './bodyweight/HealthConnectSyncCard';
 import BodyCompositionModal from './gamification/BodyCompositionModal';
 import { normalizeBodyComposition } from '@adonis/engine/utils/gamificationCalculations.js';
 import { useWorkoutHistory } from '../hooks/useWorkoutHistory';
+import { updateNativeHomeWidget } from '../services/healthConnectService';
 
 export default function BodyWeightView() {
   const [bodyMetrics, setBodyMetrics] = useSyncedStore('coachv2_body_metrics_history', []);
@@ -375,6 +376,26 @@ export default function BodyWeightView() {
     });
   }, [filteredData, selectedTimeframe, preferredUnit]);
 
+  // Sincronizar último peso con el Widget nativo de Android
+  useEffect(() => {
+    if (stats?.current && stats.current !== '--') {
+      updateNativeHomeWidget({ weightLabel: `${stats.current} ${preferredUnit}` });
+    }
+  }, [stats?.current, preferredUnit]);
+
+  const handleImportHealthConnectScale = (summary) => {
+    if (!summary || summary.weightKg == null) return;
+    const val = preferredUnit === 'lbs'
+      ? (summary.weightKg * 2.20462).toFixed(1)
+      : String(summary.weightKg);
+    setEditingEntryId(null);
+    setFormWeight(val);
+    setFormUnit(preferredUnit);
+    if (summary.bodyFatPct != null) setFormFatPct(String(summary.bodyFatPct));
+    setFormComment('Importado desde Health Connect');
+    setShowAddForm(true);
+  };
+
   return (
     <div className="container animate-fade" style={{ paddingBottom: '110px' }}>
       
@@ -429,6 +450,8 @@ export default function BodyWeightView() {
       </div>
 
       {/* 2. DIAGNÓSTICO Y KPIS */}
+      <HealthConnectSyncCard onImportScaleData={handleImportHealthConnectScale} />
+
       <WeightMetricsSummary
         stats={stats}
         preferredUnit={preferredUnit}

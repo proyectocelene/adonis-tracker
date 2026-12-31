@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { compareSemver, isValidSha256Hex, shouldApplyOtaManifest } from '../src/services/otaUpdater.js';
+import {
+  compareSemver,
+  isValidSha256Hex,
+  shouldApplyOtaManifest,
+  evaluateUpdateManifest
+} from '../src/services/otaUpdater.js';
 
 const VALID_SHA = 'a'.repeat(64);
 
@@ -17,32 +22,60 @@ describe('otaUpdater', () => {
   });
 
   it('bloquea downgrades, misma versión y minNativeVersion incompatible', () => {
-    // Misma versión -> no actualiza
     expect(shouldApplyOtaManifest({
       manifest: { version: '1.1.0', minNativeVersion: '1.0.0', url: 'https://x/b.zip', sha256: VALID_SHA },
       currentBundleVersion: '1.1.0',
       nativeAppVersion: '1.0.0'
     }).shouldUpdate).toBe(false);
 
-    // APK nativo más viejo que minNativeVersion -> bloqueado
     expect(shouldApplyOtaManifest({
       manifest: { version: '2.0.0', minNativeVersion: '2.0.0', url: 'https://x/b.zip', sha256: VALID_SHA },
       currentBundleVersion: '1.0.0',
       nativeAppVersion: '1.0.0'
     })).toEqual({ shouldUpdate: false, reason: 'native_version_too_old' });
 
-    // Bundle web más viejo que APK nuevo (builtin 1.5.0) -> bloqueado
     expect(shouldApplyOtaManifest({
       manifest: { version: '1.2.0', minNativeVersion: '1.0.0', url: 'https://x/b.zip', sha256: VALID_SHA },
       currentBundleVersion: 'builtin',
       nativeAppVersion: '1.5.0'
     }).shouldUpdate).toBe(false);
 
-    // Versión nueva válida -> permite actualización
     expect(shouldApplyOtaManifest({
       manifest: { version: '1.6.0', minNativeVersion: '1.0.0', url: 'https://x/b.zip', sha256: VALID_SHA },
       currentBundleVersion: 'builtin',
       nativeAppVersion: '1.5.0'
     })).toEqual({ shouldUpdate: true, reason: 'update_available' });
+  });
+
+  it('evaluateUpdateManifest prioriza aviso de nuevo APK nativo y luego bundle OTA', () => {
+    const nativeRes = evaluateUpdateManifest({
+      manifest: {
+        version: '1.2612.311400',
+        minNativeVersion: '1.0.0',
+        latestNativeVersion: '1.0.2',
+        apkUrl: 'https://example.com/adonis.apk',
+        url: 'https://x/b.zip',
+        sha256: VALID_SHA
+      },
+      currentBundleVersion: 'builtin',
+      nativeAppVersion: '1.0.0'
+    });
+    expect(nativeRes.kind).toBe('native_apk');
+    expect(nativeRes.version).toBe('1.0.2');
+    expect(nativeRes.apkUrl).toBe('https://example.com/adonis.apk');
+
+    const otaRes = evaluateUpdateManifest({
+      manifest: {
+        version: '1.2612.311400',
+        minNativeVersion: '1.0.0',
+        latestNativeVersion: '1.0.2',
+        url: 'https://x/b.zip',
+        sha256: VALID_SHA
+      },
+      currentBundleVersion: 'builtin',
+      nativeAppVersion: '1.0.2'
+    });
+    expect(otaRes.kind).toBe('ota_bundle');
+    expect(otaRes.version).toBe('1.2612.311400');
   });
 });
