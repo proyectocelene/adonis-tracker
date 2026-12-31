@@ -13,7 +13,7 @@ export class ErrorBoundary extends React.Component {
   }
 
   componentDidCatch(error, errorInfo) {
-    console.error("⚡️ ErrorBoundary atrapó una excepción:", error, errorInfo);
+    console.error("âš¡ï¸ ErrorBoundary atrapÃ³ una excepciÃ³n:", error, errorInfo);
     recordDiagnosticLog({
       level: 'error',
       source: 'ErrorBoundary',
@@ -75,7 +75,7 @@ export class ErrorBoundary extends React.Component {
           <div className="card" style={{ padding: '16px', borderRadius: '16px', background: '#fef2f2', border: '1.5px solid #fecaca', textAlign: 'center', margin: '8px 0' }}>
             <AlertTriangle size={20} color="#dc2626" style={{ margin: '0 auto 6px auto' }} />
             <span style={{ fontSize: '12px', color: '#991b1b', fontWeight: '800', display: 'block' }}>
-              Error al renderizar esta sección
+              Error al renderizar esta secciÃ³n
             </span>
             <button
               type="button"
@@ -90,7 +90,7 @@ export class ErrorBoundary extends React.Component {
 
       return (
         <div style={{
-          minHeight: '100vh',
+          minHeight: '100dvh',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -125,13 +125,13 @@ export class ErrorBoundary extends React.Component {
             </div>
 
             <h2 style={{ fontSize: '20px', fontWeight: '800', marginBottom: '8px', color: '#0f172a' }}>
-              {isChunkError ? '¡Nueva versión disponible!' : '¡Ups! Algo inesperado ocurrió'}
+              {isChunkError ? 'Â¡Nueva versiÃ³n disponible!' : 'Â¡Ups! Algo inesperado ocurriÃ³'}
             </h2>
 
             <p style={{ fontSize: '13px', color: '#64748b', lineHeight: '1.6', marginBottom: '24px' }}>
               {isChunkError 
-                ? 'Se ha publicado una actualización de la aplicación en el servidor. Tu dispositivo solo necesita sincronizar los archivos más recientes. Tu historial y datos locales están 100% seguros.'
-                : 'La PWA detectó una interrupción en el renderizado. No te preocupes, tus datos en el celular están a salvo.'}
+                ? 'Se ha publicado una actualizaciÃ³n de la aplicaciÃ³n en el servidor. Tu dispositivo solo necesita sincronizar los archivos mÃ¡s recientes. Tu historial y datos locales estÃ¡n 100% seguros.'
+                : 'La PWA detectÃ³ una interrupciÃ³n en el renderizado. No te preocupes, tus datos en el celular estÃ¡n a salvo.'}
             </p>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -155,7 +155,7 @@ export class ErrorBoundary extends React.Component {
                   boxShadow: '0 4px 12px rgba(0, 102, 255, 0.25)'
                 }}
               >
-                <RefreshCw size={18} /> {isChunkError ? 'Actualizar y Sincronizar Ahora' : 'Recargar con Versión Limpia'}
+                <RefreshCw size={18} /> {isChunkError ? 'Actualizar y Sincronizar Ahora' : 'Recargar con VersiÃ³n Limpia'}
               </button>
 
               <button
@@ -177,7 +177,7 @@ export class ErrorBoundary extends React.Component {
                   gap: '8px'
                 }}
               >
-                <Database size={16} /> Recarga Rápida
+                <Database size={16} /> Recarga RÃ¡pida
               </button>
             </div>
           </div>

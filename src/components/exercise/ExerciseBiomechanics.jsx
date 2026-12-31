@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, lazy, Suspense } from 'react';
 import { Search, Video, Info, Zap, Sparkles, Brain, Clock, TrendingUp } from 'lucide-react';
 import ExerciseNotes from './ExerciseNotes';
 import ExerciseStrengthProgressModal from './ExerciseStrengthProgressModal';
-import ExerciseProgressionChart from './ExerciseProgressionChart';
+
+const ExerciseProgressionChart = lazy(() => import('./ExerciseProgressionChart'));
 
 // Generador de claves atencionales (Internal & External Focus) basado en ciencia motora (Wulf & Schoenfeld)
 function getMindMuscleCues(exercise) {
@@ -153,14 +154,16 @@ export default function ExerciseBiomechanics({
         <TrendingUp size={18} /> 📈 Ver Diagnóstico Completo & Historial
       </button>
 
-      {/* 0.1 GRÁFICA INTERACTIVA DE SOBRECARGA, HIPERTROFIA & PROYECCIONES */}
-      <ExerciseProgressionChart
-        exercise={exercise}
-        workoutHistory={workoutHistory}
-        todayWorkoutData={todayWorkoutData}
-        machineConfig={machineConfig}
-        height={260}
-      />
+      {/* 0.1 GRÁFICA INTERACTIVA DE SOBRECARGA, HIPERTROFIA & PROYECCIONES (Lazy-loaded) */}
+      <Suspense fallback={<div style={{ height: '260px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', color: 'var(--text-muted)' }}>Cargando gráfica...</div>}>
+        <ExerciseProgressionChart
+          exercise={exercise}
+          workoutHistory={workoutHistory}
+          todayWorkoutData={todayWorkoutData}
+          machineConfig={machineConfig}
+          height={260}
+        />
+      </Suspense>
 
       {/* 1. TARJETA DE PRESCRIPCIÓN & OBJETIVO CIENTÍFICO ÓPTIMO */}
       <div style={{

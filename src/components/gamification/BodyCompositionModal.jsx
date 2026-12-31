@@ -10,7 +10,7 @@ export default function BodyCompositionModal({
 }) {
   const [activeTab, setActiveTab] = useState('scale'); // 'scale' | 'tape' | 'goals'
 
-  // Estado de Datos de Báscula (Sin datos falsos prellenados)
+  // Estado de Datos de BÃ¡scula (Sin datos falsos prellenados)
   const [formData, setFormData] = useState({
     weightKg: initialData.weightKg || initialData.weight || '',
     heightCm: initialData.heightCm || initialData.height || '',
@@ -28,7 +28,7 @@ export default function BodyCompositionModal({
     obesityDegreePct: initialData.obesityDegreePct || '',
     metabolicAge: initialData.metabolicAge || '',
     realAge: initialData.realAge || '',
-    // Medidas con cinta métrica (Opcionales, vacías si el usuario no las midió)
+    // Medidas con cinta mÃ©trica (Opcionales, vacÃ­as si el usuario no las midiÃ³)
     waistCm: initialData.waistCm || '',
     shouldersCm: initialData.shouldersCm || '',
     chestCm: initialData.chestCm || '',
@@ -135,7 +135,7 @@ export default function BodyCompositionModal({
             </div>
             <div>
               <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '900', color: 'var(--text-main)' }}>
-                Composición Corporal & Báscula
+                ComposiciÃ³n Corporal & BÃ¡scula
               </h3>
               <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700' }}>
                 Datos bioimpedancia y medidas para tiempos verdaderos
@@ -162,7 +162,7 @@ export default function BodyCompositionModal({
           </button>
         </div>
 
-        {/* SELECTOR DE PESTAÑAS DEL FORMULARIO */}
+        {/* SELECTOR DE PESTAÃ‘AS DEL FORMULARIO */}
         <div style={{ display: 'flex', background: 'var(--bg-surface-secondary)', padding: '3px', borderRadius: '14px', marginBottom: '16px', border: '1px solid var(--border-subtle)' }}>
           <button
             type="button"
@@ -180,7 +180,7 @@ export default function BodyCompositionModal({
               boxShadow: activeTab === 'scale' ? '0 2px 6px rgba(0,0,0,0.3)' : 'none'
             }}
           >
-            ⚖️ Báscula
+            âš–ï¸ BÃ¡scula
           </button>
           <button
             type="button"
@@ -198,7 +198,7 @@ export default function BodyCompositionModal({
               boxShadow: activeTab === 'tape' ? '0 2px 6px rgba(0,0,0,0.3)' : 'none'
             }}
           >
-            📏 Medidas
+            ðŸ“ Medidas
           </button>
           <button
             type="button"
@@ -216,14 +216,14 @@ export default function BodyCompositionModal({
               boxShadow: activeTab === 'goals' ? '0 2px 6px rgba(0,0,0,0.3)' : 'none'
             }}
           >
-            🎯 Metas
+            ðŸŽ¯ Metas
           </button>
         </div>
 
         <form onSubmit={handleSubmit}>
-          {/* PESTAÑA 1: DATOS DE LA BÁSCULA */}
+          {/* PESTAÃ‘A 1: DATOS DE LA BÃSCULA */}
           {activeTab === 'scale' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '55vh', overflowY: 'auto', paddingRight: '4px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '55dvh', overflowY: 'auto', paddingRight: '4px' }}>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                 <div>
                   <label style={{ fontSize: '11px', fontWeight: '800', color: 'var(--text-main)', display: 'block', marginBottom: '3px' }}>
@@ -287,7 +287,7 @@ export default function BodyCompositionModal({
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                 <div>
                   <label style={{ fontSize: '11px', fontWeight: '800', color: 'var(--text-main)', display: 'block', marginBottom: '3px' }}>
-                    % Músculo Esquelético:
+                    % MÃºsculo EsquelÃ©tico:
                   </label>
                   <input
                     type="number"
@@ -300,7 +300,7 @@ export default function BodyCompositionModal({
                 </div>
                 <div>
                   <label style={{ fontSize: '11px', fontWeight: '800', color: 'var(--text-main)', display: 'block', marginBottom: '3px' }}>
-                    Músculo Esquelético (kg):
+                    MÃºsculo EsquelÃ©tico (kg):
                   </label>
                   <input
                     type="number"
@@ -374,7 +374,7 @@ export default function BodyCompositionModal({
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                 <div>
                   <label style={{ fontSize: '11px', fontWeight: '800', color: 'var(--text-main)', display: 'block', marginBottom: '3px' }}>
-                    Edad Real (Años):
+                    Edad Real (AÃ±os):
                   </label>
                   <input
                     type="number"
@@ -385,7 +385,7 @@ export default function BodyCompositionModal({
                 </div>
                 <div>
                   <label style={{ fontSize: '11px', fontWeight: '800', color: 'var(--text-main)', display: 'block', marginBottom: '3px' }}>
-                    Edad Metabólica (Años):
+                    Edad MetabÃ³lica (AÃ±os):
                   </label>
                   <input
                     type="number"
@@ -399,7 +399,7 @@ export default function BodyCompositionModal({
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                 <div>
                   <label style={{ fontSize: '11px', fontWeight: '800', color: 'var(--text-main)', display: 'block', marginBottom: '3px' }}>
-                    Masa Ósea / Hueso (kg):
+                    Masa Ã“sea / Hueso (kg):
                   </label>
                   <input
                     type="number"
@@ -412,7 +412,7 @@ export default function BodyCompositionModal({
                 </div>
                 <div>
                   <label style={{ fontSize: '11px', fontWeight: '800', color: 'var(--text-main)', display: 'block', marginBottom: '3px' }}>
-                    % Proteína:
+                    % ProteÃ­na:
                   </label>
                   <input
                     type="number"
@@ -427,7 +427,7 @@ export default function BodyCompositionModal({
             </div>
           )}
 
-          {/* PESTAÑA 2: MEDIDAS CORPORALES (V-TAPER DE ADONIS) */}
+          {/* PESTAÃ‘A 2: MEDIDAS CORPORALES (V-TAPER DE ADONIS) */}
           {activeTab === 'tape' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <div style={{
@@ -439,9 +439,9 @@ export default function BodyCompositionModal({
                 color: 'var(--text-main)',
                 lineHeight: 1.4
               }}>
-                📐 <strong>Proporción Áurea Adonis (1.618):</strong> Mide tu circunferencia de hombros en el punto más ancho y cintura en el ombligo.
+                ðŸ“ <strong>ProporciÃ³n Ãurea Adonis (1.618):</strong> Mide tu circunferencia de hombros en el punto mÃ¡s ancho y cintura en el ombligo.
                 <div style={{ marginTop: '4px', fontSize: '10.5px', color: 'var(--text-muted)' }}>
-                  💡 <em>Opcional: Si no tienes cinta métrica a la mano, déjalos en blanco. La app NO inventará medidas genéricas.</em>
+                  ðŸ’¡ <em>Opcional: Si no tienes cinta mÃ©trica a la mano, dÃ©jalos en blanco. La app NO inventarÃ¡ medidas genÃ©ricas.</em>
                 </div>
               </div>
 
@@ -505,14 +505,14 @@ export default function BodyCompositionModal({
             </div>
           )}
 
-          {/* PESTAÑA 3: OBJETIVOS FISIOLÓGICOS */}
+          {/* PESTAÃ‘A 3: OBJETIVOS FISIOLÃ“GICOS */}
           {activeTab === 'goals' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               
               {/* PRESETS BASADOS EN CIENCIA DEPORTIVA */}
               <div>
                 <label style={{ fontSize: '11px', fontWeight: '800', color: 'var(--text-main)', display: 'block', marginBottom: '6px' }}>
-                  🎯 Presets Científicos para tu Estatura ({formData.heightCm || 174} cm):
+                  ðŸŽ¯ Presets CientÃ­ficos para tu Estatura ({formData.heightCm || 174} cm):
                 </label>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   <button
@@ -532,10 +532,10 @@ export default function BodyCompositionModal({
                     }}
                   >
                     <div style={{ fontSize: '12px', fontWeight: '900', color: 'var(--accent-blue)' }}>
-                      ⭐ 66.5 kg al 12% Grasa (Diana Adonis Recomendada)
+                      â­ 66.5 kg al 12% Grasa (Diana Adonis Recomendada)
                     </div>
                     <div style={{ fontSize: '10.5px', color: 'var(--text-muted)' }}>
-                      Basado en tu masa magra actual (~58.2 kg LBM): máxima definición estética, cintura comprimida y V-Taper 1.618.
+                      Basado en tu masa magra actual (~58.2 kg LBM): mÃ¡xima definiciÃ³n estÃ©tica, cintura comprimida y V-Taper 1.618.
                     </div>
                   </button>
 
@@ -556,7 +556,7 @@ export default function BodyCompositionModal({
                     }}
                   >
                     <div style={{ fontSize: '12px', fontWeight: '900', color: 'var(--accent-amber)' }}>
-                      ⚡ 71.0 kg al 15% Grasa (Meta Intermedia Fase 1)
+                      âš¡ 71.0 kg al 15% Grasa (Meta Intermedia Fase 1)
                     </div>
                     <div style={{ fontSize: '10.5px', color: 'var(--text-muted)' }}>
                       Hito intermedio para normalizar grasa visceral (&lt; 7) y consolidar tono muscular antes de afinar al 12%.
@@ -580,10 +580,10 @@ export default function BodyCompositionModal({
                     }}
                   >
                     <div style={{ fontSize: '12px', fontWeight: '900', color: 'var(--accent-emerald)' }}>
-                      💪 72.0 kg al 13.5% Grasa (Atlético Denso)
+                      ðŸ’ª 72.0 kg al 13.5% Grasa (AtlÃ©tico Denso)
                     </div>
                     <div style={{ fontSize: '10.5px', color: 'var(--text-muted)' }}>
-                      Mayor porte y fuerza manteniendo abdomen firme y control calórico sostenible.
+                      Mayor porte y fuerza manteniendo abdomen firme y control calÃ³rico sostenible.
                     </div>
                   </button>
                 </div>
@@ -626,20 +626,20 @@ export default function BodyCompositionModal({
 
               <div>
                 <label style={{ fontSize: '11px', fontWeight: '800', color: 'var(--text-main)', display: 'block', marginBottom: '4px' }}>
-                  Fase Estratégica:
+                  Fase EstratÃ©gica:
                 </label>
                 <select
                   value={goalData.goalType}
                   onChange={(e) => handleGoalChange('goalType', e.target.value)}
                   style={inputStyle}
                 >
-                  <option value="recomposition">Recomposición Corporal (Priorizar Pérdida de Grasa y Preservar Músculo)</option>
-                  <option value="cut">Definición Estricta (Déficit directo para quemar grasa visceral)</option>
-                  <option value="bulk">Volumen Limpio Hipertrófico (Ganar masa magra controlada)</option>
+                  <option value="recomposition">RecomposiciÃ³n Corporal (Priorizar PÃ©rdida de Grasa y Preservar MÃºsculo)</option>
+                  <option value="cut">DefiniciÃ³n Estricta (DÃ©ficit directo para quemar grasa visceral)</option>
+                  <option value="bulk">Volumen Limpio HipertrÃ³fico (Ganar masa magra controlada)</option>
                 </select>
               </div>
 
-              {/* ANÁLISIS EN VIVO DE LA META */}
+              {/* ANÃLISIS EN VIVO DE LA META */}
               {formData.weightKg && (
                 <div style={{
                   background: 'var(--bg-surface-secondary)',
@@ -650,13 +650,13 @@ export default function BodyCompositionModal({
                   lineHeight: 1.4
                 }}>
                   <div style={{ fontWeight: '900', color: 'var(--text-main)', marginBottom: '2px' }}>
-                    📊 Resumen Fisiológico de tu Meta:
+                    ðŸ“Š Resumen FisiolÃ³gico de tu Meta:
                   </div>
                   <div style={{ color: 'var(--text-secondary)' }}>
-                    • Peso Actual: <strong>{formData.weightKg} kg</strong> ({formData.bodyFatPct || 24.5}% grasa) ➔ Meta: <strong>{goalData.targetWeightKg || 72} kg</strong> ({goalData.targetFatPct}% grasa)
+                    â€¢ Peso Actual: <strong>{formData.weightKg} kg</strong> ({formData.bodyFatPct || 24.5}% grasa) âž” Meta: <strong>{goalData.targetWeightKg || 72} kg</strong> ({goalData.targetFatPct}% grasa)
                   </div>
                   <div style={{ color: 'var(--accent-emerald)', fontWeight: '800', marginTop: '2px' }}>
-                    • Fase 1 (Reducción Visceral): ~14 a 18 semanas de déficit moderado para normalizar tu grasa visceral (de 11.5 a &lt; 6) y recuperar tu edad metabólica real.
+                    â€¢ Fase 1 (ReducciÃ³n Visceral): ~14 a 18 semanas de dÃ©ficit moderado para normalizar tu grasa visceral (de 11.5 a &lt; 6) y recuperar tu edad metabÃ³lica real.
                   </div>
                 </div>
               )}
@@ -664,7 +664,7 @@ export default function BodyCompositionModal({
             </div>
           )}
 
-          {/* BOTÓN DE GUARDADO */}
+          {/* BOTÃ“N DE GUARDADO */}
           <div style={{ marginTop: '16px', display: 'flex', gap: '8px' }}>
             <button
               type="button"

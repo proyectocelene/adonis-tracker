@@ -235,7 +235,6 @@ export function calculateTruePhysiqueProjection(compData = {}, goalSettings = {}
     targetFatMassKg,
     targetFatFreeMassKg,
     fatToLoseKg,
-    muscleToGainKg,
     phase1Weeks,
     weeksForFatLoss,
     weeksForMuscleGain,

@@ -19,7 +19,7 @@ export default function SmartRescheduleModal({
   const [activeTab, setActiveTab] = useState('split'); // 'split' | 'rebalance'
   const [selectedType, setSelectedType] = useState('5_days'); // '5_days' | '4_days' | '3_days' | 'rolling'
 
-  // Estados para rebalanceo manual de ejercicios entre días
+  // Estados para rebalanceo manual de ejercicios entre dÃ­as
   const [selectedSourceDayId, setSelectedSourceDayId] = useState(activeDays[0]?.id || 'd1');
   const [selectedExerciseId, setSelectedExerciseId] = useState('');
   const [selectedTargetDayId, setSelectedTargetDayId] = useState(activeDays[1]?.id || 'd2');
@@ -93,7 +93,7 @@ export default function SmartRescheduleModal({
         borderRadius: '24px',
         width: '100%',
         maxWidth: '560px',
-        maxHeight: '92vh',
+        maxHeight: '92dvh',
         overflowY: 'auto',
         boxShadow: 'var(--shadow-ios-lg)',
         display: 'flex',
@@ -117,11 +117,11 @@ export default function SmartRescheduleModal({
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Zap size={20} color="var(--accent-blue)" />
               <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '900', color: 'var(--text-main)' }}>
-                Reestructuración & Balance de Semana
+                ReestructuraciÃ³n & Balance de Semana
               </h3>
             </div>
             <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
-              Ajusta días ante inasistencias o equilibra ejercicios pendientes
+              Ajusta dÃ­as ante inasistencias o equilibra ejercicios pendientes
             </span>
           </div>
           <button
@@ -133,7 +133,7 @@ export default function SmartRescheduleModal({
           </button>
         </div>
 
-        {/* PESTAÑAS DE NAVEGACIÓN */}
+        {/* PESTAÃ‘AS DE NAVEGACIÃ“N */}
         <div style={{ display: 'flex', background: 'var(--bg-surface-secondary)', padding: '6px', gap: '4px', borderBottom: '1px solid var(--border-subtle)' }}>
           <button
             type="button"
@@ -155,7 +155,7 @@ export default function SmartRescheduleModal({
               gap: '6px'
             }}
           >
-            <Zap size={14} /> Flex-Split (Días de Semana)
+            <Zap size={14} /> Flex-Split (DÃ­as de Semana)
           </button>
           <button
             type="button"
@@ -181,10 +181,10 @@ export default function SmartRescheduleModal({
           </button>
         </div>
 
-        {/* CONTENIDO SEGÚN PESTAÑA */}
+        {/* CONTENIDO SEGÃšN PESTAÃ‘A */}
         <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
           
-          {/* PESTAÑA 1: FLEX-SPLIT */}
+          {/* PESTAÃ‘A 1: FLEX-SPLIT */}
           {activeTab === 'split' && (
             <>
               {activeOverride && (
@@ -200,10 +200,10 @@ export default function SmartRescheduleModal({
                 }}>
                   <div>
                     <strong style={{ fontSize: '13px', color: '#166534', display: 'block' }}>
-                      ⚡ Split Adaptativo Activo ({activeOverride.splitType?.replace('_', ' ')?.toUpperCase()})
+                      âš¡ Split Adaptativo Activo ({activeOverride.splitType?.replace('_', ' ')?.toUpperCase()})
                     </strong>
                     <span style={{ fontSize: '11px', color: '#15803d' }}>
-                      Expira automáticamente el domingo a las 23:59.
+                      Expira automÃ¡ticamente el domingo a las 23:59.
                     </span>
                   </div>
                   <button
@@ -223,13 +223,13 @@ export default function SmartRescheduleModal({
                       cursor: 'pointer'
                     }}
                   >
-                    Restaurar 6 Días
+                    Restaurar 6 DÃ­as
                   </button>
                 </div>
               )}
 
               <p style={{ margin: 0, fontSize: '13px', color: '#475569', lineHeight: '1.5' }}>
-                Si hoy no puedes ir o esta semana tendrás menos días disponibles, adapta el microciclo sin perder los grupos prioritarios:
+                Si hoy no puedes ir o esta semana tendrÃ¡s menos dÃ­as disponibles, adapta el microciclo sin perder los grupos prioritarios:
               </p>
 
               {/* OPCIONES DE SPLIT */}
@@ -248,13 +248,13 @@ export default function SmartRescheduleModal({
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span style={{ fontSize: '18px' }}>🔄</span>
+                      <span style={{ fontSize: '18px' }}>ðŸ”„</span>
                       <div>
                         <strong style={{ fontSize: '13.5px', color: 'var(--text-main)', display: 'block' }}>
-                          Mover Sesión a Mañana (Rolling Split)
+                          Mover SesiÃ³n a MaÃ±ana (Rolling Split)
                         </strong>
                         <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
-                          Hoy descansas. Tu sesión ({currentDayName || 'de hoy'}) rueda a mañana sin perderla.
+                          Hoy descansas. Tu sesiÃ³n ({currentDayName || 'de hoy'}) rueda a maÃ±ana sin perderla.
                         </span>
                       </div>
                     </div>
@@ -275,13 +275,13 @@ export default function SmartRescheduleModal({
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span style={{ fontSize: '18px' }}>⚡</span>
+                      <span style={{ fontSize: '18px' }}>âš¡</span>
                       <div>
                         <strong style={{ fontSize: '13.5px', color: 'var(--text-main)', display: 'block' }}>
-                          Reestructurar a 5 Días (PPL + Upper/Lower)
+                          Reestructurar a 5 DÃ­as (PPL + Upper/Lower)
                         </strong>
                         <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
-                          Empuje, Pierna, Jalón + Torso y Pierna híbridos. Frecuencia 2x garantizada.
+                          Empuje, Pierna, JalÃ³n + Torso y Pierna hÃ­bridos. Frecuencia 2x garantizada.
                         </span>
                       </div>
                     </div>
@@ -302,13 +302,13 @@ export default function SmartRescheduleModal({
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span style={{ fontSize: '18px' }}>🏋️</span>
+                      <span style={{ fontSize: '18px' }}>ðŸ‹ï¸</span>
                       <div>
                         <strong style={{ fontSize: '13.5px', color: 'var(--text-main)', display: 'block' }}>
-                          Reestructurar a 4 Días (Torso / Pierna x 2)
+                          Reestructurar a 4 DÃ­as (Torso / Pierna x 2)
                         </strong>
                         <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
-                          Torso A, Pierna A, Torso B, Pierna B. Máxima sobrecarga en 4 sesiones.
+                          Torso A, Pierna A, Torso B, Pierna B. MÃ¡xima sobrecarga en 4 sesiones.
                         </span>
                       </div>
                     </div>
@@ -329,13 +329,13 @@ export default function SmartRescheduleModal({
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span style={{ fontSize: '18px' }}>🎯</span>
+                      <span style={{ fontSize: '18px' }}>ðŸŽ¯</span>
                       <div>
                         <strong style={{ fontSize: '13.5px', color: 'var(--text-main)', display: 'block' }}>
-                          Reestructurar a 3 Días (Full Body x 3)
+                          Reestructurar a 3 DÃ­as (Full Body x 3)
                         </strong>
                         <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
-                          Estímulo completo cuerpo entero con los movimientos compuestos de mayor rendimiento.
+                          EstÃ­mulo completo cuerpo entero con los movimientos compuestos de mayor rendimiento.
                         </span>
                       </div>
                     </div>
@@ -349,7 +349,7 @@ export default function SmartRescheduleModal({
               {selectedType !== 'rolling' && currentPreview.length > 0 && (
                 <div style={{ background: 'var(--bg-surface-secondary)', border: '1px solid var(--border-subtle)', borderRadius: '16px', padding: '12px 14px' }}>
                   <span style={{ fontSize: '11px', fontWeight: '900', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', display: 'block', marginBottom: '8px' }}>
-                    📋 Vista Previa del Cronograma Semanal
+                    ðŸ“‹ Vista Previa del Cronograma Semanal
                   </span>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     {currentPreview.map(day => (
@@ -366,7 +366,7 @@ export default function SmartRescheduleModal({
                           border: day.type === 'rest' ? '1px solid var(--border-subtle)' : '1px solid var(--accent-blue)',
                           fontWeight: '800'
                         }}>
-                          {day.type === 'rest' ? '💤 Descanso' : `${(day.exercises || []).length} ej.`}
+                          {day.type === 'rest' ? 'ðŸ’¤ Descanso' : `${(day.exercises || []).length} ej.`}
                         </span>
                       </div>
                     ))}
@@ -376,22 +376,22 @@ export default function SmartRescheduleModal({
             </>
           )}
 
-          {/* PESTAÑA 2: EQUILIBRAR EJERCICIOS ENTRE DÍAS */}
+          {/* PESTAÃ‘A 2: EQUILIBRAR EJERCICIOS ENTRE DÃAS */}
           {activeTab === 'rebalance' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div style={{ background: 'var(--accent-blue-light)', border: '1px solid var(--accent-blue)', borderRadius: '16px', padding: '12px 14px' }}>
                 <strong style={{ fontSize: '13px', color: 'var(--accent-blue)', display: 'block' }}>
-                  ⚖️ Mover Ejercicio Pendiente a Otro Día
+                  âš–ï¸ Mover Ejercicio Pendiente a Otro DÃ­a
                 </strong>
                 <span style={{ fontSize: '11.5px', color: 'var(--text-muted)', lineHeight: '1.4', display: 'block', marginTop: '2px' }}>
-                  Si no completaste un ejercicio ayer o quieres redistribuir tu volumen semanal, selecciona el ejercicio y el día destino para equilibrar tu hipertrofia.
+                  Si no completaste un ejercicio ayer o quieres redistribuir tu volumen semanal, selecciona el ejercicio y el dÃ­a destino para equilibrar tu hipertrofia.
                 </span>
               </div>
 
-              {/* PASO 1: SELECCIONAR DÍA ORIGEN */}
+              {/* PASO 1: SELECCIONAR DÃA ORIGEN */}
               <div>
                 <label style={{ fontSize: '12px', fontWeight: '800', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>
-                  1. Día donde estaba el ejercicio:
+                  1. DÃ­a donde estaba el ejercicio:
                 </label>
                 <select
                   value={selectedSourceDayId}
@@ -422,16 +422,16 @@ export default function SmartRescheduleModal({
                   <option value="">-- Seleccionar Ejercicio --</option>
                   {sourceExercises.map(ex => (
                     <option key={ex.id} value={ex.id}>
-                      {ex.name} ({ex.muscleGroup || 'General'}) • {ex.sets}s × {ex.reps}r
+                      {ex.name} ({ex.muscleGroup || 'General'}) â€¢ {ex.sets}s Ã— {ex.reps}r
                     </option>
                   ))}
                 </select>
               </div>
 
-              {/* PASO 3: SELECCIONAR DÍA DESTINO */}
+              {/* PASO 3: SELECCIONAR DÃA DESTINO */}
               <div>
                 <label style={{ fontSize: '12px', fontWeight: '800', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>
-                  3. Mover hacia este día (se añadirá al final):
+                  3. Mover hacia este dÃ­a (se aÃ±adirÃ¡ al final):
                 </label>
                 <select
                   value={selectedTargetDayId}
@@ -472,7 +472,7 @@ export default function SmartRescheduleModal({
             </div>
           )}
 
-          {/* SECCIÓN CLEAN SLATE PURGA DEFINITIVA */}
+          {/* SECCIÃ“N CLEAN SLATE PURGA DEFINITIVA */}
           <div style={{
             marginTop: '8px',
             padding: '12px 14px',
@@ -486,10 +486,10 @@ export default function SmartRescheduleModal({
           }}>
             <div>
               <strong style={{ fontSize: '12.5px', color: '#991b1b', display: 'block' }}>
-                🧹 Clean Slate: Purgar Órdenes & Rutinas Viejas
+                ðŸ§¹ Clean Slate: Purgar Ã“rdenes & Rutinas Viejas
               </strong>
               <span style={{ fontSize: '11px', color: '#b91c1c' }}>
-                Elimina órdenes desfasados en móvil/PC y fuerza el Protocolo Oficial limpio. (Tu historial de marcas y 1RM no se tocan).
+                Elimina Ã³rdenes desfasados en mÃ³vil/PC y fuerza el Protocolo Oficial limpio. (Tu historial de marcas y 1RM no se tocan).
               </span>
             </div>
             <button
@@ -510,7 +510,7 @@ export default function SmartRescheduleModal({
                 whiteSpace: 'nowrap'
               }}
             >
-              🧹 Purgar Caché
+              ðŸ§¹ Purgar CachÃ©
             </button>
           </div>
 

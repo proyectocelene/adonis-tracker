@@ -14,8 +14,8 @@ const PLATE_COLORS = {
 };
 
 /**
- * Calculadora Skeuomórfica de Carga (Fase 6D)
- * - Torre de placas visual numerada (#1, #2, #3, #4...) con pin selector para contar barras fácilmente.
+ * Calculadora SkeuomÃ³rfica de Carga (Fase 6D)
+ * - Torre de placas visual numerada (#1, #2, #3, #4...) con pin selector para contar barras fÃ¡cilmente.
  * - Visualizador de barra/trineo con discos de colores por lado.
  * - Visualizador de par de mancuernas.
  * - 100% compatible con modo oscuro nativo.
@@ -119,7 +119,7 @@ export default function PlateCalculatorModal({
     : Math.round(selectedBase * 10) / 10;
   const lbsToApply = unit === 'kg' ? Math.round(finalWeight * 2.20462) : finalWeight;
 
-  // Lista plana de discos por lado para el visualizador skeuomórfico
+  // Lista plana de discos por lado para el visualizador skeuomÃ³rfico
   const visualPlatesPerSide = [];
   plateBreakdown.parts.forEach(({ plate, count }) => {
     for (let i = 0; i < count; i++) visualPlatesPerSide.push(plate);
@@ -144,7 +144,7 @@ export default function PlateCalculatorModal({
         style={{
           width: '100%',
           maxWidth: '430px',
-          maxHeight: '90vh',
+          maxHeight: '90dvh',
           overflowY: 'auto',
           background: 'var(--bg-surface)',
           color: 'var(--text-main)',
@@ -162,7 +162,7 @@ export default function PlateCalculatorModal({
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
           <div style={{ minWidth: 0 }}>
             <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '900', color: 'var(--text-main)' }}>
-              🏋️ Selector Visual de Carga
+              ðŸ‹ï¸ Selector Visual de Carga
             </h3>
             {exerciseName && (
               <p style={{ margin: 0, fontSize: '11px', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -265,7 +265,7 @@ export default function PlateCalculatorModal({
             </strong>
             {unit === 'kg' && (
               <span style={{ fontSize: '10.5px', color: 'var(--text-muted)', marginLeft: '6px' }}>
-                (≈ {lbsToApply} lbs)
+                (â‰ˆ {lbsToApply} lbs)
               </span>
             )}
           </div>
@@ -292,7 +292,7 @@ export default function PlateCalculatorModal({
           )}
         </div>
 
-        {/* MODO 1: TORRE DE PLACAS SKEUOMÓRFICA (BARRAS NUMERADAS #1, #2, #3...) */}
+        {/* MODO 1: TORRE DE PLACAS SKEUOMÃ“RFICA (BARRAS NUMERADAS #1, #2, #3...) */}
         {mode === 'stack' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
             {microStep > 0 && (
@@ -310,7 +310,7 @@ export default function PlateCalculatorModal({
                   cursor: 'pointer'
                 }}
               >
-                {useMicro ? `🟡 Pesa adicional montada (+${microStep} ${unit})` : `+ Montar pesa adicional (+${microStep} ${unit})`}
+                {useMicro ? `ðŸŸ¡ Pesa adicional montada (+${microStep} ${unit})` : `+ Montar pesa adicional (+${microStep} ${unit})`}
               </button>
             )}
 
@@ -384,7 +384,7 @@ export default function PlateCalculatorModal({
           </div>
         )}
 
-        {/* MODO 2: BARRA / TRINEO SKEUOMÓRFICO CON DISCOS DE COLORES */}
+        {/* MODO 2: BARRA / TRINEO SKEUOMÃ“RFICO CON DISCOS DE COLORES */}
         {mode === 'plates' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' }}>
@@ -413,7 +413,7 @@ export default function PlateCalculatorModal({
               </div>
             </div>
 
-            {/* VISUALIZADOR SKEUOMÓRFICO DE BARRA + DISCOS */}
+            {/* VISUALIZADOR SKEUOMÃ“RFICO DE BARRA + DISCOS */}
             <div style={{
               background: 'var(--bg-surface-secondary)',
               border: '1px solid var(--border-subtle)',
@@ -512,13 +512,13 @@ export default function PlateCalculatorModal({
             }}>
               <strong style={{ color: 'var(--text-main)' }}>Por lado ({plateBreakdown.perSide} {unit}):</strong>{' '}
               {plateBreakdown.parts.length > 0
-                ? plateBreakdown.parts.map(x => `${x.count}×${x.plate}`).join(' + ')
+                ? plateBreakdown.parts.map(x => `${x.count}Ã—${x.plate}`).join(' + ')
                 : 'Solo base / trineo'}
             </div>
           </div>
         )}
 
-        {/* MODO 3: PAR DE MANCUERNAS SKEUOMÓRFICO */}
+        {/* MODO 3: PAR DE MANCUERNAS SKEUOMÃ“RFICO */}
         {mode === 'dumbbells' && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px' }}>
             {dumbbellOptionsPerSide.map(perSide => {
@@ -546,7 +546,7 @@ export default function PlateCalculatorModal({
                     gap: '1px'
                   }}
                 >
-                  <span>🏋️ {perSide} c/u</span>
+                  <span>ðŸ‹ï¸ {perSide} c/u</span>
                   <span style={{ fontSize: '9.5px', color: 'var(--text-muted)' }}>Total {total}</span>
                 </button>
               );

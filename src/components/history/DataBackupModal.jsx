@@ -53,7 +53,7 @@ export default function DataBackupModal({
           borderRadius: '24px',
           padding: '22px',
           boxShadow: 'var(--shadow-ios)',
-          maxHeight: '92vh',
+          maxHeight: '92dvh',
           overflowY: 'auto'
         }}
       >
@@ -67,14 +67,14 @@ export default function DataBackupModal({
           </button>
         </div>
 
-        {/* SECCIÓN FIREBASE Y CUENTA */}
+        {/* SECCIÃ“N FIREBASE Y CUENTA */}
         <div style={{ background: 'var(--accent-emerald-subtle)', border: '1.5px solid var(--accent-emerald-border)', borderRadius: '18px', padding: '14px', marginBottom: '16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
             <Cloud size={20} color="var(--accent-emerald)" />
             <strong style={{ fontSize: '14px', color: 'var(--accent-emerald)', fontWeight: '900' }}>Firebase Cloud Sincronizado</strong>
           </div>
           <p style={{ fontSize: '11.5px', color: 'var(--text-secondary)', margin: '0 0 10px 0', lineHeight: '1.45', fontWeight: '600' }}>
-            Tus bitácoras de entrenamiento, historial de peso y rutinas están protegidas en tiempo real en la nube.
+            Tus bitÃ¡coras de entrenamiento, historial de peso y rutinas estÃ¡n protegidas en tiempo real en la nube.
           </p>
           
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--bg-surface)', padding: '9px 12px', borderRadius: '12px', border: '1px solid var(--border-subtle)' }}>
@@ -84,15 +84,15 @@ export default function DataBackupModal({
               onClick={logout}
               style={{ background: 'transparent', border: 'none', color: 'var(--accent-red)', fontSize: '11.5px', fontWeight: '800', cursor: 'pointer' }}
             >
-              Cerrar Sesión
+              Cerrar SesiÃ³n
             </button>
           </div>
         </div>
 
-        {/* BOTÓN MAESTRO DE EXPORTACIÓN TOTAL FIREBASE */}
+        {/* BOTÃ“N MAESTRO DE EXPORTACIÃ“N TOTAL FIREBASE */}
         <div style={{ marginBottom: '16px' }}>
           <strong style={{ fontSize: '12.5px', color: 'var(--text-main)', fontWeight: '900', display: 'block', marginBottom: '6px' }}>
-            💾 Respaldo Maestro de Firebase
+            ðŸ’¾ Respaldo Maestro de Firebase
           </strong>
           <button 
             type="button"
@@ -107,10 +107,10 @@ export default function DataBackupModal({
           </span>
         </div>
 
-        {/* SECCIÓN DE DESCARGAS MODULARES ESPECÍFICAS */}
+        {/* SECCIÃ“N DE DESCARGAS MODULARES ESPECÃFICAS */}
         <div style={{ background: 'var(--bg-surface-secondary)', border: '1px solid var(--border-subtle)', borderRadius: '16px', padding: '12px', marginBottom: '16px' }}>
           <strong style={{ fontSize: '11.5px', color: 'var(--text-secondary)', fontWeight: '900', display: 'block', marginBottom: '8px' }}>
-            📦 Descargas Modulares Específicas:
+            ðŸ“¦ Descargas Modulares EspecÃ­ficas:
           </strong>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
             <button
@@ -126,7 +126,7 @@ export default function DataBackupModal({
               onClick={() => exportExerciseLibrary()}
               style={{ background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', padding: '9px', borderRadius: '10px', fontSize: '11px', fontWeight: '800', color: 'var(--text-main)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
             >
-              <Dumbbell size={14} color="#a78bfa" /> Catálogo Ejercicios
+              <Dumbbell size={14} color="#a78bfa" /> CatÃ¡logo Ejercicios
             </button>
 
             <button
@@ -147,7 +147,7 @@ export default function DataBackupModal({
           </div>
         </div>
 
-        {/* RESTAURACIÓN DE RESPALDO */}
+        {/* RESTAURACIÃ“N DE RESPALDO */}
         <div style={{ marginBottom: '16px' }}>
           <input type="file" ref={fileInputRef} onChange={handleImportDatabase} style={{ display: 'none' }} accept=".json" />
           <button 
@@ -179,18 +179,18 @@ export default function DataBackupModal({
           </button>
         </div>
 
-        {/* Sanitizar Registros Atípicos de Firebase */}
+        {/* Sanitizar Registros AtÃ­picos de Firebase */}
         <div style={{ marginBottom: '14px' }}>
           <button
             type="button"
             onClick={handleSanitizeHistory}
             style={{ width: '100%', padding: '9px', fontSize: '10.5px', borderRadius: '10px', background: 'var(--accent-emerald-subtle)', color: 'var(--accent-emerald)', border: '1px solid var(--accent-emerald-border)', fontWeight: '800', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
           >
-            🩺 Sanitizar Historial (Corregir anomalías y pruebas)
+            ðŸ©º Sanitizar Historial (Corregir anomalÃ­as y pruebas)
           </button>
         </div>
 
-        {/* Diagnóstico, limpieza de caché PWA y log de errores */}
+        {/* DiagnÃ³stico, limpieza de cachÃ© PWA y log de errores */}
         <DiagnosticToolsSection currentUser={currentUser} />
 
         {/* Zona de Peligro */}

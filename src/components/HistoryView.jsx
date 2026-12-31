@@ -50,9 +50,9 @@ export default function HistoryView() {
 
   const isLoadingDb = isHistoryLoading || isSessionsLoading || isCustomLoading;
 
-  // 1. Selector de Modo Principal: Progresión de Rutina vs Analítica Gráfica vs Bitácora
+  // 1. Selector de Modo Principal: ProgresiÃ³n de Rutina vs AnalÃ­tica GrÃ¡fica vs BitÃ¡cora
   const getTodayDayId = () => {
-    let day = new Date().getDay(); // 0 = Domingo, 1 = Lunes ... 6 = Sábado
+    let day = new Date().getDay(); // 0 = Domingo, 1 = Lunes ... 6 = SÃ¡bado
     if (day === 0) day = 7;
     return `d${day}`;
   };
@@ -81,16 +81,16 @@ export default function HistoryView() {
   const allAvailableExercises = [];
   const exerciseOptions = [];
   const muscleGroupOptions = [
-    { value: 'Pecho', label: '💪 Pecho (Pectoral Superior, Medio & Aislamiento)' },
-    { value: 'Hombro', label: '🚀 Hombro (Deltoides Lateral, Medio & Anterior)' },
-    { value: 'Espalda', label: '🦅 Espalda (Amplitud V-Taper, Dorsales & Remos)' },
-    { value: 'Cuádriceps', label: '🦵 Cuádriceps (Prensa, Hack & Extensión)' },
-    { value: 'Glúteos', label: '🍑 Glúteo Mayor & Cadena Posterior' },
-    { value: 'Isquios', label: '🦵 Isquiotibiales (Femorales)' },
-    { value: 'Bíceps', label: '💪 Bíceps & Braquial (Flexores)' },
-    { value: 'Tríceps', label: '💥 Tríceps (Poleas & Extensiones de Copa)' },
-    { value: 'Pantorrillas', label: '🔥 Pantorrillas (Tríceps Sural & Sóleo)' },
-    { value: 'Core', label: '🛡️ Core, Vacuum & Prevención de Hernias (IAP)' }
+    { value: 'Pecho', label: 'ðŸ’ª Pecho (Pectoral Superior, Medio & Aislamiento)' },
+    { value: 'Hombro', label: 'ðŸš€ Hombro (Deltoides Lateral, Medio & Anterior)' },
+    { value: 'Espalda', label: 'ðŸ¦… Espalda (Amplitud V-Taper, Dorsales & Remos)' },
+    { value: 'CuÃ¡driceps', label: 'ðŸ¦µ CuÃ¡driceps (Prensa, Hack & ExtensiÃ³n)' },
+    { value: 'GlÃºteos', label: 'ðŸ‘ GlÃºteo Mayor & Cadena Posterior' },
+    { value: 'Isquios', label: 'ðŸ¦µ Isquiotibiales (Femorales)' },
+    { value: 'BÃ­ceps', label: 'ðŸ’ª BÃ­ceps & Braquial (Flexores)' },
+    { value: 'TrÃ­ceps', label: 'ðŸ’¥ TrÃ­ceps (Poleas & Extensiones de Copa)' },
+    { value: 'Pantorrillas', label: 'ðŸ”¥ Pantorrillas (TrÃ­ceps Sural & SÃ³leo)' },
+    { value: 'Core', label: 'ðŸ›¡ï¸ Core, Vacuum & PrevenciÃ³n de Hernias (IAP)' }
   ];
 
   activeDays.forEach(day => {
@@ -100,7 +100,7 @@ export default function HistoryView() {
     [...baseEx, ...customEx].forEach(ex => {
       if (!ex.isCardio && !ex.isTime && !allAvailableExercises.some(a => a.id === ex.id)) {
         allAvailableExercises.push({ ...ex, day: dayPrefix });
-        exerciseOptions.push({ value: ex.id, label: `${dayPrefix} • ${ex.name}` });
+        exerciseOptions.push({ value: ex.id, label: `${dayPrefix} â€¢ ${ex.name}` });
       }
     });
   });
@@ -108,12 +108,12 @@ export default function HistoryView() {
   // Asegurar que cualquier ejercicio personalizado adicional aparezca en la lista
   Object.values(customExercisesMap).flat().forEach(ex => {
     if (ex && ex.id && !ex.isCardio && !allAvailableExercises.some(a => a.id === ex.id)) {
-      allAvailableExercises.push({ ...ex, day: '⚡️ Creado' });
-      exerciseOptions.push({ value: ex.id, label: `⚡️ Creado • ${ex.name}` });
+      allAvailableExercises.push({ ...ex, day: 'âš¡ï¸ Creado' });
+      exerciseOptions.push({ value: ex.id, label: `âš¡ï¸ Creado â€¢ ${ex.name}` });
     }
   });
 
-  // Asegurar que cualquier ejercicio registrado en el historial aparezca en la lista de gráficas
+  // Asegurar que cualquier ejercicio registrado en el historial aparezca en la lista de grÃ¡ficas
   (workoutHistory || []).forEach(ses => {
     const list = getExercisesFromSession(ses);
     list.forEach(item => {
@@ -135,11 +135,11 @@ export default function HistoryView() {
           id: exId,
           name: exName,
           unifiedCode: uCode ? uCode.canonical : undefined,
-          day: '📜 Histórico'
+          day: 'ðŸ“œ HistÃ³rico'
         });
         exerciseOptions.push({
           value: exId,
-          label: `📜 Histórico • ${exName}`
+          label: `ðŸ“œ HistÃ³rico â€¢ ${exName}`
         });
       }
     });
@@ -168,7 +168,7 @@ export default function HistoryView() {
     return rpeCount > 0 ? (rpeSum / rpeCount).toFixed(1) : '0.0';
   };
 
-  // DATOS DE PROGRESIÓN POR EJERCICIO O POR GRUPO MUSCULAR
+  // DATOS DE PROGRESIÃ“N POR EJERCICIO O POR GRUPO MUSCULAR
   const getProgressionData = () => {
     const progData = [];
 
@@ -178,7 +178,7 @@ export default function HistoryView() {
       if (records.sessionOccurrences && records.sessionOccurrences.length > 0) {
         records.sessionOccurrences.forEach(occ => {
           progData.push({
-            date: occ.dateStr || 'Sesión',
+            date: occ.dateStr || 'SesiÃ³n',
             maxWeight: Math.round(occ.maxWeight),
             reps: occ.bestReps,
             est1RM: Math.round(occ.est1RM),
@@ -196,7 +196,7 @@ export default function HistoryView() {
   const progData = getProgressionData();
 
   // =========================================================================
-  // MOTOR DE PROGRESIÓN DE LA RUTINA DÍA A DÍA
+  // MOTOR DE PROGRESIÃ“N DE LA RUTINA DÃA A DÃA
   // =========================================================================
   const getDayProgressionExercises = (dayId) => {
     const targetDay = activeDays.find(d => d.id === dayId) || activeDays[0];
@@ -220,24 +220,24 @@ export default function HistoryView() {
 
   const handleDeleteSession = (id) => {
     modal.showConfirm({
-      title: "🗑️ ¿Eliminar Bitácora de Sesión?",
-      message: "Este registro se borrará permanentemente de tu gráfico de sobrecarga progresiva y de tu historial científico.",
+      title: "ðŸ—‘ï¸ Â¿Eliminar BitÃ¡cora de SesiÃ³n?",
+      message: "Este registro se borrarÃ¡ permanentemente de tu grÃ¡fico de sobrecarga progresiva y de tu historial cientÃ­fico.",
       confirmText: "Eliminar Registro",
       cancelText: "Mantener",
       variant: "danger",
       onConfirm: async () => {
         await deleteSession(id);
-        modal.showAlert({ title: "🗑️ Registro Eliminado", message: "La sesión fue removida de tu bitácora satisfactoriamente.", variant: "info" });
+        modal.showAlert({ title: "ðŸ—‘ï¸ Registro Eliminado", message: "La sesiÃ³n fue removida de tu bitÃ¡cora satisfactoriamente.", variant: "info" });
       }
     });
   };
 
-  // LIMPIEZA Y MANTENIMIENTO AUTOMÁTICO DE LA BASE DE DATOS
+  // LIMPIEZA Y MANTENIMIENTO AUTOMÃTICO DE LA BASE DE DATOS
   const handleSmartCleanup = () => {
     modal.showConfirm({
-      title: "🧹 ¿Ejecutar Limpieza Inteligente de Base de Datos?",
-      message: "Esta rutina automatizada del sistema realizará:\n\n1. Eliminación de sesiones borrador abandonadas o sin completar.\n2. Depuración de entradas vacías sin peso logradas.\n3. Compactación y desfragmentación del almacenamiento local.\n\nTus sesiones archivadas y récords reales se preservarán intactos al 100%.",
-      confirmText: "✨ Sí, Limpiar y Optimizar",
+      title: "ðŸ§¹ Â¿Ejecutar Limpieza Inteligente de Base de Datos?",
+      message: "Esta rutina automatizada del sistema realizarÃ¡:\n\n1. EliminaciÃ³n de sesiones borrador abandonadas o sin completar.\n2. DepuraciÃ³n de entradas vacÃ­as sin peso logradas.\n3. CompactaciÃ³n y desfragmentaciÃ³n del almacenamiento local.\n\nTus sesiones archivadas y rÃ©cords reales se preservarÃ¡n intactos al 100%.",
+      confirmText: "âœ¨ SÃ­, Limpiar y Optimizar",
       cancelText: "Cancelar",
       variant: "info",
       onConfirm: () => {
@@ -252,20 +252,20 @@ export default function HistoryView() {
 
         setCurrentSessions(cleanSessions);
         modal.showAlert({
-          title: "🚀 Base de Datos Optimizada al 100%",
-          message: `Mantenimiento clínico concluido con éxito. Se depuraron ${removedDrafts} borradores vacíos.`,
+          title: "ðŸš€ Base de Datos Optimizada al 100%",
+          message: `Mantenimiento clÃ­nico concluido con Ã©xito. Se depuraron ${removedDrafts} borradores vacÃ­os.`,
           variant: "success"
         });
       }
     });
   };
 
-  // SANITIZACIÓN CLÍNICA DE HISTORIAL EN LA NUBE
+  // SANITIZACIÃ“N CLÃNICA DE HISTORIAL EN LA NUBE
   const handleSanitizeHistory = () => {
     modal.showConfirm({
-      title: "🩺 ¿Sanitizar Inconsistencias en Firebase?",
-      message: "Esta acción corregirá permanentemente en la nube y en la memoria local:\n\n1. Eliminación de las 12 sesiones de prueba de julio de 1,000 lbs.\n2. Corrección de la inversión de peso/reps en Leg Curl del 7 de agosto (pasará a 90 lbs x 10 reps).\n3. Corrección del error tipográfico de 115 reps en Press Militar del 31 de agosto (pasará a 15 reps).\n\nTus marcas reales y datos fidedignos no se verán afectados.",
-      confirmText: "🩺 Sí, Sanitizar Ahora",
+      title: "ðŸ©º Â¿Sanitizar Inconsistencias en Firebase?",
+      message: "Esta acciÃ³n corregirÃ¡ permanentemente en la nube y en la memoria local:\n\n1. EliminaciÃ³n de las 12 sesiones de prueba de julio de 1,000 lbs.\n2. CorrecciÃ³n de la inversiÃ³n de peso/reps en Leg Curl del 7 de agosto (pasarÃ¡ a 90 lbs x 10 reps).\n3. CorrecciÃ³n del error tipogrÃ¡fico de 115 reps en Press Militar del 31 de agosto (pasarÃ¡ a 15 reps).\n\nTus marcas reales y datos fidedignos no se verÃ¡n afectados.",
+      confirmText: "ðŸ©º SÃ­, Sanitizar Ahora",
       cancelText: "Cancelar",
       variant: "warning",
       onConfirm: async () => {
@@ -274,8 +274,8 @@ export default function HistoryView() {
           const res = await sanitizeCloudHistory(currentUser, (msg) => setRestoreStatus(msg));
           setIsRestoring(false);
           modal.showAlert({
-            title: "🎉 Historial Sanitizado con Éxito",
-            message: `Operación completada:\n• Sesiones de prueba eliminadas: ${res.deletedSyntheticCount}\n• Sesiones corregidas con precisión: ${res.fixedSessionsCount}\n\nTus analíticas de 1RM y volumen ahora reflejan datos 100% limpios.`,
+            title: "ðŸŽ‰ Historial Sanitizado con Ã‰xito",
+            message: `OperaciÃ³n completada:\nâ€¢ Sesiones de prueba eliminadas: ${res.deletedSyntheticCount}\nâ€¢ Sesiones corregidas con precisiÃ³n: ${res.fixedSessionsCount}\n\nTus analÃ­ticas de 1RM y volumen ahora reflejan datos 100% limpios.`,
             variant: "success"
           });
         } catch (err) {
@@ -291,12 +291,12 @@ export default function HistoryView() {
     try {
       const res = await exportFullDatabase(currentUser);
       modal.showAlert({
-        title: "💾 Respaldo Maestro Firebase Descargado",
-        message: `Se descargó exitosamente el archivo JSON con el 100% de tus datos (${res.countSessions} sesiones históricas, rutinas, ejercicios y peso corporal).`,
+        title: "ðŸ’¾ Respaldo Maestro Firebase Descargado",
+        message: `Se descargÃ³ exitosamente el archivo JSON con el 100% de tus datos (${res.countSessions} sesiones histÃ³ricas, rutinas, ejercicios y peso corporal).`,
         variant: "success"
       });
     } catch (err) {
-      modal.showAlert({ title: "Error de Exportación", message: err.message, variant: "danger" });
+      modal.showAlert({ title: "Error de ExportaciÃ³n", message: err.message, variant: "danger" });
     }
   };
 
@@ -310,8 +310,8 @@ export default function HistoryView() {
       try {
         const data = JSON.parse(event.target.result);
         modal.showConfirm({
-          title: "📥 ¿Restaurar Base de Datos en Firebase?",
-          message: `El archivo fue verificado con éxito. Se creará una copia de seguridad automática antes de aplicar los datos.\n\n¿Estás seguro de restaurar este respaldo maestro en tu cuenta de Firebase y en la memoria de la app?`,
+          title: "ðŸ“¥ Â¿Restaurar Base de Datos en Firebase?",
+          message: `El archivo fue verificado con Ã©xito. Se crearÃ¡ una copia de seguridad automÃ¡tica antes de aplicar los datos.\n\nÂ¿EstÃ¡s seguro de restaurar este respaldo maestro en tu cuenta de Firebase y en la memoria de la app?`,
           confirmText: "Restaurar Ahora",
           cancelText: "Cancelar",
           variant: "warning",
@@ -323,8 +323,8 @@ export default function HistoryView() {
               setIsRestoring(false);
               setShowConfigModal(false);
               modal.showAlert({
-                title: "🎉 Base de Datos Restaurada al 100%",
-                message: `Se restauraron exitosamente ${res.sessionsRestored} sesiones en Firebase Firestore y ${res.keysRestored} configuraciones. La aplicación se recargará para aplicar los cambios.`,
+                title: "ðŸŽ‰ Base de Datos Restaurada al 100%",
+                message: `Se restauraron exitosamente ${res.sessionsRestored} sesiones en Firebase Firestore y ${res.keysRestored} configuraciones. La aplicaciÃ³n se recargarÃ¡ para aplicar los cambios.`,
                 variant: "success",
                 onConfirm: () => {
                   window.location.reload();
@@ -332,13 +332,13 @@ export default function HistoryView() {
               });
             } catch (err) {
               setIsRestoring(false);
-              modal.showAlert({ title: "Error de Restauración", message: err.message, variant: "danger" });
+              modal.showAlert({ title: "Error de RestauraciÃ³n", message: err.message, variant: "danger" });
             }
           }
         });
       } catch (err) {
         modal.showAlert({
-          title: "❌ Archivo Inválido",
+          title: "âŒ Archivo InvÃ¡lido",
           message: "El documento seleccionado no cumple con la estructura JSON de COACH V2.",
           variant: "danger"
         });
@@ -350,9 +350,9 @@ export default function HistoryView() {
 
   const handleWipeAllData = () => {
     modal.showConfirm({
-      title: "🚨 ZONA ROJA: Reset Total",
-      message: "¿ADVERTENCIA CRÍTICA: Estás verdaderamente seguro de BORRAR TODOS LOS DATOS de tu aplicación COACH V2?\n\nSe descargará una copia de seguridad automática antes de proceder. Esta acción eliminará por completo tus marcas, bitácoras y calibraciones locales para empezar desde cero.",
-      confirmText: "⚠️ SÍ, BORRAR TODO A CERO",
+      title: "ðŸš¨ ZONA ROJA: Reset Total",
+      message: "Â¿ADVERTENCIA CRÃTICA: EstÃ¡s verdaderamente seguro de BORRAR TODOS LOS DATOS de tu aplicaciÃ³n COACH V2?\n\nSe descargarÃ¡ una copia de seguridad automÃ¡tica antes de proceder. Esta acciÃ³n eliminarÃ¡ por completo tus marcas, bitÃ¡coras y calibraciones locales para empezar desde cero.",
+      confirmText: "âš ï¸ SÃ, BORRAR TODO A CERO",
       cancelText: "Mantener mis datos",
       variant: "danger",
       requireWord: "BORRAR",
@@ -366,8 +366,8 @@ export default function HistoryView() {
         localStorage.clear();
         setShowConfigModal(false);
         modal.showAlert({ 
-          title: "✅ Reset Total Terminado", 
-          message: "Se descargó un respaldo previo y la memoria del laboratorio ha quedado impecable a cero.", 
+          title: "âœ… Reset Total Terminado", 
+          message: "Se descargÃ³ un respaldo previo y la memoria del laboratorio ha quedado impecable a cero.", 
           variant: "info",
           onConfirm: () => {
             window.location.reload();
@@ -384,7 +384,7 @@ export default function HistoryView() {
 
   if (isLoadingDb) {
     return (
-      <div style={{ minHeight: '60vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '12px', color: '#0066ff' }}>
+      <div style={{ minHeight: '60dvh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '12px', color: '#0066ff' }}>
         <Loader2 size={32} style={{ animation: 'spin 1s linear infinite' }} />
         <span style={{ fontSize: '13px', fontWeight: '700', color: '#64748b' }}>Leyendo Base de Datos...</span>
       </div>
@@ -394,7 +394,7 @@ export default function HistoryView() {
   return (
     <div className="container" style={{ paddingBottom: '70px' }}>
       
-      {/* Cabecera del Laboratorio Científico (Craft Floor) */}
+      {/* Cabecera del Laboratorio CientÃ­fico (Craft Floor) */}
       <div className="card" style={{ padding: '12px 14px', marginBottom: '10px', border: '1px solid var(--border-subtle)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           <div>
@@ -427,7 +427,7 @@ export default function HistoryView() {
         </div>
       </div>
 
-      {/* SELECTOR DE VISTA PRINCIPAL (PROGRESIÓN DE RUTINA VS GRÁFICAS VS BITÁCORA) */}
+      {/* SELECTOR DE VISTA PRINCIPAL (PROGRESIÃ“N DE RUTINA VS GRÃFICAS VS BITÃCORA) */}
       <div style={{ display: 'flex', background: 'var(--bg-surface-secondary)', padding: '3px', borderRadius: '12px', marginBottom: '12px', border: '1px solid var(--border-subtle)', gap: '3px' }}>
         <button
           type="button"
@@ -451,7 +451,7 @@ export default function HistoryView() {
             transition: 'all 0.15s ease'
           }}
         >
-          <Dumbbell size={13} /> Progresión
+          <Dumbbell size={13} /> ProgresiÃ³n
         </button>
 
         <button
@@ -476,7 +476,7 @@ export default function HistoryView() {
             transition: 'all 0.15s ease'
           }}
         >
-          <Activity size={13} /> Gráficas
+          <Activity size={13} /> GrÃ¡ficas
         </button>
 
         <button
@@ -501,11 +501,11 @@ export default function HistoryView() {
             transition: 'all 0.15s ease'
           }}
         >
-          <Calendar size={13} /> Bitácora ({workoutHistory?.length || 0})
+          <Calendar size={13} /> BitÃ¡cora ({workoutHistory?.length || 0})
         </button>
       </div>
 
-      {/* 1. MODO: VISTA DE PROGRESIÓN DE RUTINA */}
+      {/* 1. MODO: VISTA DE PROGRESIÃ“N DE RUTINA */}
       {mainViewMode === 'routine_progression' && (
         <HistoryProgressionView
           activeDays={activeDays}
@@ -522,7 +522,7 @@ export default function HistoryView() {
 
       )}
 
-      {/* 2. MODO: GRÁFICAS Y ANALÍTICA DE SOBRECARGA */}
+      {/* 2. MODO: GRÃFICAS Y ANALÃTICA DE SOBRECARGA */}
       {mainViewMode === 'charts' && (
         <HistoryChartsView
           totalSessions={totalSessions}
@@ -542,15 +542,15 @@ export default function HistoryView() {
         />
       )}
 
-      {/* 3. MODO: BITÁCORA DE SESIONES CRONOLÓGICA */}
+      {/* 3. MODO: BITÃCORA DE SESIONES CRONOLÃ“GICA */}
       {mainViewMode === 'sessions' && (
         <div className="animate-fade">
           {workoutHistory.length === 0 ? (
             <div className="card" style={{ padding: '28px', textAlign: 'center', backgroundColor: 'var(--bg-surface-secondary)', border: '1px dashed var(--border-subtle)', borderRadius: '24px' }}>
               <Calendar size={34} color="var(--accent-blue)" style={{ margin: '0 auto 12px auto' }} />
-              <h3 style={{ color: 'var(--text-main)', margin: 0, fontSize: '16px', fontWeight: '800' }}>Bitácora limpia</h3>
+              <h3 style={{ color: 'var(--text-main)', margin: 0, fontSize: '16px', fontWeight: '800' }}>BitÃ¡cora limpia</h3>
               <p style={{ marginTop: '8px', fontSize: '13px', lineHeight: '1.5', fontWeight: '600', color: 'var(--text-muted)' }}>
-                Guarda tus sesiones de entrenamiento para ver tu historial cronológico aquí.
+                Guarda tus sesiones de entrenamiento para ver tu historial cronolÃ³gico aquÃ­.
               </p>
             </div>
           ) : (
@@ -568,7 +568,7 @@ export default function HistoryView() {
         </div>
       )}
 
-      {/* MODAL CONFIGURACIÓN, EXPORTACIÓN TOTAL FIREBASE Y RESTAURACIÓN */}
+      {/* MODAL CONFIGURACIÃ“N, EXPORTACIÃ“N TOTAL FIREBASE Y RESTAURACIÃ“N */}
       <DataBackupModal
         isOpen={showConfigModal}
         onClose={() => setShowConfigModal(false)}

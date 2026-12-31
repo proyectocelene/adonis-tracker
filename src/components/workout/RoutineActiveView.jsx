@@ -31,7 +31,7 @@ export default function RoutineActiveView({
           }}
         >
           {copied ? <Check size={16} color="var(--accent-emerald)" /> : <Copy size={16} color="var(--accent-blue)" />}
-          {copied ? '¡Copiado al Portapapeles!' : '📋 Copiar Formato de Texto'}
+          {copied ? 'Â¡Copiado al Portapapeles!' : 'ðŸ“‹ Copiar Formato de Texto'}
         </button>
 
         <button
@@ -50,13 +50,13 @@ export default function RoutineActiveView({
             alignItems: 'center',
             gap: '6px'
           }}
-          title="Restaurar Protocolo Científico Original"
+          title="Restaurar Protocolo CientÃ­fico Original"
         >
           <RefreshCw size={14} /> Restaurar Base
         </button>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '55vh', overflowY: 'auto', paddingRight: '4px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '55dvh', overflowY: 'auto', paddingRight: '4px' }}>
         {currentDays.map((day, dIdx) => {
           const customs = customExercisesMap[day.id] || [];
           const allEx = [...(day.exercises || []), ...customs];
@@ -74,7 +74,7 @@ export default function RoutineActiveView({
 
               {allEx.length === 0 ? (
                 <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontStyle: 'italic' }}>
-                  Día de descanso muscular programado.
+                  DÃ­a de descanso muscular programado.
                 </span>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>

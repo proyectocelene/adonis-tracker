@@ -7,7 +7,7 @@ export default function LoginScreen() {
 
   return (
     <div style={{
-      minHeight: '100vh',
+      minHeight: '100dvh',
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
@@ -41,10 +41,10 @@ export default function LoginScreen() {
         </div>
         
         <h1 style={{ margin: '0 0 8px 0', fontSize: '20px', fontWeight: '800', color: 'var(--text-main)' }}>
-          COACH V2 • ADONIS
+          COACH V2 â€¢ ADONIS
         </h1>
         <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '20px', lineHeight: '1.45' }}>
-          Protocolo clínico de hipertrofia y sobrecarga progresiva. Inicia sesión para sincronizar tus marcas en la nube.
+          Protocolo clÃ­nico de hipertrofia y sobrecarga progresiva. Inicia sesiÃ³n para sincronizar tus marcas en la nube.
         </p>
 
         <button 

@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { recordDiagnosticLog, syncDiagnosticSessionToCloud } from './diagnosticLogService.js';
+import { flushAllSyncedStores } from '../hooks/useSyncedStore.js';
 
 const REST_NOTIFICATION_ID = 42001;
 let webWakeLock = null;
@@ -151,6 +152,7 @@ export async function initNativeLifecycle() {
         message: isActive ? 'App en primer plano (active)' : 'App en segundo plano (background)'
       });
       if (!isActive) {
+        flushAllSyncedStores();
         syncDiagnosticSessionToCloud({ force: true }).catch(() => {});
       }
     });

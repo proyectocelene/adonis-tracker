@@ -170,6 +170,19 @@ export const LEGACY_CODE_TO_CANONICAL_MAP = {
   '[CARD-ELLIPTICAL-ZONA2_01]': '[CARD-ELLIPTICAL-ZONA2_01]'
 };
 
+// Alias legacy de ejercicios de core que compartían IDs d*_e6 en versiones antiguas
+// (separados de HISTORICAL_ID_TO_CANONICAL_MAP para evitar claves duplicadas y sobrescrituras)
+export const LEGACY_CORE_ID_ALIASES = {
+  'd1_e6_legacy_core': '[ABDO-PLANK-ISOM_01]',
+  'd2_e6_legacy_core': '[ABDO-DECLINE_CRUNCH-DISC_01]',
+  'd3_e6_legacy_core': '[ABDO-LEG_RAISE-HANGING_01]',
+  'd3_e6_eq1_legacy_core': '[ABDO-REVERSE_CRUNCH-BODY_01]',
+  'd4_e6_legacy_core': '[ABDO-BICYCLE_CRUNCH-BODY_01]',
+  'd5_e6_legacy_core': '[ABDO-DECLINE_CRUNCH-DISC_01]',
+  'd6_e6_legacy_core': '[ABDO-LEG_RAISE-HANGING_01]',
+  'd6_e6_eq1_legacy_core': '[ABDO-REVERSE_CRUNCH-BODY_01]'
+};
+
 // DICCIONARIO DE IDENTIFICADORES HISTÓRICOS (Exactamente extraído de scientificProtocol y Biblioteca Original)
 export const HISTORICAL_ID_TO_CANONICAL_MAP = {
   // Protocol Day 1
@@ -189,20 +202,12 @@ export const HISTORICAL_ID_TO_CANONICAL_MAP = {
   'd1_e6_eq1': '[TRIC-KATANA_EXT-CABLE_01]',
   'd1_e6_eq2': '[TRIC-FRENCH_PRESS-MANC_01]',
   'd1_e6_eq3': '[TRIC-PUSHDOWN-STRAIGHT_01]',
-  'd1_e6': '[ABDO-PLANK-ISOM_01]',
   'd1_e7': '[ABDO-VACUUM-ISOM_01]',
   'd1_e8': '[ABDO-VACUUM-ISOM_01]',
   'd1_e8_eq1': '[ABDO-PLANK-ISOM_01]',
   'd1_e9': '[CARD-TREADMILL-ZONA2_01]',
   'd1_e9_eq1': '[CARD-TREADMILL-INCLINE_01]',
   'd1_e9_eq2': '[CARD-BIKE-STATIONARY_01]',
-  'd2_e6': '[ABDO-DECLINE_CRUNCH-DISC_01]',
-  'd3_e6': '[ABDO-LEG_RAISE-HANGING_01]',
-  'd3_e6_eq1': '[ABDO-REVERSE_CRUNCH-BODY_01]',
-  'd4_e6': '[ABDO-BICYCLE_CRUNCH-BODY_01]',
-  'd5_e6': '[ABDO-DECLINE_CRUNCH-DISC_01]',
-  'd6_e6': '[ABDO-LEG_RAISE-HANGING_01]',
-  'd6_e6_eq1': '[ABDO-REVERSE_CRUNCH-BODY_01]',
 
   // Protocol Day 2
   'd2_e3': '[CUAD-LEG_EXT-STACK_01]',
@@ -754,8 +759,11 @@ export function getUnifiedCodeForExercise(ex) {
 
   // 3. Si tiene un ID histórico de rutina o biblioteca (ej. 'd1_e1', 'lib_pecho_1', 'd4_e1_eq1')
   const exId = ex.id || '';
-  if (exId && HISTORICAL_ID_TO_CANONICAL_MAP[exId]) {
-    const parsed = parseUnifiedCode(HISTORICAL_ID_TO_CANONICAL_MAP[exId]);
+  const mappedHistoricalCode = exId
+    ? (HISTORICAL_ID_TO_CANONICAL_MAP[exId] || LEGACY_CORE_ID_ALIASES[exId])
+    : null;
+  if (mappedHistoricalCode) {
+    const parsed = parseUnifiedCode(mappedHistoricalCode);
     if (parsed) return parsed;
   }
 

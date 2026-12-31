@@ -17,27 +17,39 @@ import { useAuth } from '../contexts/AuthContext';
 import { useModal } from './common/UIComponents';
 import { useWorkoutDayState } from '../hooks/workout/useWorkoutDayState';
 import { Calendar as CalendarIcon, Dumbbell, BookOpen, CheckCircle, Loader2 } from 'lucide-react';
+import { loadPersistedUiSession, savePersistedUiSession } from '../utils/uiSessionPersistence';
 
 export default function WorkoutDay() {
   const { currentUser } = useAuth();
   const modal = useModal();
   const todayStr = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}-${String(new Date().getDate()).padStart(2, '0')}`;
+  const persistedUi = React.useMemo(() => loadPersistedUiSession(todayStr), [todayStr]);
 
-  // 1. Estados locales de navegación y visibilidad de vistas/modales
-  const [selectedDateKey, setSelectedDateKey] = useState(todayStr);
+  // 1. Estados locales de navegaciÃ³n y visibilidad de vistas/modales (restaurados si la sesiÃ³n sigue vigente hoy)
+  const [selectedDateKey, setSelectedDateKey] = useState(() => persistedUi?.selectedDateKey || todayStr);
   const [currentDayIndex, setCurrentDayIndex] = useState(() => {
     let day = new Date().getDay();
     if (day === 0) day = 7;
     return day - 1;
   });
 
-  const [showMonthlyCalendar, setShowMonthlyCalendar] = useState(true);
+  const [showMonthlyCalendar, setShowMonthlyCalendar] = useState(() =>
+    typeof persistedUi?.showMonthlyCalendar === 'boolean' ? persistedUi.showMonthlyCalendar : true
+  );
   const [showGlosarioModal, setShowGlosarioModal] = useState(false);
   const [showRescheduleModal, setShowRescheduleModal] = useState(false);
   const [showRoutineBuilder, setShowRoutineBuilder] = useState(false);
   const [showSecondaryTools, setShowSecondaryTools] = useState(false);
   const [showStrengthWatchModal, setShowStrengthWatchModal] = useState(false);
-  const [expandedExerciseId, setExpandedExerciseId] = useState(null);
+  const [expandedExerciseId, setExpandedExerciseId] = useState(() => persistedUi?.expandedExerciseId || null);
+
+  useEffect(() => {
+    savePersistedUiSession({
+      selectedDateKey,
+      showMonthlyCalendar,
+      expandedExerciseId
+    });
+  }, [selectedDateKey, showMonthlyCalendar, expandedExerciseId]);
 
   const isViewingHistory = selectedDateKey !== todayStr;
 
@@ -50,7 +62,7 @@ export default function WorkoutDay() {
     isViewingHistory
   });
 
-  // 3. Sincronizar currentDayIndex con fecha o sesión archivada
+  // 3. Sincronizar currentDayIndex con fecha o sesiÃ³n archivada
   useEffect(() => {
     if (state.historySession && state.historySession.dayId) {
       const histIndex = state.activeDays.findIndex(d => d.id === state.historySession.dayId);
@@ -69,7 +81,7 @@ export default function WorkoutDay() {
 
   if (state.isLoadingDb) {
     return (
-      <div style={{ minHeight: '60vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '12px', color: '#0066ff' }}>
+      <div style={{ minHeight: '60dvh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '12px', color: '#0066ff' }}>
         <Loader2 size={32} style={{ animation: 'spin 1s linear infinite' }} />
         <span style={{ fontSize: '13px', fontWeight: '700', color: '#64748b' }}>Leyendo Base de Datos...</span>
       </div>
@@ -78,7 +90,7 @@ export default function WorkoutDay() {
 
   return (
     <div className="container" style={{ paddingBottom: '90px' }}>
-      {/* BARRA SUPERIOR DE SELECTOR DE MODO + ESTADO DE SINCRONIZACIÓN */}
+      {/* BARRA SUPERIOR DE SELECTOR DE MODO + ESTADO DE SINCRONIZACIÃ“N */}
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '6px' }}>
         <span
           className="font-mono-tech"
@@ -92,7 +104,7 @@ export default function WorkoutDay() {
             border: `1px solid ${state.historySyncMeta?.hasPendingWrites ? 'var(--accent-amber)' : 'var(--accent-emerald)'}`
           }}
         >
-          {state.historySyncMeta?.hasPendingWrites ? '⟳ Pendiente de nube' : '☁️ Guardado ✓'}
+          {state.historySyncMeta?.hasPendingWrites ? 'âŸ³ Pendiente de nube' : 'â˜ï¸ Guardado âœ“'}
         </span>
       </div>
 
@@ -141,7 +153,7 @@ export default function WorkoutDay() {
             transition: 'all 0.2s ease'
           }}
         >
-          <Dumbbell size={16} /> Rutina del Día
+          <Dumbbell size={16} /> Rutina del DÃ­a
         </button>
       </div>
 
@@ -187,7 +199,7 @@ export default function WorkoutDay() {
               marginBottom: '10px'
             }}
           >
-            <BookOpen size={18} /> Ver Glosario & Guía Explicativa
+            <BookOpen size={18} /> Ver Glosario & GuÃ­a Explicativa
           </button>
 
           <GamificationDashboard
@@ -196,7 +208,7 @@ export default function WorkoutDay() {
           />
         </div>
       ) : (
-        /* MODO 2: VISTA DE RUTINA DEL DÍA */
+        /* MODO 2: VISTA DE RUTINA DEL DÃA */
         <div>
           <WorkoutHeader
             isViewingHistory={isViewingHistory}
@@ -235,7 +247,7 @@ export default function WorkoutDay() {
             elapsedMinutes={state.liveElapsedMinutes}
           />
 
-          {/* DÍA DE DESCANSO / RECUPERACIÓN O RUTINA DE ENTRENAMIENTO */}
+          {/* DÃA DE DESCANSO / RECUPERACIÃ“N O RUTINA DE ENTRENAMIENTO */}
           {state.currentDay.id === 'd7' || (state.currentDay.type === 'rest' && state.currentDay.exercises.length === 0) ? (
             state.currentDay.id === 'd7' ? (
               <SundayRecoveryDashboard
@@ -248,15 +260,15 @@ export default function WorkoutDay() {
             ) : (
               <div className="card" style={{ padding: '32px 20px', textAlign: 'center', margin: '16px 0', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderTop: '3px solid var(--accent-emerald)' }}>
                 <CheckCircle size={48} color="var(--accent-emerald)" style={{ margin: '0 auto 12px auto' }} />
-                <h2 style={{ color: 'var(--text-main)', fontSize: '19px', fontWeight: '800' }}>Día de Síntesis Muscular & Descanso</h2>
+                <h2 style={{ color: 'var(--text-main)', fontSize: '19px', fontWeight: '800' }}>DÃ­a de SÃ­ntesis Muscular & Descanso</h2>
                 <p style={{ marginTop: '8px', color: 'var(--text-secondary)', fontSize: '13px', lineHeight: '1.6' }}>
-                  Descanso absoluto programado. La reparación de fibras musculares ocurre fuera del gimnasio.
+                  Descanso absoluto programado. La reparaciÃ³n de fibras musculares ocurre fuera del gimnasio.
                 </p>
               </div>
             )
           ) : (
             <div>
-              {/* MONITOR CLÍNICO DE DESCARGA ACTIVA */}
+              {/* MONITOR CLÃNICO DE DESCARGA ACTIVA */}
               {state.isDeloadMode && state.deloadProgress && (
                 <DeloadMonitoringCard
                   deloadProgress={state.deloadProgress}
@@ -282,7 +294,7 @@ export default function WorkoutDay() {
                 />
               )}
 
-              {/* ACCESO RÁPIDO PROTOCOLO MATUTINO (CARDIO / REMO) */}
+              {/* ACCESO RÃPIDO PROTOCOLO MATUTINO (CARDIO / REMO) */}
               <MorningCardioBanner
                 currentDay={state.currentDay}
                 todayWorkoutData={state.todayWorkoutData}

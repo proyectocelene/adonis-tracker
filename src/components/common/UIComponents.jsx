@@ -30,7 +30,7 @@ export const ModalProvider = ({ children }) => {
       isOpen: true,
       type: 'alert',
       variant,
-      title: title || 'Notificación del Coach',
+      title: title || 'NotificaciÃ³n del Coach',
       message,
       confirmText: buttonText,
       requireWord: null,
@@ -47,7 +47,7 @@ export const ModalProvider = ({ children }) => {
       isOpen: true,
       type: 'confirm',
       variant,
-      title: title || 'Confirmación requerida',
+      title: title || 'ConfirmaciÃ³n requerida',
       message,
       confirmText,
       cancelText,
@@ -158,7 +158,7 @@ export const ModalProvider = ({ children }) => {
             {modalState.requireWord && (
               <div style={{ marginBottom: '16px', textAlign: 'left' }}>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '6px' }}>
-                  Escribe <span style={{ color: 'var(--accent-red)', fontWeight: '900' }}>{modalState.requireWord}</span> para desbloquear la acción:
+                  Escribe <span style={{ color: 'var(--accent-red)', fontWeight: '900' }}>{modalState.requireWord}</span> para desbloquear la acciÃ³n:
                 </label>
                 <input
                   type="text"
@@ -235,7 +235,7 @@ export const ModalProvider = ({ children }) => {
 
 
 /* ============================================================================
-   2. LIQUID DROPDOWN (Menú Desplegable Elegante al Estilo iOS Glass)
+   2. LIQUID DROPDOWN (MenÃº Desplegable Elegante al Estilo iOS Glass)
 ============================================================================ */
 export function LiquidDropdown({ options, value, onChange, label, icon: CustomIcon }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -275,7 +275,7 @@ export function LiquidDropdown({ options, value, onChange, label, icon: CustomIc
         <ChevronDown size={18} color={isOpen ? 'var(--accent-blue)' : 'var(--text-muted)'} style={{ transform: isOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s ease', flexShrink: 0 }} />
       </button>
 
-      {/* Modal / Drawer para lista de opciones en móvil */}
+      {/* Modal / Drawer para lista de opciones en mÃ³vil */}
       {isOpen && (
         <div 
           onClick={() => setIsOpen(false)}
@@ -306,13 +306,13 @@ export function LiquidDropdown({ options, value, onChange, label, icon: CustomIc
               padding: '18px 16px',
               borderTop: '1px solid var(--border-subtle)',
               boxShadow: '0 -10px 40px rgba(0,0,0,0.5)',
-              maxHeight: '75vh',
+              maxHeight: '75dvh',
               overflowY: 'auto',
               animation: 'slideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '10px' }}>
-              <strong style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-main)' }}>Selecciona una opción</strong>
+              <strong style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-main)' }}>Selecciona una opciÃ³n</strong>
               <button 
                 onClick={() => setIsOpen(false)}
                 style={{ width: '28px', height: '28px', borderRadius: '8px', background: 'var(--bg-surface-secondary)', border: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
@@ -362,7 +362,7 @@ export function LiquidDropdown({ options, value, onChange, label, icon: CustomIc
 
 
 /* ============================================================================
-   3. SEGMENTED TOGGLE (Selector Rápido Lbs vs Kg sin menucitos)
+   3. SEGMENTED TOGGLE (Selector RÃ¡pido Lbs vs Kg sin menucitos)
 ============================================================================ */
 export function UnitToggle({ value, onChange }) {
   return (
@@ -424,7 +424,7 @@ export function PwaInstallBanner() {
   const [showIosGuide, setShowIosGuide] = useState(false);
 
   useEffect(() => {
-    // Comprobar si ya está instalada o en pantalla completa
+    // Comprobar si ya estÃ¡ instalada o en pantalla completa
     const inStandalone = window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
     setIsStandalone(inStandalone);
 
@@ -440,7 +440,7 @@ export function PwaInstallBanner() {
     
     if (isIOSDevice && isSafari && !inStandalone) {
       setIsIOS(true);
-      // Solo mostrar si no la cerró hoy
+      // Solo mostrar si no la cerrÃ³ hoy
       const dismissed = sessionStorage.getItem('pwa_banner_dismissed');
       if (!dismissed) setShowBanner(true);
     }
@@ -501,10 +501,10 @@ export function PwaInstallBanner() {
           </div>
           <div>
             <strong style={{ fontSize: '13px', display: 'block', fontWeight: '800' }}>
-              📱 Instalar App Oficial
+              ðŸ“± Instalar App Oficial
             </strong>
             <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.85)', display: 'block', lineHeight: '1.4' }}>
-              Añade COACH V2 a tu inicio para pantalla completa sin marcos del navegador.
+              AÃ±ade COACH V2 a tu inicio para pantalla completa sin marcos del navegador.
             </span>
           </div>
         </div>
@@ -537,7 +537,7 @@ export function PwaInstallBanner() {
         </div>
       </div>
 
-      {/* Guía de instalación rápida iOS Safari */}
+      {/* GuÃ­a de instalaciÃ³n rÃ¡pida iOS Safari */}
       {showIosGuide && (
         <div style={{
           position: 'fixed',
@@ -568,16 +568,16 @@ export function PwaInstallBanner() {
             </div>
 
             <h3 style={{ margin: '0 0 12px 0', fontSize: '18px', fontWeight: '800', color: 'var(--text-main)' }}>
-              🍏 Instalar en iPhone / iPad
+              ðŸ Instalar en iPhone / iPad
             </h3>
 
             <div style={{ textAlign: 'left', fontSize: '14px', color: 'var(--text-secondary)', lineHeight: '1.6', marginBottom: '20px', background: 'var(--bg-surface-secondary)', padding: '16px', borderRadius: '18px', border: '1px solid var(--border-subtle)' }}>
               <p style={{ margin: '0 0 10px 0' }}>Sigue estos 2 simples pasos en Safari:</p>
               <p style={{ margin: '0 0 10px 0' }}>
-                1️⃣ Toca el botón <strong style={{ color: 'var(--text-main)' }}>Compartir (Share ⎋)</strong> en la barra inferior de Safari.
+                1ï¸âƒ£ Toca el botÃ³n <strong style={{ color: 'var(--text-main)' }}>Compartir (Share âŽ‹)</strong> en la barra inferior de Safari.
               </p>
               <p style={{ margin: 0 }}>
-                2️⃣ Desliza el menú hacia arriba y selecciona <strong style={{ color: 'var(--text-main)' }}>"Añadir a pantalla de inicio" (+)</strong>.
+                2ï¸âƒ£ Desliza el menÃº hacia arriba y selecciona <strong style={{ color: 'var(--text-main)' }}>"AÃ±adir a pantalla de inicio" (+)</strong>.
               </p>
             </div>
 
@@ -595,7 +595,7 @@ export function PwaInstallBanner() {
                 cursor: 'pointer'
               }}
             >
-              ¡Comprendido!
+              Â¡Comprendido!
             </button>
           </div>
         </div>

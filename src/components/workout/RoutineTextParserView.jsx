@@ -20,7 +20,7 @@ export default function RoutineTextParserView({
           </strong>
         </div>
         <p style={{ margin: 0, fontSize: '11px', color: 'var(--text-muted)', lineHeight: '1.4' }}>
-          Pega el texto de tu coach o plan de entrenamiento. El motor inteligente detectará los días (Lunes, Martes...), nombres de ejercicios, series, repeticiones y descansos automáticamente.
+          Pega el texto de tu coach o plan de entrenamiento. El motor inteligente detectarÃ¡ los dÃ­as (Lunes, Martes...), nombres de ejercicios, series, repeticiones y descansos automÃ¡ticamente.
         </p>
       </div>
 
@@ -31,7 +31,7 @@ export default function RoutineTextParserView({
           setPastedText(e.target.value);
           setParseError(null);
         }}
-        placeholder={`Ejemplo de formato aceptado:\n\nLunes: Empuje y Pecho Superior\n1. Press Inclinado con Mancuernas: 4 series x 8-10 reps | Descanso: 120s\n2. Elevaciones Laterales: 4 series x 12-15 reps | 90s\n3. Pec Deck: 3 series x 12 reps\n\nMartes: Piernas y Cuádriceps\n1. Sentadilla Hack: 4 series x 8-10 reps\n2. Prensa 90: 3 series x 10-12 reps`}
+        placeholder={`Ejemplo de formato aceptado:\n\nLunes: Empuje y Pecho Superior\n1. Press Inclinado con Mancuernas: 4 series x 8-10 reps | Descanso: 120s\n2. Elevaciones Laterales: 4 series x 12-15 reps | 90s\n3. Pec Deck: 3 series x 12 reps\n\nMartes: Piernas y CuÃ¡driceps\n1. Sentadilla Hack: 4 series x 8-10 reps\n2. Prensa 90: 3 series x 10-12 reps`}
         style={{
           width: '100%',
           padding: '12px',
@@ -66,7 +66,7 @@ export default function RoutineTextParserView({
           gap: '6px'
         }}
       >
-        <Sparkles size={16} /> 🔍 Analizar y Previsualizar Formato
+        <Sparkles size={16} /> ðŸ” Analizar y Previsualizar Formato
       </button>
 
       {parseError && (
@@ -81,7 +81,7 @@ export default function RoutineTextParserView({
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <CheckCircle2 size={18} color="#16a34a" />
               <strong style={{ fontSize: '13px', color: '#166534', fontWeight: '900' }}>
-                Vista Previa: {parsedPreview.length} Días Detectados
+                Vista Previa: {parsedPreview.length} DÃ­as Detectados
               </strong>
             </div>
             <span style={{ fontSize: '11px', color: '#15803d', fontWeight: '800' }}>
@@ -89,7 +89,7 @@ export default function RoutineTextParserView({
             </span>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '30vh', overflowY: 'auto', marginBottom: '12px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '30dvh', overflowY: 'auto', marginBottom: '12px' }}>
             {parsedPreview.map((day, idx) => (
               <div key={idx} style={{ background: 'var(--bg-surface-secondary)', padding: '8px 10px', borderRadius: '10px', border: '1px solid var(--border-subtle)' }}>
                 <strong style={{ fontSize: '12px', color: 'var(--text-main)', display: 'block', marginBottom: '4px' }}>

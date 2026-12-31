@@ -11,6 +11,7 @@ import { useGlobalTimer, parseRestSecondsFromPrescribed } from '../contexts/Glob
 import { useSyncedStore } from '../hooks/useSyncedStore';
 import { UNIFIED_EXERCISE_LIBRARY } from '../data/unifiedExerciseLibrary';
 import { normalizeExerciseName, getUnifiedCodeForExercise } from '../utils/exerciseMatcher';
+import { loadPersistedUiSession, savePersistedUiSession } from '../utils/uiSessionPersistence';
 
 export default function ExerciseRow({
   exercise,
@@ -42,11 +43,24 @@ export default function ExerciseRow({
   const [internalExpanded, setInternalExpanded] = useState(initiallyExpanded);
   const isExpanded = controlledExpanded !== undefined ? controlledExpanded : internalExpanded;
 
-  const [activeSubTab, setActiveSubTab] = useState('logger');
+  const [activeSubTab, setActiveSubTab] = useState(() => {
+    const saved = loadPersistedUiSession();
+    if (saved && saved.expandedExerciseId === exercise?.id && saved.activeSubTab) {
+      return saved.activeSubTab;
+    }
+    return 'logger';
+  });
   const [machineSetupInput, setMachineSetupInput] = useState(exerciseData.machineSetup || '');
   const [exerciseNotesInput, setExerciseNotesInput] = useState('');
 
+  useEffect(() => {
+    if (isExpanded && exercise?.id) {
+      savePersistedUiSession({ expandedExerciseId: exercise.id, activeSubTab });
+    }
+  }, [isExpanded, exercise?.id, activeSubTab]);
+
   // Perfiles de máquina y configuración activa resuelta para este ejercicio
+  // (respaldado por el Single-Store Registry de useSyncedStore: 0 listeners extra)
   const [globalMachineProfiles] = useSyncedStore('coachv2_machine_profiles', {});
   const [globalMachineConfigs] = useSyncedStore('coachv2_machine_configs', {});
 
@@ -59,7 +73,7 @@ export default function ExerciseRow({
       workoutHistory
     });
     return getActiveMachineConfig(profiles, exerciseData, previousData, exercise);
-  }, [exercise, globalMachineProfiles, globalMachineConfigs, previousData, exerciseData?.machineConfig, workoutHistory]);
+  }, [exercise, globalMachineProfiles, globalMachineConfigs, previousData, exerciseData, workoutHistory]);
 
   // Estado del Gesto "Dejar Presionado" (Long Press Reorder Mode)
   const [isReorderMode, setIsReorderMode] = useState(false);
