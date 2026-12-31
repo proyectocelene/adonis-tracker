@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { 
   X, Settings2, Check, RotateCcw, Disc, Cable, Dumbbell, 
   MapPin, Building2, Plus, Trash2, Star, Sliders 
@@ -59,6 +59,32 @@ export default function MachineConfigModal({
   const [supportType, setSupportType] = useState('');
 
   // Cargar estado inicial al abrir modal
+  const loadProfileIntoForm = useCallback((prof) => {
+    if (!prof) return;
+    setActiveProfileId(prof.id);
+    setName(prof.name || '');
+    setFloor(prof.floor || '');
+    setStation(prof.station || '');
+    setSeat(prof.seat || '');
+    setBackrest(prof.backrest || '');
+    setNotch(prof.notch || '');
+    setPad(prof.pad || '');
+    setNotes(prof.notes || '');
+    setIsDefault(!!prof.isDefault);
+    setType(prof.type || defaultType);
+    setStackPreset(prof.stackPreset || (lowerName.includes('extension') ? 'two_tens_then_twenty' : 'linear'));
+    setPlateStep(prof.plateStep !== undefined ? prof.plateStep : 10);
+    setFirstPlate(prof.firstPlate !== undefined ? prof.firstPlate : 10);
+    setMicroWeight(prof.microWeight || 0);
+    setBaseWeight(prof.baseWeight !== undefined ? prof.baseWeight : defaultSled);
+    setAvailablePlates(prof.availablePlates || [45, 35, 25, 10, 5, 2.5]);
+    setDumbbellStep(prof.dumbbellStep || 5);
+    setExactWeightsInput(formatAvailableWeightsInput(prof.availableWeights));
+    setMaxWeight(prof.maxWeight ? String(prof.maxWeight) : '');
+    setMachineCount(prof.machineCount || '');
+    setSupportType(prof.supportType || '');
+  }, [defaultSled, defaultType, lowerName]);
+
   useEffect(() => {
     if (!isOpen) return;
 
@@ -120,33 +146,7 @@ export default function MachineConfigModal({
       || initProfiles[0];
 
     loadProfileIntoForm(selected);
-  }, [isOpen, currentConfig, profiles]);
-
-  const loadProfileIntoForm = (prof) => {
-    if (!prof) return;
-    setActiveProfileId(prof.id);
-    setName(prof.name || '');
-    setFloor(prof.floor || '');
-    setStation(prof.station || '');
-    setSeat(prof.seat || '');
-    setBackrest(prof.backrest || '');
-    setNotch(prof.notch || '');
-    setPad(prof.pad || '');
-    setNotes(prof.notes || '');
-    setIsDefault(!!prof.isDefault);
-    setType(prof.type || defaultType);
-    setStackPreset(prof.stackPreset || (lowerName.includes('extension') ? 'two_tens_then_twenty' : 'linear'));
-    setPlateStep(prof.plateStep !== undefined ? prof.plateStep : 10);
-    setFirstPlate(prof.firstPlate !== undefined ? prof.firstPlate : 10);
-    setMicroWeight(prof.microWeight || 0);
-    setBaseWeight(prof.baseWeight !== undefined ? prof.baseWeight : defaultSled);
-    setAvailablePlates(prof.availablePlates || [45, 35, 25, 10, 5, 2.5]);
-    setDumbbellStep(prof.dumbbellStep || 5);
-    setExactWeightsInput(formatAvailableWeightsInput(prof.availableWeights));
-    setMaxWeight(prof.maxWeight ? String(prof.maxWeight) : '');
-    setMachineCount(prof.machineCount || '');
-    setSupportType(prof.supportType || '');
-  };
+  }, [isOpen, currentConfig, profiles, defaultSled, defaultType, exerciseName, lowerName, loadProfileIntoForm]);
 
   const getCurrentFormSnapshot = () => {
     const fp = parseFloat(firstPlate) || 10;

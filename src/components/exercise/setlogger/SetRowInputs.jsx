@@ -50,14 +50,14 @@ export default function SetRowInputs({
             className="tactile-btn"
             title="Bajar carga (-5# o incremento)"
             style={{
-              width: '24px',
-              height: '38px',
-              borderRadius: '6px 0 0 6px',
+              width: '32px',
+              height: '42px',
+              borderRadius: '8px 0 0 8px',
               border: '1px solid var(--border-strong)',
               borderRight: 'none',
               background: 'var(--bg-surface-elevated)',
               color: 'var(--text-muted)',
-              fontSize: '13px',
+              fontSize: '16px',
               fontWeight: '900',
               cursor: 'pointer',
               display: 'flex',
@@ -85,14 +85,14 @@ export default function SetRowInputs({
             }}
             className="font-mono-tech"
             style={{
-              width: isUnilateral ? '38px' : '42px',
-              height: '38px',
+              width: isUnilateral ? '40px' : '46px',
+              height: '42px',
               padding: '0 2px',
               borderRadius: '0',
               border: isWeightJumpAlert ? '1.5px solid var(--accent-amber)' : '1px solid var(--border-strong)',
               borderLeft: 'none',
               borderRight: 'none',
-              fontSize: '13px',
+              fontSize: '14px',
               fontWeight: '800',
               textAlign: 'center',
               background: 'var(--bg-surface-secondary)',
@@ -111,14 +111,14 @@ export default function SetRowInputs({
             className="tactile-btn"
             title="Subir carga (+5# o incremento)"
             style={{
-              width: '24px',
-              height: '38px',
-              borderRadius: '0 6px 6px 0',
+              width: '32px',
+              height: '42px',
+              borderRadius: '0 8px 8px 0',
               border: '1px solid var(--border-strong)',
               borderLeft: 'none',
               background: 'var(--bg-surface-elevated)',
               color: 'var(--accent-emerald)',
-              fontSize: '13px',
+              fontSize: '16px',
               fontWeight: '900',
               cursor: 'pointer',
               display: 'flex',
@@ -138,13 +138,16 @@ export default function SetRowInputs({
               background: 'none',
               border: 'none',
               cursor: 'pointer',
-              padding: '2px',
+              minWidth: '30px',
+              minHeight: '42px',
+              padding: '4px',
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'center'
+              justifyContent: 'center',
+              touchAction: 'manipulation'
             }}
           >
-            <Calculator size={13} color="var(--text-muted)" />
+            <Calculator size={15} color="var(--text-muted)" />
           </button>
           <span className="font-mono-tech" style={{ fontSize: isUnilateral ? '9px' : '9.5px', color: 'var(--text-muted)', fontWeight: '700', whiteSpace: 'nowrap' }}>
             {isUnilateral ? `${exercise?.defaultUnit || 'lbs'}/l` : (exercise?.defaultUnit || 'lbs')}

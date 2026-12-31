@@ -11,6 +11,14 @@ import {
   fetchRemoteDiagnosticSessions,
   getDiagnosticSyncStatus
 } from '../../services/diagnosticLogService';
+import { isNativePlatform } from '../../services/nativeBridge';
+
+const APK_RELEASE_URL = 'https://github.com/proyectocelene/adonis-tracker/releases/latest/download/adonis-tracker.apk';
+
+function isAndroidWebBrowser() {
+  if (typeof navigator === 'undefined') return false;
+  return !isNativePlatform() && /Android/i.test(navigator.userAgent || '');
+}
 
 export default function DiagnosticToolsSection({ currentUser }) {
   const modal = useModal();
@@ -107,6 +115,7 @@ export default function DiagnosticToolsSection({ currentUser }) {
 
   const errorCount = logs.filter(l => l.level === 'error').length;
   const filteredLocalLogs = levelFilter === 'all' ? logs : logs.filter(l => l.level === levelFilter);
+  const showAndroidApkDownload = isAndroidWebBrowser();
 
   return (
     <div style={{
@@ -181,6 +190,34 @@ export default function DiagnosticToolsSection({ currentUser }) {
           </button>
         )}
       </div>
+
+      {/* Botón Descargar APK (solo visible en web/PWA Android, oculto dentro de Capacitor nativo) */}
+      {showAndroidApkDownload && (
+        <a
+          href={APK_RELEASE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-telemetry="download-android-apk"
+          style={{
+            width: '100%',
+            padding: '10px 12px',
+            fontSize: '11.5px',
+            borderRadius: '10px',
+            background: 'var(--accent-emerald-subtle)',
+            color: 'var(--accent-emerald)',
+            border: '1px solid var(--accent-emerald)',
+            fontWeight: '800',
+            textDecoration: 'none',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '6px'
+          }}
+        >
+          <Smartphone size={14} />
+          Descargar App Android (APK · Reloj nativo + OTA)
+        </a>
+      )}
 
       {/* Acordeón del registro de errores y telemetría */}
       <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', borderRadius: '12px', overflow: 'hidden' }}>

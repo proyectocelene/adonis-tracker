@@ -42,3 +42,4 @@ android/local.properties
 android/app/google-services.json
 ota-staging/
 functions/vendor/
+db-backups/

@@ -34,17 +34,17 @@ export default function RestTimer({
         </span>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
         {isActive ? (
           <>
             <span
               className="font-mono-tech"
               style={{
-                fontSize: '12px',
+                fontSize: '13px',
                 fontWeight: '900',
                 color: 'var(--accent-cyan)',
-                padding: '1px 6px',
-                borderRadius: '6px',
+                padding: '4px 8px',
+                borderRadius: '8px',
                 background: 'var(--bg-surface)'
               }}
             >
@@ -52,65 +52,74 @@ export default function RestTimer({
             </span>
             <button
               type="button"
+              className="tactile-btn"
               onClick={() => timer?.addSeconds?.(30)}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '2px',
-                padding: '3px 6px',
-                borderRadius: '6px',
+                gap: '3px',
+                minHeight: '36px',
+                padding: '6px 10px',
+                borderRadius: '8px',
                 border: '1px solid var(--border-strong)',
                 background: 'var(--bg-surface)',
                 color: 'var(--text-main)',
-                fontSize: '9.5px',
+                fontSize: '12px',
                 fontWeight: '800',
-                cursor: 'pointer'
+                cursor: 'pointer',
+                touchAction: 'manipulation'
               }}
               title="Sumar 30 segundos"
             >
-              <Plus size={10} />30s
+              <Plus size={12} />30s
             </button>
             <button
               type="button"
+              className="tactile-btn"
               onClick={() => timer?.stopTimer?.()}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '2px',
-                padding: '3px 6px',
-                borderRadius: '6px',
+                gap: '4px',
+                minHeight: '36px',
+                padding: '6px 10px',
+                borderRadius: '8px',
                 border: '1px solid var(--accent-red)',
                 background: 'var(--accent-red-subtle)',
                 color: 'var(--accent-red)',
-                fontSize: '9.5px',
+                fontSize: '12px',
                 fontWeight: '800',
-                cursor: 'pointer'
+                cursor: 'pointer',
+                touchAction: 'manipulation'
               }}
               title="Detener temporizador"
             >
-              <Square size={9} />Detener
+              <Square size={11} />Detener
             </button>
           </>
         ) : (
           <button
             type="button"
+            className="tactile-btn"
             onClick={() => timer?.startTimer?.(defaultSeconds, exercise?.name)}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '3px',
-              padding: '3px 8px',
-              borderRadius: '6px',
+              gap: '5px',
+              minHeight: '36px',
+              padding: '6px 14px',
+              borderRadius: '8px',
               border: '1px solid var(--accent-cyan)',
               background: 'var(--bg-surface)',
               color: 'var(--accent-cyan)',
-              fontSize: '9.5px',
+              fontSize: '12px',
               fontWeight: '800',
-              cursor: 'pointer'
+              cursor: 'pointer',
+              touchAction: 'manipulation'
             }}
             title={`Iniciar descanso (${defaultSeconds}s)`}
           >
-            <Play size={9} />Iniciar
+            <Play size={11} />Iniciar
           </button>
         )}
       </div>

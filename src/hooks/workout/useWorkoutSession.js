@@ -1,11 +1,12 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useSyncedStore } from '../useSyncedStore';
 import { calculateWorkoutCalories } from '../../utils/calorieCalculations';
 import {
   mergeDraftAndHistoryExercises,
   calculateSessionVolumeAndSets,
   resolveUserWeight,
-  calculateFirstUncompletedIdx
+  calculateFirstUncompletedIdx,
+  pruneOldActiveWorkoutDrafts
 } from '../../utils/sessionDataHelper';
 import { useSessionUpdater } from './useSessionUpdater';
 import { useSessionArchiver } from './useSessionArchiver';
@@ -39,6 +40,23 @@ export function useWorkoutSession({
   const [smartwatchKcalMap, setSmartwatchKcalMap] = useSyncedStore('coachv2_smartwatch_kcal', {});
 
   const isLoadingDb = isHistoryLoading || isSessionsLoading || isMetricsLoading;
+
+  // Poda controlada una vez por carga para mantener coachv2_active_workouts muy por debajo de 1 MiB
+  const hasPrunedDraftsRef = useRef(false);
+  useEffect(() => {
+    if (hasPrunedDraftsRef.current || isSessionsLoading || isHistoryLoading) return;
+    if (!currentSessions || typeof currentSessions !== 'object') return;
+    hasPrunedDraftsRef.current = true;
+
+    const { prunedSessions, removedKeys } = pruneOldActiveWorkoutDrafts(
+      currentSessions,
+      workoutHistory,
+      { maxAgeDays: 14, forcePruneAfterDays: 30 }
+    );
+    if (removedKeys.length > 0) {
+      setCurrentSessions(prunedSessions);
+    }
+  }, [isSessionsLoading, isHistoryLoading, currentSessions, workoutHistory, setCurrentSessions]);
 
   // 2. Fusión profunda segura de los datos de la sesión (MEMOIZADO para estabilidad)
   const todayWorkoutData = useMemo(() => {

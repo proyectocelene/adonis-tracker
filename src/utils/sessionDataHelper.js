@@ -194,3 +194,91 @@ export function calculateMuscleGroupProgression(workoutHistory = [], selectedMus
 
   return progData;
 }
+
+const DRAFT_DATE_REGEX = /(\d{4}-\d{2}-\d{2})/;
+
+function getLocalTodayIsoKey(now = new Date()) {
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+
+/**
+ * Poda de forma segura borradores antiguos dentro de `coachv2_active_workouts` para
+ * mantener el documento muy por debajo del límite de 1 MiB de Firestore.
+ *
+ * Reglas de seguridad:
+ * - NUNCA elimina el día de hoy (`todayKey`) ni claves sin fecha reconocible.
+ * - Elimina claves con antigüedad > `maxAgeDays` (14 días por defecto) si ya están
+ *   archivadas en `workoutHistory` O si superan `forcePruneAfterDays` (30 días).
+ * - Marca `{ __approvedDrop: true }` cuando hubo podas para coordinar explícitamente
+ *   con `DataGuardian` (y `useSyncedStore` limpia la bandera antes de escribir en Firestore).
+ */
+export function pruneOldActiveWorkoutDrafts(
+  currentSessions,
+  workoutHistory = [],
+  {
+    todayKey = getLocalTodayIsoKey(),
+    maxAgeDays = 14,
+    forcePruneAfterDays = 30
+  } = {}
+) {
+  if (!currentSessions || typeof currentSessions !== 'object' || Array.isArray(currentSessions)) {
+    return { prunedSessions: currentSessions, removedKeys: [] };
+  }
+
+  const todayMs = new Date(`${todayKey}T12:00:00`).getTime();
+  if (isNaN(todayMs)) {
+    return { prunedSessions: currentSessions, removedKeys: [] };
+  }
+
+  const archivedDates = new Set();
+  for (const s of (workoutHistory || [])) {
+    if (!s) continue;
+    if (typeof s.date === 'string' && DRAFT_DATE_REGEX.test(s.date)) {
+      archivedDates.add(s.date.match(DRAFT_DATE_REGEX)[1]);
+    }
+    if (typeof s.id === 'string' && DRAFT_DATE_REGEX.test(s.id)) {
+      archivedDates.add(s.id.match(DRAFT_DATE_REGEX)[1]);
+    }
+  }
+
+  const next = {};
+  const removedKeys = [];
+
+  for (const [key, val] of Object.entries(currentSessions)) {
+    const match = key.match(DRAFT_DATE_REGEX);
+    if (!match) {
+      next[key] = val;
+      continue;
+    }
+
+    const keyDateStr = match[1];
+    if (keyDateStr === todayKey) {
+      next[key] = val;
+      continue;
+    }
+
+    const keyMs = new Date(`${keyDateStr}T12:00:00`).getTime();
+    if (isNaN(keyMs)) {
+      next[key] = val;
+      continue;
+    }
+
+    const ageDays = (todayMs - keyMs) / (24 * 60 * 60 * 1000);
+    const isArchived = archivedDates.has(keyDateStr);
+
+    if (ageDays > maxAgeDays && (isArchived || ageDays > forcePruneAfterDays)) {
+      removedKeys.push(key);
+    } else {
+      next[key] = val;
+    }
+  }
+
+  if (removedKeys.length === 0) {
+    return { prunedSessions: currentSessions, removedKeys: [] };
+  }
+
+  return {
+    prunedSessions: { ...next, __approvedDrop: true },
+    removedKeys
+  };
+}

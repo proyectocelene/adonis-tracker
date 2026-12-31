@@ -1,5 +1,6 @@
 import { getUnifiedCodeForExercise } from '@adonis/engine/utils/exerciseMatcher.js';
 import { isExerciseUnilateral } from '@adonis/engine/hooks/useWorkoutCalculations.js';
+import { pruneOldActiveWorkoutDrafts } from '../../utils/sessionDataHelper';
 
 export function useSessionArchiver({
   historySession,
@@ -289,7 +290,12 @@ export function useSessionArchiver({
             delete nextWeek[currentDay.id];
             next[weekKey] = nextWeek;
           }
-          return next;
+          const { prunedSessions } = pruneOldActiveWorkoutDrafts(
+            next,
+            [{ date: selectedDateKey, id: sessionId }],
+            { maxAgeDays: 14, forcePruneAfterDays: 30 }
+          );
+          return prunedSessions;
         });
 
         modal.showAlert({

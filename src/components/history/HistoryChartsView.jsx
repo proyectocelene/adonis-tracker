@@ -88,11 +88,12 @@ export default function HistoryChartsView({
   }, [progData, muscleTimeframe]);
 
   const dynamicMuscleXInterval = useMemo(() => {
-    if (!filteredProgData || filteredProgData.length <= 8) return 0;
-    if (filteredProgData.length <= 15) return 1;
-    if (filteredProgData.length <= 25) return 2;
-    return Math.ceil(filteredProgData.length / 6);
-  }, [filteredProgData?.length]);
+    const len = filteredProgData ? filteredProgData.length : 0;
+    if (len <= 8) return 0;
+    if (len <= 15) return 1;
+    if (len <= 25) return 2;
+    return Math.ceil(len / 6);
+  }, [filteredProgData]);
 
   const muscleYDomain = useMemo(() => {
     if (yAxisScale === 'zero') {
