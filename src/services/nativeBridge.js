@@ -1,6 +1,9 @@
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { recordDiagnosticLog, syncDiagnosticSessionToCloud } from './diagnosticLogService.js';
 import { flushAllSyncedStores } from '../hooks/useSyncedStore.js';
+import { initOtaUpdater } from './otaUpdater.js';
+
+const SystemTimer = registerPlugin('SystemTimer');
 
 const REST_NOTIFICATION_ID = 42001;
 let webWakeLock = null;
@@ -70,6 +73,28 @@ export async function triggerNativeHaptics(type = 'success') {
     // Ignorar si no hay soporte háptico
   }
   return false;
+}
+
+export async function startNativeSystemTimer(seconds, exerciseName = '') {
+  if (!isNativePlatform()) return { started: false, reason: 'web' };
+  try {
+    const safeSeconds = Math.max(1, Math.round(Number(seconds) || 90));
+    const message = exerciseName ? `Descanso · ${exerciseName}` : 'Descanso Adonis';
+    const res = await SystemTimer.startTimer({
+      seconds: safeSeconds,
+      message,
+      skipUi: true
+    });
+    return { started: Boolean(res?.started), reason: res?.reason || null };
+  } catch (err) {
+    recordDiagnosticLog({
+      level: 'warn',
+      source: 'native.system_timer',
+      message: 'No se pudo iniciar el Reloj nativo de Android',
+      details: err?.message
+    });
+    return { started: false, reason: err?.message || 'error' };
+  }
 }
 
 export async function scheduleRestNotification(endTimeMs, exerciseName = '') {
@@ -142,6 +167,9 @@ export async function nativeSignOut() {
 export async function initNativeLifecycle() {
   if (nativeLifecycleInitialized || !isNativePlatform()) return;
   nativeLifecycleInitialized = true;
+
+  // Confirmar arranque sano OTA (notifyAppReady) y buscar updates en segundo plano
+  initOtaUpdater().catch(() => {});
 
   try {
     const { App } = await import('@capacitor/app');

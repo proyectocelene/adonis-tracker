@@ -3,6 +3,7 @@ import {
   keepScreenAwake,
   allowScreenSleep,
   triggerNativeHaptics,
+  startNativeSystemTimer,
   scheduleRestNotification,
   cancelRestNotification
 } from '../services/nativeBridge';
@@ -77,7 +78,20 @@ export function GlobalTimerProvider({ children }) {
     setEndTime(nextEndTime);
     setRestTimerSeconds(safeSeconds);
     keepScreenAwake().catch(() => {});
-    scheduleRestNotification(nextEndTime, exerciseName || '').catch(() => {});
+
+    // En Android nativo intenta primero el Reloj del sistema (ACTION_SET_TIMER).
+    // Si arranca con éxito, omite LocalNotifications para evitar doble alarma;
+    // el conteo visual interno sigue corriendo con normalidad.
+    startNativeSystemTimer(safeSeconds, exerciseName || '')
+      .then((res) => {
+        if (!res?.started) {
+          return scheduleRestNotification(nextEndTime, exerciseName || '');
+        }
+        return cancelRestNotification();
+      })
+      .catch(() => {
+        scheduleRestNotification(nextEndTime, exerciseName || '').catch(() => {});
+      });
   }, []);
 
   const addSeconds = useCallback((delta = 30) => {
