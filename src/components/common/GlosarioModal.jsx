@@ -99,7 +99,7 @@ export default function GlosarioModal({ isOpen, onClose }) {
               </strong>
             </div>
             <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-secondary)', lineHeight: '1.5', fontWeight: '600' }}>
-              MÃ©todo cientÃ­fico para aumentar fuerza y volumen muscular gradualmente:
+              Método científico para aumentar fuerza y volumen muscular gradualmente:
             </p>
             <ul style={{ margin: '8px 0 0 0', paddingLeft: '18px', fontSize: '12px', color: 'var(--text-main)', display: 'flex', flexDirection: 'column', gap: '4px', fontWeight: '500' }}>
               <li><strong>Pasos:</strong> Si un ejercicio indica "8 a 10 reps" con 80 lbs, inicia con 8 reps.</li>

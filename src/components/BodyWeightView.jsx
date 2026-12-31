@@ -3,6 +3,7 @@ import { useSyncedStore } from '../hooks/useSyncedStore';
 import { Scale } from 'lucide-react';
 import { useModal } from './common/UIComponents';
 import GymMembershipReminder from './common/GymMembershipReminder';
+import { getLocalTodayKey } from '../utils/uiSessionPersistence';
 import { TIME_FRAMES } from './bodyweight/constants';
 import WeightMetricsSummary from './bodyweight/WeightMetricsSummary';
 import WeightEntryModal from './bodyweight/WeightEntryModal';
@@ -273,7 +274,7 @@ export default function BodyWeightView() {
     const timeframeObj = TIME_FRAMES.find(tf => tf.id === selectedTimeframe) || TIME_FRAMES[3];
 
     if (selectedTimeframe === 'day') {
-      const todayStr = new Date().toISOString().split('T')[0];
+      const todayStr = getLocalTodayKey();
       const todayData = normalizedHistoryAsc.filter(item => (item.date === todayStr) || (item.timestamp && item.timestamp.startsWith(todayStr)));
       if (todayData.length > 0) return todayData;
       const twentyFourHoursAgo = nowTime - (24 * 60 * 60 * 1000);

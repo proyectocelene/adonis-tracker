@@ -1,10 +1,7 @@
-import { db, sanitizeForFirestore } from './firebase.js';
-import { doc, setDoc } from 'firebase/firestore';
-
 /**
  * Determina si un valor es un objeto plano editable (no null, array ni Date).
  */
-function isPlainObject(val) {
+export function isPlainObject(val) {
   return Boolean(val) && typeof val === 'object' && !Array.isArray(val) && !(val instanceof Date);
 }
 
@@ -347,13 +344,3 @@ export function mergeStoreValues(key, localVal, cloudVal, cloudMetaParam = null,
 
   return stripInternalMetadata(localVal !== undefined ? localVal : cloudVal);
 }
-
-/**
- * @deprecated En Fase 2 Firestore persistentLocalCache gestiona la cola nativa offline.
- */
-export async function enqueueStoreOutbox() {}
-
-/**
- * @deprecated En Fase 2 Firestore persistentLocalCache gestiona la sincronización offline.
- */
-export async function flushStoreOutbox() {}

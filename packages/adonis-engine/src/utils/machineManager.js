@@ -418,21 +418,7 @@ export function loadMachineProfilesForExercise(exercise, {
     }
   }
 
-  // 6. Respaldo de compatibilidad desde localStorage
-  if (typeof window !== 'undefined' && window.localStorage) {
-    try {
-      const slugKey = getMachineStorageKey(exercise);
-      const rawStored = localStorage.getItem(`coachv2_profiles_${slugKey}`) || localStorage.getItem(slugKey);
-      if (rawStored) {
-        const parsed = JSON.parse(rawStored);
-        if (Array.isArray(parsed)) {
-          parsed.forEach(p => addProfile(p, 'localStorageList'));
-        } else if (parsed && typeof parsed === 'object') {
-          addProfile(parsed, 'localStorageObj');
-        }
-      }
-    } catch (e) {}
-  }
+  // (Lectura legacy de localStorage eliminada: Firestore persistentLocalCache es la única fuente de verdad)
 
   // Si es ejercicio de mancuernas y no tiene perfiles compatibles, generar perfil de rack de mancuernas
   if (isDumbbell && foundProfiles.length === 0) {
@@ -567,21 +553,5 @@ export function saveMachineConfigAndProfiles({
     });
   }
 
-  // 4. Caché de compatibilidad offline en localStorage
-  if (typeof window !== 'undefined' && window.localStorage) {
-    try {
-      if (Array.isArray(verifiedProfiles) && verifiedProfiles.length > 0) {
-        const serializedList = JSON.stringify(verifiedProfiles);
-        localStorage.setItem(`coachv2_profiles_${slugKey}`, serializedList);
-      }
-      if (verifiedConfig) {
-        const serializedConfig = JSON.stringify(verifiedConfig);
-        localStorage.setItem(slugKey, serializedConfig);
-        if (exercise.id) {
-          localStorage.setItem(`adonis_machine_${exercise.id}`, serializedConfig);
-          localStorage.setItem(`coachv2_machine_${exercise.id}`, serializedConfig);
-        }
-      }
-    } catch (e) {}
-  }
+  // (Caché legacy en localStorage eliminada para evitar resurrección de configuraciones viejas)
 }

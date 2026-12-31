@@ -3,12 +3,9 @@ import { db, sanitizeForFirestore } from '../services/firebase';
 import { doc, onSnapshot, setDoc, deleteField } from 'firebase/firestore';
 import { get, set } from 'idb-keyval';
 import { useAuth } from '../contexts/AuthContext';
-import { stripInternalMetadata, extractMetadataFromDoc, buildFirestoreMergeValue } from '../services/storeSyncHelper';
+import { stripInternalMetadata, extractMetadataFromDoc, buildFirestoreMergeValue, isPlainObject } from '../services/storeSyncHelper';
 import { validateDatasetChange } from '../services/dataGuardian';
-
-function isPlainObject(val) {
-  return Boolean(val) && typeof val === 'object' && !Array.isArray(val) && !(val instanceof Date);
-}
+import { recordDiagnosticLog } from '../services/diagnosticLogService';
 
 /**
  * Fusiona un snapshot remoto que llega durante la ventana de debounce con las claves
@@ -130,6 +127,12 @@ function flushRegistryEntry(entry) {
   const docRef = ops.doc(ops.db, 'users', entry.uid, 'store', entry.key);
   ops.setDoc(docRef, payload, { merge: true }).catch(err => {
     console.warn(`[useSyncedStore] Aviso escribiendo en Firestore (${entry.key}):`, err?.message || err);
+    recordDiagnosticLog({
+      level: 'error',
+      category: 'sync',
+      source: 'useSyncedStore.setDoc',
+      message: `Error escribiendo ${entry.key}: ${err?.message || 'unknown'}`
+    });
   });
 }
 
@@ -205,6 +208,13 @@ function acquireRegistryEntry(uid, key, initialValue) {
           );
           entry.pendingWrite.cleanVal = merged;
           entry.value = merged;
+          recordDiagnosticLog({
+            level: 'info',
+            category: 'sync',
+            source: 'useSyncedStore.merge',
+            message: `Snapshot remoto fusionado durante debounce en ${key} (dirty: ${Array.from(entry.dirtyKeys).slice(0, 5).join(',')})`,
+            localOnly: true
+          });
         }
         entry.isLoaded = true;
         notifyEntrySubscribers(entry);

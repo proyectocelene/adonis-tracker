@@ -6,6 +6,7 @@ import {
   clearDiagnosticLogs,
   buildDiagnosticReport,
   downloadDiagnosticLogsJson,
+  shareOrExportDiagnosticReport,
   forceClearAppCacheAndReload,
   syncDiagnosticSessionToCloud,
   fetchRemoteDiagnosticSessions,
@@ -26,6 +27,7 @@ export default function DiagnosticToolsSection({ currentUser }) {
   const [remoteSessions, setRemoteSessions] = useState([]);
   const [viewMode, setViewMode] = useState('local'); // 'local' | 'cloud'
   const [levelFilter, setLevelFilter] = useState('all'); // 'all' | 'error' | 'warn' | 'info'
+  const [categoryFilter, setCategoryFilter] = useState('all'); // 'all' | 'field' | 'sync' | 'timer' | 'ota' | 'error'
   const [isLogsOpen, setIsLogsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [isClearingCache, setIsClearingCache] = useState(false);
@@ -114,7 +116,11 @@ export default function DiagnosticToolsSection({ currentUser }) {
   };
 
   const errorCount = logs.filter(l => l.level === 'error').length;
-  const filteredLocalLogs = levelFilter === 'all' ? logs : logs.filter(l => l.level === levelFilter);
+  const filteredLocalLogs = logs.filter(l => {
+    const okLevel = levelFilter === 'all' || l.level === levelFilter;
+    const okCat = categoryFilter === 'all' || (l.category || 'app') === categoryFilter;
+    return okLevel && okCat;
+  });
   const showAndroidApkDownload = isAndroidWebBrowser();
 
   return (
@@ -319,6 +325,26 @@ export default function DiagnosticToolsSection({ currentUser }) {
                       {lvl === 'all' ? 'Todos' : lvl}
                     </button>
                   ))}
+                  {['all', 'field', 'sync', 'timer', 'ota'].map((cat) => (
+                    <button
+                      key={`cat-${cat}`}
+                      type="button"
+                      onClick={() => setCategoryFilter(cat)}
+                      style={{
+                        padding: '3px 8px',
+                        borderRadius: '999px',
+                        border: '1px solid var(--border-subtle)',
+                        background: categoryFilter === cat ? 'var(--accent-emerald-subtle)' : 'var(--bg-surface-secondary)',
+                        color: categoryFilter === cat ? 'var(--accent-emerald)' : 'var(--text-muted)',
+                        fontSize: '9.5px',
+                        fontWeight: '800',
+                        cursor: 'pointer',
+                        textTransform: 'uppercase'
+                      }}
+                    >
+                      {cat === 'all' ? 'Cat: Todas' : cat}
+                    </button>
+                  ))}
                 </div>
 
                 <div style={{ display: 'flex', gap: '6px' }}>
@@ -348,7 +374,7 @@ export default function DiagnosticToolsSection({ currentUser }) {
                   </button>
                   <button
                     type="button"
-                    onClick={() => downloadDiagnosticLogsJson(logs, { userEmail: currentUser?.email || 'anon' })}
+                    onClick={() => shareOrExportDiagnosticReport(logs, { userEmail: currentUser?.email || 'anon' })}
                     disabled={logs.length === 0}
                     style={{
                       flex: 1,
@@ -367,7 +393,7 @@ export default function DiagnosticToolsSection({ currentUser }) {
                       gap: '4px'
                     }}
                   >
-                    <Download size={12} /> JSON
+                    <Download size={12} /> Exportar Forense
                   </button>
                   <button
                     type="button"

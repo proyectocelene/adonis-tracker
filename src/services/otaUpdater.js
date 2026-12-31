@@ -112,6 +112,7 @@ export async function initOtaUpdater() {
 
     recordDiagnosticLog({
       level: 'info',
+      category: 'ota',
       source: 'ota.updater',
       message: `Descargando actualización OTA v${manifest.version} (actual: ${currentBundleVersion})`
     });
@@ -127,6 +128,7 @@ export async function initOtaUpdater() {
       await CapacitorUpdater.next({ id: bundle.id });
       recordDiagnosticLog({
         level: 'info',
+        category: 'ota',
         source: 'ota.updater',
         message: `OTA v${manifest.version} descargada y lista para el próximo reinicio`
       });
@@ -134,6 +136,7 @@ export async function initOtaUpdater() {
   } catch (err) {
     recordDiagnosticLog({
       level: 'warn',
+      category: 'ota',
       source: 'ota.updater',
       message: 'Aviso comprobando actualización OTA',
       details: err?.message

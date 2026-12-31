@@ -85,7 +85,17 @@ export async function startNativeSystemTimer(seconds, exerciseName = '') {
       message,
       skipUi: true
     });
-    return { started: Boolean(res?.started), reason: res?.reason || null };
+    const started = Boolean(res?.started);
+    recordDiagnosticLog({
+      level: started ? 'info' : 'warn',
+      category: 'timer',
+      source: 'native.system_timer',
+      message: started
+        ? `SystemTimer iniciado (${safeSeconds}s · ${message})`
+        : `SystemTimer falló (${res?.reason || 'unknown'}); usando fallback LocalNotifications`,
+      localOnly: started
+    });
+    return { started, reason: res?.reason || null };
   } catch (err) {
     recordDiagnosticLog({
       level: 'warn',
