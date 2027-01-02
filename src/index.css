@@ -152,6 +152,7 @@ html, body {
 }
 
 body {
+  padding-top: var(--native-safe-top, 0px);
   padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
   font-size: 14px;
   line-height: 1.5;
@@ -169,7 +170,7 @@ body {
   width: 100%;
   max-width: 680px;
   margin: 0 auto;
-  padding: max(10px, env(safe-area-inset-top, 0px)) 12px 10px 12px;
+  padding: max(10px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 10px max(12px, env(safe-area-inset-left, 0px));
   overflow-x: clip;
 }
 

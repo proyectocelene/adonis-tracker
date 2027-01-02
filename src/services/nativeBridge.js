@@ -1,7 +1,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { recordDiagnosticLog, syncDiagnosticSessionToCloud } from './diagnosticLogService.js';
 import { flushAllSyncedStores } from '../hooks/useSyncedStore.js';
-import { initOtaUpdater } from './otaUpdater.js';
+import { initOtaUpdater, compareSemver } from './otaUpdater.js';
 
 const SystemTimer = registerPlugin('SystemTimer');
 
@@ -223,6 +223,19 @@ export async function initNativeLifecycle() {
 
   try {
     const { App } = await import('@capacitor/app');
+
+    // Respaldo OTA para APKs Android < 1.0.3 que aún no aplican WindowInsets nativos en MainActivity
+    if (Capacitor.getPlatform?.() === 'android' && typeof document !== 'undefined') {
+      App.getInfo().then((info) => {
+        const nativeVer = info?.version || '1.0.0';
+        if (compareSemver(nativeVer, '1.0.3') < 0) {
+          document.documentElement.style.setProperty('--native-safe-top', '38px');
+        } else {
+          document.documentElement.style.setProperty('--native-safe-top', '0px');
+        }
+      }).catch(() => {});
+    }
+
     App.addListener('appStateChange', ({ isActive }) => {
       recordDiagnosticLog({
         level: 'info',
