@@ -140,6 +140,7 @@ export default function SetRow({
       {/* 1. LÍNEA SUPERIOR: NÚMERO DE SERIE, HISTORIAL ANTERIOR Y META */}
       <SetRowHeader
         setNum={setNum}
+        setType={setVal.setType || 'normal'}
         isDone={isDone}
         prevVal={prevVal}
         isUnilateral={isUnilateral}
@@ -147,6 +148,7 @@ export default function SetRow({
         overloadTarget={overloadTarget}
         completedBadge={completedBadge}
         handleSanitizedChange={handleSanitizedChange}
+        handleSetChange={handleSetChange}
       />
 
       {/* 2. LÍNEA DE ENTRADA DE DATOS (HIGH DENSITY COCKPIT ROW) */}

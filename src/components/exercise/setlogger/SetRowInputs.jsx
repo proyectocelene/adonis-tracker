@@ -314,12 +314,30 @@ export default function SetRowInputs({
           <option value="10">RPE 10</option>
         </select>
 
-        {/* BOTÓN CHECK SERIE EFECTIVA */}
+        {/* BOTÓN CHECK SERIE EFECTIVA (1-TOQUE ESTILO IRONVELLUM: AUTO-RELLENA SI ESTÁ VACÍO) */}
         <button
           type="button"
           className="tactile-btn"
           onClick={() => {
             safeVibrate(30);
+            if (!isDone) {
+              const updates = {};
+              const hasWeight = setVal.weight !== undefined && setVal.weight !== null && String(setVal.weight).trim() !== '';
+              const hasReps = setVal.reps !== undefined && setVal.reps !== null && String(setVal.reps).trim() !== '';
+              const suggestedW = overloadTarget?.suggestedWeight ?? overloadTarget?.targetWeight ?? prevVal?.weight;
+              const suggestedR = overloadTarget?.suggestedReps ?? overloadTarget?.targetReps ?? prevVal?.reps;
+              if (!hasWeight && suggestedW) updates.weight = String(suggestedW);
+              if (!hasReps && suggestedR) {
+                updates.reps = String(suggestedR);
+                if (isUnilateral) {
+                  if (!setVal.repsL) updates.repsL = String(prevVal?.repsL || suggestedR);
+                  if (!setVal.repsR) updates.repsR = String(prevVal?.repsR || suggestedR);
+                }
+              }
+              if (Object.keys(updates).length > 0) {
+                handleSanitizedChange(setNum, updates);
+              }
+            }
             toggleSetComplete(setNum);
           }}
           aria-label={`Serie ${setNum}: ${isDone ? 'Completada (Toca para desmarcar)' : 'Pendiente (Toca para marcar)'}`}

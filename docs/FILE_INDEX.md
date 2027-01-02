@@ -5,7 +5,7 @@
 > Para detectar código muerto/exports sin usar: `npm run audit:deadcode` (Knip)
 
 ## 1. Resumen del Repositorio
-- **Archivos analizados:** 162 (47,703 líneas totales)
+- **Archivos analizados:** 164 (48,105 líneas totales)
 - **Archivos grandes (≥ 450 líneas):** 28
 - **Posibles huérfanos (0 imports internos y no son entrypoint):** 1
 
@@ -14,7 +14,7 @@
 
 ### 📦 Archivos más grandes (vigilar si crecen)
 - `packages/adonis-engine/src/data/unifiedExerciseLibrary.js` — **2725 líneas** (9 consumidores)
-- `packages/adonis-engine/src/utils/exerciseMatcher.js` — **1742 líneas** (21 consumidores)
+- `packages/adonis-engine/src/utils/exerciseMatcher.js` — **1742 líneas** (22 consumidores)
 - `packages/adonis-engine/src/hooks/useWorkoutCalculations.js` — **1237 líneas** (19 consumidores)
 - `src/components/exercise/MachineConfigModal.jsx` — **1186 líneas** (1 consumidores)
 - `functions/lib/adonisCoachService.js` — **1141 líneas** (2 consumidores)
@@ -92,7 +92,7 @@
 
 | Archivo | Líneas | Qué hace | Conecta hacia (imports internos) | Usado por (quién lo importa) |
 |---|---:|---|---|---|
-| `exerciseMatcher.js` 🔴 | 1742 | MOTOR DE MATCHING INTELIGENTE Y CÓDIGO UNIFICADO DE 3 SEGMENTOS Arquitectura clínica: [GRUPO-MÁQUINA-ESPEC_UBIC] | `scientificProtocol.js`, `unifiedExerciseLibrary.js`, `useWorkoutCalculations.js` | `adonisCoachService.js`, `exerciseStatsHelper.js`, `machineManager.js`, `adminFirestore.js`, `sanitizeAndEnrichProductionDb.js`, `ExerciseRow.jsx`, `HistoryView.jsx`, `ExerciseProgressionChart.jsx` (+13) |
+| `exerciseMatcher.js` 🔴 | 1742 | MOTOR DE MATCHING INTELIGENTE Y CÓDIGO UNIFICADO DE 3 SEGMENTOS Arquitectura clínica: [GRUPO-MÁQUINA-ESPEC_UBIC] | `scientificProtocol.js`, `unifiedExerciseLibrary.js`, `useWorkoutCalculations.js` | `adonisCoachService.js`, `exerciseStatsHelper.js`, `machineManager.js`, `adminFirestore.js`, `sanitizeAndEnrichProductionDb.js`, `ExerciseRow.jsx`, `HistoryView.jsx`, `ExerciseProgressionChart.jsx` (+14) |
 | `gamificationCalculations.js` | 298 | MOTOR CIENTÍFICO DE GAMIFICACIÓN, COMPOSICIÓN CORPORAL Y PREDICTOR ADONIS Integra datos reales de báscula de bioimpedancia (peso, grasa %, grasa kg, músculo esquelético %, | — | `adonisCoachService.js`, `BodyWeightView.jsx`, `BodyCompositionCard.jsx`, `useGamification.js` |
 | `machineManager.js` 🔴 | 558 | GESTOR MAESTRO DE MÁQUINAS Y CALIBRACIONES (Planta Alta / Planta Baja / Multi-Perfiles) Garantiza: | `exerciseMatcher.js` | `adonisCoachService.js`, `useWorkoutCalculations.js`, `adminFirestore.js`, `ExerciseProgressionChart.jsx`, `SetRowInputs.jsx`, `useRoutineConfig.js`, `progressionStatsHelper.js` |
 | `setLoggerHelpers.js` | 261 | Motor científico puro compartido (setLoggerHelpers) | `useWorkoutCalculations.js` | `adonisCoachService.js`, `SetLogger.jsx`, `SetLoggerModals.jsx`, `SetLoggerWarmup.jsx`, `SetRow.jsx`, `SetRowHeader.jsx`, `SetRowInputs.jsx` |
@@ -131,7 +131,7 @@
 | `CardioLogger.jsx` | 271 | Componente de interfaz (CardioLogger) | `CardioHeader.jsx`, `TreadmillSection.jsx`, `WatchCalibrationSection.jsx`, `useCardioState.js`, `useCardioTimer.js` | `WorkoutExerciseList.jsx` |
 | `ConsistencyHeatmap.jsx` 🔴 | 472 | Componente de interfaz (ConsistencyHeatmap) | `UIComponents.jsx` | `HistoryChartsView.jsx` |
 | `ExerciseRow.jsx` 🔴 | 646 | Componente de interfaz (ExerciseRow) | `unifiedExerciseLibrary.js`, `useWorkoutCalculations.js`, `exerciseMatcher.js`, `UIComponents.jsx`, `ExerciseBiomechanics.jsx`, `ExerciseHeader.jsx`, `ExerciseNotes.jsx`, `ExerciseSwap.jsx`, `RestTimer.jsx`, `SetLogger.jsx`, `GlobalTimerContext.jsx`, `useSyncedStore.js`, `uiSessionPersistence.js` | `WorkoutExerciseList.jsx` |
-| `HistoryView.jsx` 🔴 | 613 | Componente de interfaz (HistoryView) | `scientificProtocol.js`, `useWorkoutCalculations.js`, `exerciseMatcher.js`, `UIComponents.jsx`, `DataBackupModal.jsx`, `HistoryChartsView.jsx`, `HistoryProgressionView.jsx`, `HistorySessionCard.jsx`, `RoutineManagerModal.jsx`, `AuthContext.jsx`, `useSyncedStore.js`, `useWorkoutHistory.js`, `backupService.js`, `sessionDataHelper.js` | `App.jsx` |
+| `HistoryView.jsx` 🔴 | 614 | Componente de interfaz (HistoryView) | `scientificProtocol.js`, `useWorkoutCalculations.js`, `exerciseMatcher.js`, `UIComponents.jsx`, `DataBackupModal.jsx`, `HistoryChartsView.jsx`, `HistoryProgressionView.jsx`, `HistorySessionCard.jsx`, `RoutineManagerModal.jsx`, `AuthContext.jsx`, `useSyncedStore.js`, `useWorkoutHistory.js`, `backupService.js`, `sessionDataHelper.js` | `App.jsx` |
 | `LoginScreen.jsx` | 77 | Componente de interfaz (LoginScreen) | `AuthContext.jsx` | `App.jsx` |
 | `WorkoutDay.jsx` | 442 | Componente de interfaz (WorkoutDay) | `scientificProtocol.js`, `UIComponents.jsx`, `GamificationDashboard.jsx`, `AIAnalysisCard.jsx`, `DeloadMonitoringCard.jsx`, `GeneralWarmupBanner.jsx`, `MonthlyCalendar.jsx`, `MorningCardioBanner.jsx`, `PendingExercisesBanner.jsx`, `SundayRecoveryDashboard.jsx`, `WorkoutExerciseList.jsx`, `WorkoutFooterControls.jsx`, `WorkoutHeader.jsx`, `WorkoutLiveStats.jsx`, `WorkoutModals.jsx`, `AuthContext.jsx`, `useWorkoutDayState.js`, `healthConnectService.js`, `uiSessionPersistence.js` | `App.jsx` |
 
@@ -207,9 +207,9 @@
 | `SetLoggerModals.jsx` | 95 | Componente de interfaz (SetLoggerModals) | `setLoggerHelpers.js`, `ExerciseFeedbackModal.jsx`, `MachineConfigModal.jsx`, `OverloadScienceModal.jsx`, `PlateCalculatorModal.jsx` | `SetLogger.jsx` |
 | `SetLoggerTargetBanners.jsx` | 145 | Componente de interfaz (SetLoggerTargetBanners) | — | `SetLogger.jsx` |
 | `SetLoggerWarmup.jsx` | 215 | Componente de interfaz (SetLoggerWarmup) | `setLoggerHelpers.js` | `SetLogger.jsx` |
-| `SetRow.jsx` | 178 | Componente de interfaz (SetRow) | `useWorkoutCalculations.js`, `setLoggerHelpers.js`, `SetRowHeader.jsx`, `SetRowInputs.jsx` | `SetLogger.jsx` |
-| `SetRowHeader.jsx` | 154 | Componente de interfaz (SetRowHeader) | `setLoggerHelpers.js` | `SetRow.jsx` |
-| `SetRowInputs.jsx` | 362 | Componente de interfaz (SetRowInputs) | `machineManager.js`, `setLoggerHelpers.js` | `SetRow.jsx` |
+| `SetRow.jsx` | 180 | Componente de interfaz (SetRow) | `useWorkoutCalculations.js`, `setLoggerHelpers.js`, `SetRowHeader.jsx`, `SetRowInputs.jsx` | `SetLogger.jsx` |
+| `SetRowHeader.jsx` | 194 | Componente de interfaz (SetRowHeader) | `setLoggerHelpers.js` | `SetRow.jsx` |
+| `SetRowInputs.jsx` | 380 | Componente de interfaz (SetRowInputs) | `machineManager.js`, `setLoggerHelpers.js` | `SetRow.jsx` |
 
 ### 📁 `src/components/gamification/`
 
@@ -230,8 +230,9 @@
 | `DiagnosticToolsSection.jsx` 🔴 | 711 | Componente de interfaz (DiagnosticToolsSection) | `UIComponents.jsx`, `diagnosticLogService.js`, `nativeBridge.js`, `otaUpdater.js` | `DataBackupModal.jsx` |
 | `ExerciseConsistencyAudit.jsx` | 289 | Componente de interfaz (ExerciseConsistencyAudit) | `unifiedExerciseLibrary.js`, `exerciseMatcher.js` | `HistoryChartsView.jsx` |
 | `HistoryChartsView.jsx` | 427 | Componente de interfaz (HistoryChartsView) | `ConsistencyHeatmap.jsx`, `ErrorBoundary.jsx`, `UIComponents.jsx`, `ExerciseProgressionChart.jsx`, `ExerciseConsistencyAudit.jsx`, `calorieCalculations.js` | `HistoryView.jsx` |
-| `HistoryProgressionView.jsx` | 343 | Componente de interfaz (HistoryProgressionView) | — | `HistoryView.jsx` |
+| `HistoryProgressionView.jsx` | 348 | Componente de interfaz (HistoryProgressionView) | `MuscleRecoveryMapCard.jsx` | `HistoryView.jsx` |
 | `HistorySessionCard.jsx` | 150 | Componente de interfaz (HistorySessionCard) | `workoutExportService.js`, `calorieCalculations.js` | `HistoryView.jsx` |
+| `MuscleRecoveryMapCard.jsx` | 181 | Componente de interfaz (MuscleRecoveryMapCard) | `muscleFatigueMap.js` | `HistoryProgressionView.jsx` |
 
 ### 📁 `src/components/workout/`
 
@@ -302,8 +303,8 @@
 |---|---:|---|---|---|
 | `useCustomExerciseManager.js` | 233 | Hook de React (useCustomExerciseManager) | `unifiedExerciseLibrary.js` | `useWorkoutDayState.js` |
 | `useDeloadManager.js` | 97 | Hook de React (useDeloadManager) | `useSyncedStore.js`, `adaptiveRoutineEngine.js` | `useWorkoutDayState.js` |
-| `useRoutineConfig.js` 🔴 | 495 | Hook de React (useRoutineConfig) | `scientificProtocol.js`, `machineManager.js`, `useSyncedStore.js`, `cleanSlateService.js`, `adaptiveRoutineEngine.js`, `pendingExercisesDetector.js`, `skippedExercisesHelper.js` | `useWorkoutDayState.js` |
-| `useSessionArchiver.js` | 319 | Hook de React (useSessionArchiver) | `useWorkoutCalculations.js`, `exerciseMatcher.js`, `sessionDataHelper.js` | `useWorkoutSession.js` |
+| `useRoutineConfig.js` 🔴 | 501 | Hook de React (useRoutineConfig) | `scientificProtocol.js`, `machineManager.js`, `useSyncedStore.js`, `cleanSlateService.js`, `adaptiveRoutineEngine.js`, `pendingExercisesDetector.js`, `skippedExercisesHelper.js` | `useWorkoutDayState.js` |
+| `useSessionArchiver.js` | 327 | Hook de React (useSessionArchiver) | `useWorkoutCalculations.js`, `exerciseMatcher.js`, `healthConnectService.js`, `sessionDataHelper.js` | `useWorkoutSession.js` |
 | `useSessionUpdater.js` | 209 | Hook de React (useSessionUpdater) | `diagnosticLogService.js` | `useWorkoutSession.js` |
 | `useWorkoutAIAndExports.js` | 397 | Hook de React (useWorkoutAIAndExports) | `useWorkoutCalculations.js`, `exerciseMatcher.js`, `workoutExportService.js`, `aiPromptGenerator.js` | `useWorkoutDayState.js` |
 | `useWorkoutDayState.js` | 133 | Hook de React (useWorkoutDayState) | `useSyncedStore.js`, `useWorkoutHistory.js`, `useCustomExerciseManager.js`, `useDeloadManager.js`, `useRoutineConfig.js`, `useWorkoutAIAndExports.js`, `useWorkoutSession.js`, `sessionDataHelper.js` | `WorkoutDay.jsx` |
@@ -318,7 +319,7 @@
 | `dataGuardian.js` | 112 | SERVICIO DATA GUARDIAN — PROTECCIÓN ACTIVA CONTRA PÉRDIDA MASIVA DE DATOS Intercepta y bloquea cualquier intento anómalo de reducir datasets críticos en >50%, | — | `useSyncedStore.js`, `useWorkoutHistory.js` |
 | `diagnosticLogService.js` 🔴 | 794 | Servicio de infraestructura/persistencia (diagnosticLogService) | `scientificProtocol.js`, `firebase.js` | `App.jsx`, `ErrorBoundary.jsx`, `DiagnosticToolsSection.jsx`, `useSyncedStore.js`, `useSessionUpdater.js`, `main.jsx`, `healthConnectService.js`, `nativeBridge.js` (+1) |
 | `firebase.js` | 69 | Servicio de infraestructura/persistencia (firebase) | `nativeBridge.js` | `AuthContext.jsx`, `useSyncedStore.js`, `useWorkoutHistory.js`, `backupService.js`, `cleanSlateService.js`, `diagnosticLogService.js`, `migrationService.js` |
-| `healthConnectService.js` | 130 | Servicio de infraestructura/persistencia (healthConnectService) | `diagnosticLogService.js` | `BodyWeightView.jsx`, `WorkoutDay.jsx`, `HealthConnectSyncCard.jsx` |
+| `healthConnectService.js` | 130 | Servicio de infraestructura/persistencia (healthConnectService) | `diagnosticLogService.js` | `BodyWeightView.jsx`, `WorkoutDay.jsx`, `HealthConnectSyncCard.jsx`, `useSessionArchiver.js` |
 | `migrationService.js` | 360 | SERVICIO DE MIGRACIÓN CENTRALIZADA (FASE 2: FUENTE ÚNICA DE VERDAD) Registra el estado de migraciones en Firestore (users/{uid}/meta/migrations), | `firebase.js`, `storeSyncHelper.js` | `App.jsx` |
 | `nativeBridge.js` | 269 | Servicio de infraestructura/persistencia (nativeBridge) | `useSyncedStore.js`, `diagnosticLogService.js`, `otaUpdater.js` | `App.jsx`, `DiagnosticToolsSection.jsx`, `GlobalTimerContext.jsx`, `firebase.js` |
 | `otaUpdater.js` | 385 | Servicio de infraestructura/persistencia (otaUpdater) | `diagnosticLogService.js` | `OtaUpdateBanner.jsx`, `DiagnosticToolsSection.jsx`, `nativeBridge.js` |
@@ -333,6 +334,7 @@
 | `aiPromptGenerator.js` | 263 | Módulo (aiPromptGenerator) | `useWorkoutCalculations.js`, `exerciseMatcher.js` | `useWorkoutAIAndExports.js` |
 | `calorieCalculations.js` 🔴 | 509 | Motor Fisiológico Científico de Gasto Energético (Kcal) para Entrenamiento de Fuerza y Cardio Basado en: | — | `HistoryChartsView.jsx`, `HistorySessionCard.jsx`, `useCardioState.js`, `useWorkoutSession.js` |
 | `machineNotesHelper.js` | 95 | Módulo (machineNotesHelper) | `exerciseMatcher.js` | `MachineConfigModal.jsx`, `QuickMachineNoteBar.jsx` |
+| `muscleFatigueMap.js` | 141 | Módulo (muscleFatigueMap) | `exerciseMatcher.js` | `MuscleRecoveryMapCard.jsx` |
 | `pendingExercisesDetector.js` | 213 | DETECTOR Y RECUPERADOR DE EJERCICIOS PENDIENTES / INCOMPLETOS Adonis Tracker / Coach V2 (Clinical Hypertrophy & Volume Balance) | — | `useRoutineConfig.js` |
 | `routineParser.js` | 218 | Módulo (routineParser) | `unifiedExerciseLibrary.js` | `RoutineManagerModal.jsx` |
 | `sessionDataHelper.js` | 285 | Módulo (sessionDataHelper) | `useWorkoutCalculations.js` | `HistoryView.jsx`, `useSessionArchiver.js`, `useWorkoutDayState.js`, `useWorkoutSession.js` |

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Layers, ChevronUp, ChevronDown, Dumbbell, Trophy, Calendar, ArrowUpRight } from 'lucide-react';
+import MuscleRecoveryMapCard from './MuscleRecoveryMapCard';
 
 export default function HistoryProgressionView({
   activeDays = [],
@@ -11,7 +12,8 @@ export default function HistoryProgressionView({
   expandedExerciseProgId,
   setExpandedExerciseProgId,
   onOpenRoutineModal,
-  bodyWeight = 180
+  bodyWeight = 180,
+  workoutHistory = []
 }) {
 
   const todayDayNumber = new Date().getDay() === 0 ? 7 : new Date().getDay();
@@ -20,6 +22,9 @@ export default function HistoryProgressionView({
   return (
     <div className="animate-fade" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
       
+      {/* Mapa Muscular Visual de Fatiga y Recuperación (últimos 7 días) */}
+      <MuscleRecoveryMapCard workoutHistory={workoutHistory} />
+
       {/* Cabecera del Gestor de Rutina con botón rápido para actualizar / pegar */}
       <div className="card" style={{ padding: '14px 16px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: '18px' }}>
         <div className="flex-between" style={{ flexWrap: 'wrap', gap: '8px' }}>

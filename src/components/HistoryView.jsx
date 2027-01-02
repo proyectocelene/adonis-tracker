@@ -518,6 +518,7 @@ export default function HistoryView() {
           setExpandedExerciseProgId={setExpandedExerciseProgId}
           onOpenRoutineModal={() => setShowRoutineModal(true)}
           bodyWeight={userBodyWeight}
+          workoutHistory={workoutHistory}
         />
 
       )}

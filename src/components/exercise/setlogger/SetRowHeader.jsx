@@ -1,16 +1,48 @@
 import React from 'react';
 import { safeVibrate } from '@adonis/engine/utils/setLoggerHelpers.js';
 
+const SET_TYPE_CYCLE = ['normal', 'dropset', 'superset'];
+
 export default function SetRowHeader({
   setNum,
+  setType = 'normal',
   isDone,
   prevVal = {},
   isUnilateral,
   prevLocation,
   overloadTarget,
   completedBadge,
-  handleSanitizedChange
+  handleSanitizedChange,
+  handleSetChange
 }) {
+  const handleCycleSetType = () => {
+    if (typeof handleSetChange !== 'function') return;
+    safeVibrate(12);
+    const idx = SET_TYPE_CYCLE.indexOf(setType);
+    const nextType = SET_TYPE_CYCLE[(idx + 1) % SET_TYPE_CYCLE.length];
+    handleSetChange(setNum, 'setType', nextType);
+  };
+
+  const badgeLabel = setType === 'dropset' ? `D${setNum}` : setType === 'superset' ? `SS${setNum}` : `S${setNum}`;
+  const badgeBg = isDone
+    ? 'var(--accent-emerald)'
+    : setType === 'dropset'
+      ? 'var(--accent-amber-subtle)'
+      : setType === 'superset'
+        ? 'rgba(167, 139, 250, 0.2)'
+        : 'var(--bg-surface-elevated)';
+  const badgeColor = isDone
+    ? '#000000'
+    : setType === 'dropset'
+      ? 'var(--accent-amber)'
+      : setType === 'superset'
+        ? '#c4b5fd'
+        : 'var(--text-main)';
+  const badgeBorder = setType === 'dropset'
+    ? '1px solid var(--accent-amber)'
+    : setType === 'superset'
+      ? '1px solid #a78bfa'
+      : '1px solid transparent';
   return (
     <div style={{
       display: 'flex',
@@ -22,16 +54,24 @@ export default function SetRowHeader({
     }}>
       {/* GUÍA PASADA (CLICKABLE AUTO-FILL TÁCTIL) */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flexShrink: 0 }}>
-        <span className="font-mono-tech" style={{
-          background: isDone ? 'var(--accent-emerald)' : 'var(--bg-surface-elevated)',
-          color: isDone ? '#000000' : 'var(--text-main)',
-          borderRadius: '5px',
-          padding: '1px 5px',
-          fontSize: '9.5px',
-          fontWeight: '900'
-        }}>
-          S{setNum}
-        </span>
+        <button
+          type="button"
+          onClick={handleCycleSetType}
+          title="Toca para alternar: Normal (S) → Drop Set (D) → Superserie (SS)"
+          className="font-mono-tech tactile-btn"
+          style={{
+            background: badgeBg,
+            color: badgeColor,
+            border: badgeBorder,
+            borderRadius: '5px',
+            padding: '1px 6px',
+            fontSize: '9.5px',
+            fontWeight: '900',
+            cursor: 'pointer'
+          }}
+        >
+          {badgeLabel}
+        </button>
         <button
           type="button"
           onClick={() => {
