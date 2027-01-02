@@ -26,7 +26,7 @@ export function useRoutineConfig({
   // 1. Stores sincronizados en Firestore
   const [customRoutine, setCustomRoutine, isCustomRoutineLoading] = useSyncedStore('coachv2_custom_routine', null);
   const [protocolVersion, setProtocolVersion, isProtocolVerLoading] = useSyncedStore('coachv2_protocol_version', null);
-  const [mesocycleStartDate, setMesocycleStartDate] = useSyncedStore('coachv2_mesocycle_start', null);
+  const [mesocycleStartDate, setMesocycleStartDate, isMesocycleLoading] = useSyncedStore('coachv2_mesocycle_start', null);
   const [customExercisesMap, setCustomExercisesMap, isCustomExLoading] = useSyncedStore('coachv2_custom_day_exercises', {});
   const [swappedExercisesMap, setSwappedExercisesMap, isSwappedLoading] = useSyncedStore('coachv2_swapped_exercises', {});
   const [skippedExercisesMap, setSkippedExercisesMap] = useSyncedStore('coachv2_skipped_exercises', {});
@@ -147,17 +147,23 @@ export function useRoutineConfig({
     const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
     const calculatedWeek = Math.floor(diffDays / 7) + 1;
     currentWeek = calculatedWeek > 0 ? calculatedWeek : 1;
-  } else if (!isHistoryLoading && workoutHistory && workoutHistory.length > 0) {
-    const earliest = workoutHistory.reduce((min, s) => {
-      const d = new Date(s.timestamp || s.date).getTime();
-      return d < min ? d : min;
-    }, Infinity);
-    if (earliest !== Infinity) {
-      setMesocycleStartDate(new Date(earliest).toISOString());
-    }
-  } else if (!isHistoryLoading && workoutHistory && workoutHistory.length === 0 && !mesocycleStartDate) {
-    setMesocycleStartDate(new Date().toISOString());
   }
+
+  // Inicializar mesocycleStartDate en efecto seguro (solo tras terminar carga de Firestore e historial)
+  useEffect(() => {
+    if (isMesocycleLoading || isHistoryLoading || mesocycleStartDate) return;
+    if (workoutHistory && workoutHistory.length > 0) {
+      const earliest = workoutHistory.reduce((min, s) => {
+        const d = new Date(s.timestamp || s.date).getTime();
+        return Number.isFinite(d) && d < min ? d : min;
+      }, Infinity);
+      if (earliest !== Infinity) {
+        setMesocycleStartDate(new Date(earliest).toISOString());
+      }
+    } else if (workoutHistory && workoutHistory.length === 0) {
+      setMesocycleStartDate(new Date().toISOString());
+    }
+  }, [isMesocycleLoading, isHistoryLoading, mesocycleStartDate, workoutHistory, setMesocycleStartDate]);
 
   // 6. Detección de ejercicios pendientes de sesiones anteriores
   const pendingPreviousData = useMemo(() => {

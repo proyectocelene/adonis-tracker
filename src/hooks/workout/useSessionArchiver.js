@@ -1,6 +1,7 @@
 import { getUnifiedCodeForExercise } from '@adonis/engine/utils/exerciseMatcher.js';
 import { isExerciseUnilateral } from '@adonis/engine/hooks/useWorkoutCalculations.js';
 import { pruneOldActiveWorkoutDrafts } from '../../utils/sessionDataHelper';
+import { writeWorkoutToHealthConnect } from '../../services/healthConnectService';
 
 export function useSessionArchiver({
   historySession,
@@ -278,6 +279,13 @@ export function useSessionArchiver({
         };
 
         await saveSession(sessionLog);
+
+        // Guardar automáticamente la sesión de fuerza en Android Health Connect (no bloqueante)
+        writeWorkoutToHealthConnect({
+          title: `Adonis: ${currentDay.name}`,
+          startTimeMs: new Date(startIso).getTime(),
+          endTimeMs: new Date(endTimeIso).getTime()
+        }).catch(() => {});
 
         const weekKey = `week_${currentWeek}`;
         setCurrentSessions(prev => {

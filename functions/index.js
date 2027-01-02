@@ -37,7 +37,7 @@ import {
   mergeSessionIntoExerciseStats,
   shouldAutoSyncSessionToGoogleHealth
 } from './lib/exerciseStatsHelper.js';
-import { getApps, initializeApp } from 'firebase-admin/app';
+import { getApp, getApps, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 
 function buildMcpServer() {
@@ -259,8 +259,8 @@ export const onHistorySessionArchived = onDocumentWritten(
       return;
     }
 
-    if (getApps().length === 0) initializeApp();
-    const db = getFirestore();
+    const adminApp = getApps().some((a) => a.name === '[DEFAULT]') ? getApp() : initializeApp();
+    const db = getFirestore(adminApp);
 
     // 1. Pre-aggregation en `coachv2_exercise_stats`
     try {
