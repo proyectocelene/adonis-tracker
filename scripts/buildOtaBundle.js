@@ -67,15 +67,25 @@ const zipFilename = `bundle-${version}.zip`;
 const zipPath = path.join(STAGING_OTA_DIR, zipFilename);
 
 if (process.platform === 'win32') {
-  execFileSync(
-    'powershell',
-    [
-      '-NoProfile',
-      '-Command',
-      `Compress-Archive -Path '${STAGING_TMP_CONTENT}\\*' -DestinationPath '${zipPath}' -Force`
-    ],
-    { stdio: 'inherit' }
-  );
+  // PowerShell Compress-Archive escribe '\' (backslashes) que rompen unzip en Android/Linux.
+  // Usamos System.IO.Compression.ZipArchive con separadores POSIX ('/') explícitos.
+  const psScript = `
+    Add-Type -AssemblyName System.IO.Compression
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $srcRoot = [System.IO.Path]::GetFullPath('${STAGING_TMP_CONTENT}')
+    $zipFile = '${zipPath}'
+    if (Test-Path $zipFile) { Remove-Item $zipFile -Force }
+    $archive = [System.IO.Compression.ZipFile]::Open($zipFile, [System.IO.Compression.ZipArchiveMode]::Create)
+    try {
+      Get-ChildItem -Path $srcRoot -Recurse -File | ForEach-Object {
+        $rel = $_.FullName.Substring($srcRoot.Length + 1).Replace('\\', '/')
+        [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $_.FullName, $rel, [System.IO.Compression.CompressionLevel]::Optimal) | Out-Null
+      }
+    } finally {
+      $archive.Dispose()
+    }
+  `;
+  execFileSync('powershell', ['-NoProfile', '-Command', psScript], { stdio: 'inherit' });
 } else {
   execFileSync('zip', ['-r', '-q', zipPath, '.'], { cwd: STAGING_TMP_CONTENT, stdio: 'inherit' });
 }
