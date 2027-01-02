@@ -55,6 +55,57 @@ class HealthConnectPlugin : Plugin() {
     }
 
     @PluginMethod
+    fun getPermissionStatus(call: PluginCall) {
+        val status = HealthConnectClient.getSdkStatus(context)
+        if (status != HealthConnectClient.SDK_AVAILABLE) {
+            val res = JSObject()
+            res.put("available", false)
+            res.put("grantedCount", 0)
+            res.put("requiredCount", requiredPermissions.size)
+            res.put("allGranted", false)
+            call.resolve(res)
+            return
+        }
+        scope.launch {
+            try {
+                val client = HealthConnectClient.getOrCreate(context)
+                val granted = client.permissionController.getGrantedPermissions()
+                val res = JSObject()
+                res.put("available", true)
+                res.put("grantedCount", granted.size)
+                res.put("requiredCount", requiredPermissions.size)
+                res.put("allGranted", granted.containsAll(requiredPermissions))
+                call.resolve(res)
+            } catch (e: Exception) {
+                val res = JSObject()
+                res.put("available", true)
+                res.put("grantedCount", 0)
+                res.put("requiredCount", requiredPermissions.size)
+                res.put("allGranted", false)
+                res.put("error", e.message ?: "error_reading_permissions")
+                call.resolve(res)
+            }
+        }
+    }
+
+    @PluginMethod
+    fun openHealthConnectSettings(call: PluginCall) {
+        try {
+            val intent = Intent(HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS)
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intent)
+            val res = JSObject()
+            res.put("opened", true)
+            call.resolve(res)
+        } catch (e: Exception) {
+            val res = JSObject()
+            res.put("opened", false)
+            res.put("error", e.message ?: "cannot_open_settings")
+            call.resolve(res)
+        }
+    }
+
+    @PluginMethod
     fun requestHealthPermissions(call: PluginCall) {
         val status = HealthConnectClient.getSdkStatus(context)
         if (status != HealthConnectClient.SDK_AVAILABLE) {

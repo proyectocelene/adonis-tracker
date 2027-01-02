@@ -1,7 +1,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { recordDiagnosticLog, syncDiagnosticSessionToCloud } from './diagnosticLogService.js';
 import { flushAllSyncedStores } from '../hooks/useSyncedStore.js';
-import { initOtaUpdater, compareSemver } from './otaUpdater.js';
+import { initOtaUpdater, checkOtaUpdates, compareSemver } from './otaUpdater.js';
 
 const SystemTimer = registerPlugin('SystemTimer');
 
@@ -242,7 +242,9 @@ export async function initNativeLifecycle() {
         source: 'capacitor.lifecycle',
         message: isActive ? 'App en primer plano (active)' : 'App en segundo plano (background)'
       });
-      if (!isActive) {
+      if (isActive) {
+        checkOtaUpdates({ force: false }).catch(() => {});
+      } else {
         flushAllSyncedStores();
         syncDiagnosticSessionToCloud({ force: true }).catch(() => {});
       }

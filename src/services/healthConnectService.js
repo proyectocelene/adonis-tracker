@@ -28,6 +28,28 @@ export async function checkHealthConnectAvailability() {
   }
 }
 
+export async function getHealthConnectStatus() {
+  if (!isNativeAndroidPlatform()) {
+    return { available: false, grantedCount: 0, requiredCount: 7, allGranted: false, reason: 'not_android_native' };
+  }
+  try {
+    return await HealthConnectBridge.getPermissionStatus();
+  } catch (err) {
+    return { available: false, grantedCount: 0, requiredCount: 7, allGranted: false, error: err?.message };
+  }
+}
+
+export async function openHealthConnectSettings() {
+  if (!isNativeAndroidPlatform()) {
+    return { opened: false, reason: 'not_android_native' };
+  }
+  try {
+    return await HealthConnectBridge.openHealthConnectSettings();
+  } catch (err) {
+    return { opened: false, error: err?.message };
+  }
+}
+
 export async function requestHealthConnectPermissions() {
   if (!isNativeAndroidPlatform()) {
     return { granted: false, reason: 'not_android_native' };

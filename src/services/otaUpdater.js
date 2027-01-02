@@ -3,6 +3,7 @@ import { recordDiagnosticLog } from './diagnosticLogService.js';
 
 export const OTA_MANIFEST_URL = 'https://coachv2-app.web.app/ota/ota-manifest.json';
 export const DEFAULT_APK_URL = 'https://github.com/proyectocelene/adonis-tracker/releases/latest/download/adonis-tracker.apk';
+const RESUME_CHECK_COOLDOWN_MS = 2 * 60 * 1000;
 
 function parseSemver(v) {
   const parts = String(v || '0.0.0')
@@ -102,17 +103,33 @@ export function evaluateUpdateManifest({
   return { kind: 'none', reason: otaDecision.reason };
 }
 
-// Estado reactivo global del banner de actualización OTA/APK
+function isNativeApp() {
+  try {
+    return Boolean(Capacitor && typeof Capacitor.isNativePlatform === 'function' && Capacitor.isNativePlatform());
+  } catch {
+    return false;
+  }
+}
+
+// Estado reactivo global del banner y centro de actualizaciones OTA/APK
 let otaStatus = {
   kind: 'none', // 'none' | 'ota_bundle' | 'native_apk'
   version: null,
-  apkUrl: null,
+  apkUrl: DEFAULT_APK_URL,
   manifest: null,
-  status: 'idle', // 'idle' | 'available' | 'downloading' | 'error'
+  status: 'idle', // 'idle' | 'checking' | 'up_to_date' | 'available' | 'downloading' | 'error'
   errorMessage: null,
-  dismissed: false
+  dismissed: false,
+  isNative: false,
+  nativeAppVersion: null,
+  currentBundleVersion: null,
+  latestNativeVersion: null,
+  latestOtaVersion: null,
+  lastCheckedAt: null
 };
 const otaListeners = new Set();
+let lastCheckTimestampMs = 0;
+let appReadyNotified = false;
 
 function emitOtaStatus(patch) {
   otaStatus = { ...otaStatus, ...patch };
@@ -191,46 +208,84 @@ export async function applyPendingOtaUpdate() {
   }
 }
 
-let otaInitialized = false;
-
 /**
- * Inicializa @capgo/capacitor-updater en modo self-hosted:
- * 1. Llama inmediatamente a notifyAppReady() para confirmar arranque sano (evita rollbacks).
- * 2. Si hay conexión, consulta ota-manifest.json y publica un aviso interactivo en la UI
- *    tanto para bundles web OTA como para versiones nuevas del APK nativo.
+ * Consulta ota-manifest.json en vivo (tanto en APK nativo como en PWA/web).
+ * - Con `force: false` respeta cooldown de 2 min al reanudar desde segundo plano.
+ * - Con `force: true` (botón manual) siempre consulta y actualiza el estado visible.
  */
-export async function initOtaUpdater() {
-  if (otaInitialized) return;
+export async function checkOtaUpdates({ force = false, fetchImpl = null } = {}) {
+  const nowMs = Date.now();
+  if (!force && lastCheckTimestampMs > 0 && (nowMs - lastCheckTimestampMs) < RESUME_CHECK_COOLDOWN_MS) {
+    return otaStatus;
+  }
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    if (force) {
+      emitOtaStatus({
+        status: 'error',
+        errorMessage: 'Sin conexión a internet para verificar actualizaciones.'
+      });
+    }
+    return otaStatus;
+  }
+
+  lastCheckTimestampMs = nowMs;
+  const native = isNativeApp();
+  emitOtaStatus({ status: 'checking', errorMessage: null, isNative: native });
+
   try {
-    if (!Capacitor || typeof Capacitor.isNativePlatform !== 'function' || !Capacitor.isNativePlatform()) {
-      return;
+    let nativeAppVersion = null;
+    let currentBundleVersion = 'web-pwa';
+
+    if (native) {
+      const [{ CapacitorUpdater }, { App }] = await Promise.all([
+        import('@capgo/capacitor-updater'),
+        import('@capacitor/app')
+      ]);
+
+      if (!appReadyNotified) {
+        appReadyNotified = true;
+        await CapacitorUpdater.notifyAppReady().catch(() => {});
+      }
+
+      const [currentInfo, appInfo] = await Promise.all([
+        CapacitorUpdater.current().catch(() => ({ bundle: { version: 'builtin' }, native: '1.0.0' })),
+        App.getInfo().catch(() => ({ version: '1.0.0' }))
+      ]);
+
+      nativeAppVersion = appInfo?.version || currentInfo?.native || '1.0.0';
+      currentBundleVersion = currentInfo?.bundle?.version || 'builtin';
+    } else if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+      // En PWA también forzamos chequeo de actualización del Service Worker
+      navigator.serviceWorker.getRegistrations().then((regs) => {
+        regs.forEach((r) => r.update().catch(() => {}));
+      }).catch(() => {});
     }
-    otaInitialized = true;
 
-    const [{ CapacitorUpdater }, { App }] = await Promise.all([
-      import('@capgo/capacitor-updater'),
-      import('@capacitor/app')
-    ]);
-
-    // 1. Confirmar siempre que el bundle actual arrancó sano
-    await CapacitorUpdater.notifyAppReady();
-
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-      return;
+    const doFetch = fetchImpl || fetch;
+    const resp = await doFetch(`${OTA_MANIFEST_URL}?t=${Date.now()}`, { cache: 'no-store' });
+    if (!resp.ok) {
+      throw new Error(`HTTP ${resp.status} al consultar manifiesto`);
     }
-
-    const [currentInfo, appInfo] = await Promise.all([
-      CapacitorUpdater.current().catch(() => ({ bundle: { version: 'builtin' }, native: '1.0.0' })),
-      App.getInfo().catch(() => ({ version: '1.0.0' }))
-    ]);
-
-    const nativeAppVersion = appInfo?.version || currentInfo?.native || '1.0.0';
-    const currentBundleVersion = currentInfo?.bundle?.version || 'builtin';
-
-    const resp = await fetch(`${OTA_MANIFEST_URL}?t=${Date.now()}`, { cache: 'no-store' });
-    if (!resp.ok) return;
-
     const manifest = await resp.json();
+    const checkedIso = new Date().toISOString();
+
+    if (!native) {
+      emitOtaStatus({
+        kind: 'none',
+        status: 'up_to_date',
+        manifest,
+        isNative: false,
+        nativeAppVersion: null,
+        currentBundleVersion: 'web-pwa',
+        latestNativeVersion: manifest.latestNativeVersion || null,
+        latestOtaVersion: manifest.version || null,
+        apkUrl: manifest.apkUrl || DEFAULT_APK_URL,
+        lastCheckedAt: checkedIso,
+        errorMessage: null
+      });
+      return otaStatus;
+    }
+
     const evaluation = evaluateUpdateManifest({
       manifest,
       currentBundleVersion,
@@ -250,9 +305,16 @@ export async function initOtaUpdater() {
         apkUrl: evaluation.apkUrl,
         manifest,
         status: 'available',
-        dismissed: false
+        dismissed: false,
+        isNative: true,
+        nativeAppVersion,
+        currentBundleVersion,
+        latestNativeVersion: manifest.latestNativeVersion || null,
+        latestOtaVersion: manifest.version || null,
+        lastCheckedAt: checkedIso,
+        errorMessage: null
       });
-      return;
+      return otaStatus;
     }
 
     if (evaluation.kind === 'ota_bundle') {
@@ -265,19 +327,58 @@ export async function initOtaUpdater() {
       emitOtaStatus({
         kind: 'ota_bundle',
         version: manifest.version,
-        apkUrl: null,
+        apkUrl: manifest.apkUrl || DEFAULT_APK_URL,
         manifest,
         status: 'available',
-        dismissed: false
+        dismissed: false,
+        isNative: true,
+        nativeAppVersion,
+        currentBundleVersion,
+        latestNativeVersion: manifest.latestNativeVersion || null,
+        latestOtaVersion: manifest.version || null,
+        lastCheckedAt: checkedIso,
+        errorMessage: null
       });
+      return otaStatus;
     }
+
+    emitOtaStatus({
+      kind: 'none',
+      version: null,
+      apkUrl: manifest.apkUrl || DEFAULT_APK_URL,
+      manifest,
+      status: 'up_to_date',
+      isNative: true,
+      nativeAppVersion,
+      currentBundleVersion,
+      latestNativeVersion: manifest.latestNativeVersion || null,
+      latestOtaVersion: manifest.version || null,
+      lastCheckedAt: checkedIso,
+      errorMessage: null
+    });
+    return otaStatus;
   } catch (err) {
+    const msg = err?.message || 'Error verificando actualizaciones';
     recordDiagnosticLog({
       level: 'warn',
       category: 'ota',
       source: 'ota.updater',
       message: 'Aviso comprobando actualización OTA',
-      details: err?.message
+      details: msg
     });
+    emitOtaStatus({
+      status: force ? 'error' : 'idle',
+      errorMessage: force ? msg : null,
+      lastCheckedAt: new Date().toISOString()
+    });
+    return otaStatus;
   }
+}
+
+/**
+ * Inicializa @capgo/capacitor-updater en el arranque de la app.
+ */
+export async function initOtaUpdater() {
+  if (!isNativeApp()) return;
+  await checkOtaUpdates({ force: true });
 }

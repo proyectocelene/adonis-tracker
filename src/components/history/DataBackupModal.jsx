@@ -4,6 +4,7 @@ import {
   Scale, Upload, Loader2, Sparkles, Layers, AlertOctagon 
 } from 'lucide-react';
 import DiagnosticToolsSection from './DiagnosticToolsSection';
+import HealthConnectSyncCard from '../bodyweight/HealthConnectSyncCard';
 
 export default function DataBackupModal({
   isOpen,
@@ -88,6 +89,9 @@ export default function DataBackupModal({
             </button>
           </div>
         </div>
+
+        {/* INTEGRACIÓN ANDROID HEALTH CONNECT (BÁSCULA & RELOJ) */}
+        <HealthConnectSyncCard alwaysShow />
 
         {/* BOTÓN MAESTRO DE EXPORTACIÓN TOTAL FIREBASE */}
         <div style={{ marginBottom: '16px' }}>

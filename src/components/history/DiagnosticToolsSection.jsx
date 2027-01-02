@@ -13,6 +13,12 @@ import {
   getDiagnosticSyncStatus
 } from '../../services/diagnosticLogService';
 import { isNativePlatform } from '../../services/nativeBridge';
+import {
+  subscribeOtaStatus,
+  checkOtaUpdates,
+  applyPendingOtaUpdate,
+  DEFAULT_APK_URL
+} from '../../services/otaUpdater';
 
 const APK_RELEASE_URL = 'https://github.com/proyectocelene/adonis-tracker/releases/latest/download/adonis-tracker.apk';
 
@@ -34,6 +40,11 @@ export default function DiagnosticToolsSection({ currentUser }) {
   const [isSyncingCloud, setIsSyncingCloud] = useState(false);
   const [isLoadingCloud, setIsLoadingCloud] = useState(false);
   const [syncStatus, setSyncStatus] = useState(() => getDiagnosticSyncStatus());
+  const [otaStatus, setOtaStatus] = useState({ kind: 'none', status: 'idle' });
+
+  useEffect(() => {
+    return subscribeOtaStatus(setOtaStatus);
+  }, []);
 
   const refreshLogs = useCallback(async () => {
     const next = await getDiagnosticLogs();
@@ -122,14 +133,173 @@ export default function DiagnosticToolsSection({ currentUser }) {
     return okLevel && okCat;
   });
   const showAndroidApkDownload = isAndroidWebBrowser();
+  const isCheckingUpdates = otaStatus.status === 'checking';
+  const isDownloadingOta = otaStatus.status === 'downloading';
 
   return (
+    <div style={{
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '12px',
+      marginBottom: '14px'
+    }}>
+      {/* CENTRO DE ACTUALIZACIONES (OTA + APK NATIVO) */}
+      <div style={{
+        background: 'var(--bg-surface-secondary)',
+        border: '1px solid var(--border-subtle)',
+        borderRadius: '16px',
+        padding: '12px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '10px'
+      }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <strong style={{ fontSize: '11.5px', color: 'var(--text-main)', fontWeight: '900' }}>
+            🚀 Actualizaciones de la App (OTA & APK)
+          </strong>
+          <span className="font-mono-tech" style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: '800' }}>
+            {isNativePlatform()
+              ? `APK v${otaStatus.nativeAppVersion || '1.0.x'} · OTA ${otaStatus.currentBundleVersion || 'builtin'}`
+              : 'Modo Web / PWA'}
+          </span>
+        </div>
+
+        {otaStatus.kind === 'native_apk' && (
+          <div style={{
+            padding: '10px',
+            borderRadius: '10px',
+            background: 'rgba(16, 185, 129, 0.14)',
+            border: '1px solid var(--accent-green)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '8px',
+            flexWrap: 'wrap'
+          }}>
+            <span style={{ fontSize: '11.5px', fontWeight: '800', color: 'var(--accent-green)' }}>
+              📲 Nueva versión nativa v{otaStatus.version} disponible
+            </span>
+            <a
+              href={otaStatus.apkUrl || DEFAULT_APK_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                padding: '6px 10px',
+                borderRadius: '8px',
+                background: 'var(--accent-green)',
+                color: '#ffffff',
+                fontSize: '11px',
+                fontWeight: '800',
+                textDecoration: 'none'
+              }}
+            >
+              Descargar APK
+            </a>
+          </div>
+        )}
+
+        {otaStatus.kind === 'ota_bundle' && (
+          <div style={{
+            padding: '10px',
+            borderRadius: '10px',
+            background: 'var(--accent-blue-light)',
+            border: '1px solid var(--accent-blue)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '8px',
+            flexWrap: 'wrap'
+          }}>
+            <span style={{ fontSize: '11.5px', fontWeight: '800', color: 'var(--accent-blue)' }}>
+              ✨ Actualización OTA v{otaStatus.version} lista
+            </span>
+            <button
+              type="button"
+              disabled={isDownloadingOta}
+              onClick={() => applyPendingOtaUpdate()}
+              style={{
+                padding: '6px 10px',
+                borderRadius: '8px',
+                border: 'none',
+                background: 'var(--accent-blue)',
+                color: '#ffffff',
+                fontSize: '11px',
+                fontWeight: '800',
+                cursor: isDownloadingOta ? 'wait' : 'pointer'
+              }}
+            >
+              {isDownloadingOta ? 'Descargando...' : 'Aplicar ahora'}
+            </button>
+          </div>
+        )}
+
+        {otaStatus.status === 'up_to_date' && otaStatus.kind === 'none' && (
+          <div style={{ fontSize: '11px', color: 'var(--accent-emerald)', fontWeight: '700' }}>
+            ✅ Estás al día {otaStatus.latestNativeVersion ? `(último APK: v${otaStatus.latestNativeVersion})` : ''}.
+          </div>
+        )}
+
+        {otaStatus.status === 'error' && otaStatus.errorMessage && (
+          <div style={{ fontSize: '11px', color: 'var(--accent-red)', fontWeight: '700' }}>
+            ⚠️ {otaStatus.errorMessage}
+          </div>
+        )}
+
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            disabled={isCheckingUpdates || isDownloadingOta}
+            data-telemetry="check-updates-now"
+            onClick={() => checkOtaUpdates({ force: true })}
+            style={{
+              flex: 1,
+              padding: '9px 12px',
+              borderRadius: '10px',
+              border: '1px solid var(--accent-blue)',
+              background: 'var(--accent-blue-light)',
+              color: 'var(--accent-blue)',
+              fontSize: '11.5px',
+              fontWeight: '800',
+              cursor: isCheckingUpdates ? 'wait' : 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '6px'
+            }}
+          >
+            <RefreshCw size={14} style={isCheckingUpdates ? { animation: 'spin 1s linear infinite' } : undefined} />
+            {isCheckingUpdates ? 'Verificando...' : 'Verificar actualización ahora'}
+          </button>
+
+          <a
+            href={otaStatus.apkUrl || APK_RELEASE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-telemetry="manual-download-apk"
+            style={{
+              padding: '9px 12px',
+              borderRadius: '10px',
+              border: '1px solid var(--border-subtle)',
+              background: 'var(--bg-card)',
+              color: 'var(--text-main)',
+              fontSize: '11px',
+              fontWeight: '800',
+              textDecoration: 'none',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px'
+            }}
+          >
+            <Download size={13} /> APK {otaStatus.latestNativeVersion ? `v${otaStatus.latestNativeVersion}` : 'Último'}
+          </a>
+        </div>
+      </div>
+
     <div style={{
       background: 'var(--bg-surface-secondary)',
       border: '1px solid var(--border-subtle)',
       borderRadius: '16px',
       padding: '12px',
-      marginBottom: '14px',
       display: 'flex',
       flexDirection: 'column',
       gap: '10px'
@@ -534,6 +704,7 @@ export default function DiagnosticToolsSection({ currentUser }) {
           </div>
         )}
       </div>
+    </div>
     </div>
   );
 }

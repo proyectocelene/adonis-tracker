@@ -3,7 +3,8 @@ import {
   compareSemver,
   isValidSha256Hex,
   shouldApplyOtaManifest,
-  evaluateUpdateManifest
+  evaluateUpdateManifest,
+  checkOtaUpdates
 } from '../src/services/otaUpdater.js';
 
 const VALID_SHA = 'a'.repeat(64);
@@ -77,5 +78,23 @@ describe('otaUpdater', () => {
     });
     expect(otaRes.kind).toBe('ota_bundle');
     expect(otaRes.version).toBe('1.2612.311400');
+  });
+
+  it('checkOtaUpdates en web consulta el manifiesto y actualiza estado up_to_date', async () => {
+    const fakeFetch = async () => ({
+      ok: true,
+      json: async () => ({
+        version: '1.2701.12204',
+        minNativeVersion: '1.0.0',
+        latestNativeVersion: '1.0.4',
+        apkUrl: 'https://example.com/adonis.apk',
+        url: 'https://example.com/b.zip',
+        sha256: VALID_SHA
+      })
+    });
+    const status = await checkOtaUpdates({ force: true, fetchImpl: fakeFetch });
+    expect(status.status).toBe('up_to_date');
+    expect(status.latestNativeVersion).toBe('1.0.4');
+    expect(status.latestOtaVersion).toBe('1.2701.12204');
   });
 });

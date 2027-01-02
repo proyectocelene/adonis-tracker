@@ -1,7 +1,10 @@
-import React, { useState } from 'react';
-import { Activity, Footprints, Heart, Loader2, Moon, RefreshCw, Scale } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Activity, Footprints, Heart, Loader2, Moon, RefreshCw, Scale, Settings, ShieldCheck } from 'lucide-react';
 import {
   isNativeAndroidPlatform,
+  getHealthConnectStatus,
+  requestHealthConnectPermissions,
+  openHealthConnectSettings,
   syncHealthConnectSummary
 } from '../../services/healthConnectService';
 
@@ -14,21 +17,50 @@ function formatSleepDuration(minutes) {
 
 /**
  * Tarjeta nativa de Android Health Connect (báscula inteligente + reloj Redmi / Mi Fitness).
- * Solo se muestra dentro del APK Android.
+ * - En Peso (`alwaysShow = false`): se muestra solo dentro del APK Android.
+ * - En Centro de Datos & Nube (`alwaysShow = true`): siempre visible con estado, permisos y acceso a Ajustes.
  */
-export default function HealthConnectSyncCard({ onImportScaleData }) {
+export default function HealthConnectSyncCard({ onImportScaleData, alwaysShow = false }) {
+  const isNativeAndroid = isNativeAndroidPlatform();
   const [loading, setLoading] = useState(false);
   const [summary, setSummary] = useState(null);
+  const [permStatus, setPermStatus] = useState(null);
   const [errorMsg, setErrorMsg] = useState(null);
 
-  if (!isNativeAndroidPlatform()) {
+  const refreshPermissionStatus = async () => {
+    if (!isNativeAndroid) return;
+    const status = await getHealthConnectStatus();
+    setPermStatus(status);
+  };
+
+  useEffect(() => {
+    refreshPermissionStatus();
+  }, [isNativeAndroid]);
+
+  if (!isNativeAndroid && !alwaysShow) {
     return null;
   }
+
+  const handleRequestPerms = async () => {
+    setLoading(true);
+    setErrorMsg(null);
+    const res = await requestHealthConnectPermissions();
+    await refreshPermissionStatus();
+    setLoading(false);
+    if (!res?.granted) {
+      setErrorMsg(
+        res?.reason === 'health_connect_unavailable'
+          ? 'Health Connect no está disponible en este dispositivo.'
+          : 'Concede los permisos en Health Connect para leer tu báscula y reloj.'
+      );
+    }
+  };
 
   const handleSync = async () => {
     setLoading(true);
     setErrorMsg(null);
     const res = await syncHealthConnectSummary(14);
+    await refreshPermissionStatus();
     setLoading(false);
     if (res.ok) {
       setSummary(res.data || {});
@@ -61,39 +93,103 @@ export default function HealthConnectSyncCard({ onImportScaleData }) {
               Health Connect (Báscula & Reloj)
             </div>
             <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '600' }}>
-              Importa peso/grasa, sueño, FC reposo y pasos desde Android
+              {isNativeAndroid
+                ? (permStatus
+                    ? (permStatus.available
+                        ? `${permStatus.grantedCount}/${permStatus.requiredCount} permisos activos`
+                        : 'Health Connect no detectado')
+                    : 'Importa peso/grasa, sueño, FC reposo y pasos desde Android')
+                : 'Disponible exclusivamente en el APK Android (v1.0.2+)'}
             </div>
           </div>
         </div>
 
-        <button
-          type="button"
-          disabled={loading}
-          onClick={handleSync}
-          data-telemetry="health-connect-sync"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '8px 12px',
-            borderRadius: '10px',
-            border: 'none',
-            background: 'var(--accent-green)',
-            color: '#ffffff',
-            fontSize: '11.5px',
-            fontWeight: '800',
-            cursor: loading ? 'wait' : 'pointer',
-            opacity: loading ? 0.8 : 1
-          }}
-        >
-          {loading ? (
-            <Loader2 size={14} style={{ animation: 'spin 1s linear infinite' }} />
-          ) : (
-            <RefreshCw size={14} />
-          )}
-          {loading ? 'Sincronizando...' : 'Sincronizar'}
-        </button>
+        {isNativeAndroid && (
+          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+            {(!permStatus || !permStatus.allGranted) && (
+              <button
+                type="button"
+                disabled={loading}
+                onClick={handleRequestPerms}
+                data-telemetry="health-connect-permissions"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  padding: '7px 10px',
+                  borderRadius: '10px',
+                  border: '1px solid var(--accent-blue)',
+                  background: 'var(--accent-blue-light)',
+                  color: 'var(--accent-blue)',
+                  fontSize: '11px',
+                  fontWeight: '800',
+                  cursor: loading ? 'wait' : 'pointer'
+                }}
+              >
+                <ShieldCheck size={13} />
+                Permisos
+              </button>
+            )}
+
+            <button
+              type="button"
+              disabled={loading}
+              onClick={handleSync}
+              data-telemetry="health-connect-sync"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                padding: '7px 11px',
+                borderRadius: '10px',
+                border: 'none',
+                background: 'var(--accent-green)',
+                color: '#ffffff',
+                fontSize: '11px',
+                fontWeight: '800',
+                cursor: loading ? 'wait' : 'pointer',
+                opacity: loading ? 0.8 : 1
+              }}
+            >
+              {loading ? (
+                <Loader2 size={13} style={{ animation: 'spin 1s linear infinite' }} />
+              ) : (
+                <RefreshCw size={13} />
+              )}
+              {loading ? 'Sincronizando...' : 'Sincronizar'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => openHealthConnectSettings()}
+              data-telemetry="health-connect-settings"
+              title="Abrir Ajustes de Health Connect en Android"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                padding: '7px 9px',
+                borderRadius: '10px',
+                border: '1px solid var(--border-subtle)',
+                background: 'var(--bg-surface-secondary)',
+                color: 'var(--text-secondary)',
+                fontSize: '11px',
+                fontWeight: '800',
+                cursor: 'pointer'
+              }}
+            >
+              <Settings size={13} />
+              Ajustes
+            </button>
+          </div>
+        )}
       </div>
+
+      {!isNativeAndroid && (
+        <div style={{ marginTop: '8px', fontSize: '11px', color: 'var(--text-secondary)', lineHeight: '1.45' }}>
+          Abre Adonis desde el <strong>APK de Android</strong> para conectar tu báscula inteligente y tu reloj Redmi (vía Mi Fitness → Health Connect).
+        </div>
+      )}
 
       {errorMsg && (
         <div style={{ marginTop: '10px', fontSize: '11.5px', color: 'var(--accent-red)', fontWeight: '700' }}>
